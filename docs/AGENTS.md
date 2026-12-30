@@ -1,4 +1,4 @@
-# Dev templates and the playbook
+# Kiwari and the playbook
 
 Write for a developer working with coding agents in Nix flake repositories.
 
