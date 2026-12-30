@@ -226,12 +226,12 @@ def hash_replacement(match):
 
 def replace_hash_commands(text):
     text = re.sub(
-        r"(github:Cody-W-Tucker/dev-templates|playbook)#(playbook-[a-z0-9-]+|project)(?:\s+--(?=\s|$))?",
+        r"(github:Cody-W-Tucker/(?:dev-templates|kiwari)|playbook)#(playbook-[a-z0-9-]+|project)(?:\s+--(?=\s|$))?",
         hash_replacement,
         text,
     )
     text = re.sub(
-        r"\b(github:Cody-W-Tucker/dev-templates|playbook)#(<[A-Za-z0-9_-]+>)",
+        r"\b(github:Cody-W-Tucker/(?:dev-templates|kiwari)|playbook)#(<[A-Za-z0-9_-]+>)",
         lambda m: (NEW_REPO if m.group(1).startswith("github:") else "kiwari") + " -- " + m.group(2),
         text,
     )
@@ -244,6 +244,13 @@ def replace_project_commands(text):
         lambda m: PROJECT_COMMANDS[m.group(1)],
         text,
     )
+
+
+def replace_nix_string_commands(raw):
+    for old, cols in RENAMES.items():
+        raw = re.sub(rf"(?<=\.){re.escape(old)}\b", cols[0], raw)
+    raw = re.sub(r"(packages\.(?:\$\{[^}]+\}|[A-Za-z0-9_-]+)\.)project\b", r"\1kiwari", raw)
+    return replace_commands(raw)
 
 
 def replace_commands(text):
@@ -403,7 +410,7 @@ def transform_nix(text, is_flake, rewrite_input=True):
     if not is_flake and rewrite_input:
         code_map["playbook"] = "kiwari"
     text = replace_code_tokens(text, code_map)
-    return replace_strings(text, replace_commands)
+    return replace_strings(text, replace_nix_string_commands)
 
 
 def replace_agents_section(text):
@@ -420,8 +427,15 @@ def replace_agents_section(text):
     return "".join(lines[:start]) + pointer + "".join(lines[end:])
 
 
-def transform_package_json(text):
-    data = json.loads(text)
+def transform_package_json(text, path):
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        note(path, 1, "package.json is not valid JSON; left unchanged")
+        return text
+    if not isinstance(data, dict):
+        note(path, 1, "package.json is not a JSON object; left unchanged")
+        return text
     scripts = data.get("scripts")
     if not isinstance(scripts, dict):
         return text
@@ -499,7 +513,78 @@ def recognized_workflow(text):
             return None
     elif not verify_exception():
         return None
+    template = workflow_template_data()
+    if template is None or not workflow_matches(data, template):
+        return None
     return "verify" not in jobs
+
+
+def workflow_template_data():
+    text = (WORKFLOWS / "pr-workflow.yml").read_text().replace("__SHA__", "0" * 40)
+    result = run(["yq", "--header-preprocess=false", "-o=json", ".", "-"], check=False, input_text=text)
+    if result.returncode != 0:
+        return None
+    try:
+        data = json.loads(result.stdout)
+    except json.JSONDecodeError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def normalize_workflow_value(value):
+    if isinstance(value, str):
+        value = value.replace("Playbook PR gate", "Kiwari PR gate")
+        value = value.replace("Playbook CI", "Kiwari CI")
+        value = value.replace("Playbook PR", "Kiwari PR")
+        value = value.replace("playbook-verify-", "kiwari-verify-")
+        value = value.replace(OLD_SLUG, NEW_SLUG)
+        return re.sub(r"[0-9a-fA-F]{40}", "0" * 40, value)
+    if isinstance(value, list):
+        return [normalize_workflow_value(item) for item in value]
+    if isinstance(value, dict):
+        return {key: normalize_workflow_value(item) for key, item in value.items()}
+    return value
+
+
+def workflow_matches(old, template):
+    if isinstance(old, dict) and isinstance(template, dict):
+        return all(key in template and workflow_matches(item, template[key]) for key, item in old.items())
+    return normalize_workflow_value(old) == normalize_workflow_value(template)
+
+
+def compute_workflow_plan(sha, record):
+    workflows = root / ".github/workflows"
+    old_pr = workflows / "playbook-pr.yml"
+    new_pr = workflows / "kiwari-pr.yml"
+    writes = {}
+    renames = []
+    if old_pr.exists() and new_pr.exists():
+        if record:
+            note(old_pr, 1, "both .github/workflows/playbook-pr.yml and kiwari-pr.yml exist; merge them by hand")
+    elif old_pr.exists():
+        text = old_pr.read_text()
+        recognized = recognized_workflow(text)
+        renames.append((old_pr, new_pr))
+        if recognized is not None:
+            writes[new_pr] = render_workflow(sha, recognized)
+        else:
+            writes[new_pr] = fallback_workflow(text, sha)
+            if record:
+                note(new_pr, 1, "workflow differs from a generated caller; only names and addresses were replaced")
+    if workflows.is_dir():
+        for path in sorted(workflows.glob("*.yml")) + sorted(workflows.glob("*.yaml")):
+            if renames and path in (old_pr, new_pr):
+                continue
+            text = read_text(path)
+            if not text or OLD_SLUG not in text:
+                continue
+            updated = text.replace(OLD_SLUG, NEW_SLUG)
+            updated = re.sub(r"(Cody-W-Tucker/kiwari/\.github/workflows/[^@\s]+@)[0-9a-fA-F]{40}", rf"\g<1>{sha}", updated)
+            if "kiwari/.github/workflows/protection.yml" in updated:
+                updated = re.sub(r"(?m)^(\s*revision:\s*)[0-9a-fA-F]{40}\s*$", rf"\g<1>{sha}", updated)
+            if updated != text:
+                writes[path] = updated
+    return writes, renames
 
 
 def render_workflow(sha, drop_verify):
@@ -654,12 +739,17 @@ def main():
             plan(path, replace_commands(text))
     package_json = root / "package.json"
     if package_json.is_file() and not package_json.is_symlink():
-        plan(package_json, transform_package_json(package_json.read_text()))
+        plan(package_json, transform_package_json(package_json.read_text(), package_json))
 
     workflows = root / ".github/workflows"
     old_pr = workflows / "playbook-pr.yml"
     new_pr = workflows / "kiwari-pr.yml"
-    if not planned and not renames and not old_pr.exists():
+    workflow_writes = {}
+    workflow_renames = []
+    planned_sha = locked_sha()
+    if planned_sha:
+        workflow_writes, workflow_renames = compute_workflow_plan(planned_sha, not input_changed)
+    if not planned and not renames and not workflow_writes and not workflow_renames and not old_pr.exists():
         report(False)
         return 0
 
@@ -678,34 +768,9 @@ def main():
             sys.stderr.write(result.stderr or result.stdout)
 
     sha = locked_sha()
-    workflow_writes = {}
-    workflow_renames = []
-    if sha:
-        if old_pr.exists() and new_pr.exists():
-            note(old_pr, 1, "both .github/workflows/playbook-pr.yml and kiwari-pr.yml exist; merge them by hand")
-        elif old_pr.exists():
-            text = old_pr.read_text()
-            recognized = recognized_workflow(text)
-            workflow_renames.append((old_pr, new_pr))
-            if recognized is not None:
-                workflow_writes[new_pr] = render_workflow(sha, recognized)
-            else:
-                workflow_writes[new_pr] = fallback_workflow(text, sha)
-                note(new_pr, 1, "workflow differs from a generated caller; only names and addresses were replaced")
-        if workflows.is_dir():
-            for path in sorted(workflows.glob("*.yml")) + sorted(workflows.glob("*.yaml")):
-                if (old_pr, new_pr) in workflow_renames and path in (old_pr, new_pr):
-                    continue
-                text = read_text(path)
-                if not text or OLD_SLUG not in text:
-                    continue
-                updated = text.replace(OLD_SLUG, NEW_SLUG)
-                updated = re.sub(r"(Cody-W-Tucker/kiwari/\.github/workflows/[^@\s]+@)[0-9a-fA-F]{40}", rf"\g<1>{sha}", updated)
-                if "kiwari/.github/workflows/protection.yml" in updated:
-                    updated = re.sub(r"(?m)^(\s*revision:\s*)[0-9a-fA-F]{40}\s*$", rf"\g<1>{sha}", updated)
-                if updated != text:
-                    workflow_writes[path] = updated
-    elif old_pr.exists():
+    if input_changed and sha:
+        workflow_writes, workflow_renames = compute_workflow_plan(sha, True)
+    elif not sha and old_pr.exists():
         note(old_pr, 1, "no locked kiwari revision found; update workflow pins by hand")
     for old_path, new_path in workflow_renames:
         run(["git", "mv", str(old_path), str(new_path)])
