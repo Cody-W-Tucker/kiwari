@@ -19,6 +19,7 @@ script {
     KIWARI_NEEDS_TREE = "${./needs-tree.jq}";
   };
   files = [
+    ../lib/rules.sh
     ../lib/roots.sh
     ./roots.sh
   ];

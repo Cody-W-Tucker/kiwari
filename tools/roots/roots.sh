@@ -59,12 +59,7 @@ esac
 
 root=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
 cd "$root"
-if [ -f checks/playbook.yml ] || { [ -f AGENTS.md ] && grep -qix '## Playbook' AGENTS.md; } ||
-  { [ -f flake.lock ] && jq -e '.nodes.root.inputs.playbook' flake.lock >/dev/null 2>&1; } ||
-  { [ -f flake.nix ] && grep -Eq '^[[:space:]]*playbook[[:space:]]*=' flake.nix; }; then
-  echo "kiwari roots: this project still uses the old playbook names; run kiwari migrate." >&2
-  exit 1
-fi
+kiwari_require_migrated "kiwari roots" "$root" || exit 1
 printed=0
 
 heading() {

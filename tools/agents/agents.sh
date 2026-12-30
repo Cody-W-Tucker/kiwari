@@ -127,16 +127,8 @@ agents_layers() {
   jq -rs '.[] | select(.status != "retired") | "- \(.id). When: \(.when) Do: \(.do)"' "$KIWARI_LESSONS"/*.json
 }
 
-agents_legacy() {
-  local root=$1
-  agents_has "$root" '## Playbook' && return 0
-  [ -f "$root/checks/playbook.yml" ] && return 0
-  [ -f "$root/flake.lock" ] && jq -e '.nodes.root.inputs.playbook' "$root/flake.lock" >/dev/null 2>&1 && return 0
-  [ -f "$root/flake.nix" ] && grep -Eq '^[[:space:]]*playbook[[:space:]]*=' "$root/flake.nix"
-}
-
 root=$(agents_root)
-if [ "${1:-}" != -h ] && [ "${1:-}" != --help ] && agents_legacy "$root"; then
+if [ "${1:-}" != -h ] && [ "${1:-}" != --help ] && kiwari_legacy_project "$root"; then
   echo "kiwari agents: this project still uses the old playbook names; run kiwari migrate." >&2
   exit 1
 fi

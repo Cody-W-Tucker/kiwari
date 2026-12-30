@@ -205,7 +205,7 @@ turn() {
 
   root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || return 0
   [ -f "$root/flake.nix" ] || return 0
-  if legacy_project "$root"; then
+  if kiwari_legacy_project "$root"; then
     answer "$format" 1 "harness: this project still uses the old playbook names; run kiwari migrate."
     return $?
   fi
@@ -381,14 +381,6 @@ turn() {
   answer "$format" "$problem" "$report"
 }
 
-legacy_project() {
-  local root=$1
-  [ -f "$root/checks/playbook.yml" ] && return 0
-  [ -f "$root/AGENTS.md" ] && grep -qix '## Playbook' "$root/AGENTS.md" && return 0
-  [ -f "$root/flake.lock" ] && jq -e '.nodes.root.inputs.playbook' "$root/flake.lock" >/dev/null 2>&1 && return 0
-  [ -f "$root/flake.nix" ] && grep -Eq '^[[:space:]]*playbook[[:space:]]*=' "$root/flake.nix"
-}
-
 diagnose_nix() {
   local root file=$1
   [[ $file == *.nix && -f $file ]] || return 0
@@ -409,7 +401,7 @@ diagnose() {
   root=$(git -C "$(dirname -- "$file")" rev-parse --show-toplevel 2>/dev/null) || return 0
   (
     cd "$root" || exit 0
-    if legacy_project "$root"; then
+    if kiwari_legacy_project "$root"; then
       echo "harness: this project still uses the old playbook names; run kiwari migrate."
       exit 0
     fi
@@ -499,7 +491,7 @@ lsp() {
   local root
   root=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
   cd "$root"
-  if legacy_project "$root"; then
+  if kiwari_legacy_project "$root"; then
     echo "harness: this project still uses the old playbook names; run kiwari migrate." >&2
     exit 1
   fi

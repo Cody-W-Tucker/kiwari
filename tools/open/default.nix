@@ -18,5 +18,8 @@ script {
     KIWARI_TOOL_RULES = pkgs.lib.getExe rules;
     KIWARI_TOOL_SKILLS = pkgs.lib.getExe skills;
   };
-  files = [ ./open.sh ];
+  files = [
+    ../lib/rules.sh
+    ./open.sh
+  ];
 }

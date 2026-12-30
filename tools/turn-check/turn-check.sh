@@ -1,8 +1,6 @@
 root=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
 cd "$root"
-if [ -f checks/playbook.yml ] || { [ -f AGENTS.md ] && grep -qix '## Playbook' AGENTS.md; } ||
-  { [ -f flake.lock ] && jq -e '.nodes.root.inputs.playbook' flake.lock >/dev/null 2>&1; } ||
-  { [ -f flake.nix ] && grep -Eq '^[[:space:]]*playbook[[:space:]]*=' flake.nix; }; then
+if kiwari_legacy_project "$root"; then
   printf 'kiwari turn-check: this project still uses the old playbook names; run kiwari migrate.\n'
   exit 1
 fi

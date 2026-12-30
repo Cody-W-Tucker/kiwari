@@ -20,5 +20,8 @@ script {
     KIWARI_LESSONS = "${../../checks/lessons}";
     KIWARI_URL = kiwariMeta.url;
   };
-  files = [ ./agents.sh ];
+  files = [
+    ../lib/rules.sh
+    ./agents.sh
+  ];
 }
