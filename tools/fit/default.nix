@@ -1,6 +1,6 @@
 {
   pkgs,
-  playbook,
+  kiwariMeta,
   script,
   ...
 }:
@@ -12,11 +12,12 @@ script {
     gawk
     git
     gnugrep
+    jq
     gnused
   ];
   env = {
-    PLAYBOOK_RULES = "${playbook.rules}";
-    PLAYBOOK_TESTS = "${playbook.tests}";
+    KIWARI_RULES = "${kiwariMeta.rules}";
+    KIWARI_TESTS = "${kiwariMeta.tests}";
   };
   files = [
     ../lib/rules.sh

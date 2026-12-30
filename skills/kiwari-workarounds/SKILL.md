@@ -1,5 +1,5 @@
 ---
-name: playbook-workarounds
+name: kiwari-workarounds
 description: Use when you pin a version, patch a package, permit an insecure package, force an option or otherwise work around something broken upstream in any flake project, or when a build warns that a playbook workaround is obsolete or past its review date.
 disable-model-invocation: false
 ---

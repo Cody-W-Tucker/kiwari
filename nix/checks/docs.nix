@@ -1,11 +1,11 @@
 {
   pkgs,
   docs,
-  playbook,
+  kiwariMeta,
   ...
 }:
 pkgs.runCommandLocal "kiwari-docs" { } ''
-  cd ${playbook.root}
+  cd ${kiwariMeta.root}
   ${pkgs.lib.getExe docs} check
   touch $out
 ''

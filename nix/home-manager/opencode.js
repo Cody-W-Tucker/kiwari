@@ -8,7 +8,7 @@ function ratchet(command, directory) {
   const payload = JSON.stringify({ tool_name: "Bash", tool_input: { command }, cwd: directory })
   return new Promise((resolve) => {
     const child = execFile(RATCHET, ["hook", "PreToolUse", "--harness", "claude"], { cwd: directory, timeout: 5_000 }, (error, stdout) => {
-      if (error) console.error(`[playbook] ratchet: ${error.message}`)
+      if (error) console.error(`[kiwari] ratchet: ${error.message}`)
       try {
         resolve(JSON.parse(stdout).hookSpecificOutput ?? {})
       } catch {
@@ -22,7 +22,7 @@ function ratchet(command, directory) {
 function check(directory) {
   return new Promise((resolve) => {
     execFile(HARNESS, ["turn", "--hook=text", directory], { timeout: 300_000, maxBuffer: 1 << 20 }, (error, stdout) => {
-      if (error && error.code !== 1) console.error(`[playbook] ${error.message}`)
+      if (error && error.code !== 1) console.error(`[kiwari] ${error.message}`)
       resolve(error?.code === 1 ? stdout.trim() : "")
     })
   })
@@ -31,7 +31,7 @@ function check(directory) {
 function diagnose(files) {
   return new Promise((resolve) => {
     execFile(HARNESS, ["edit", "--hook=text", ...files], { timeout: 30_000, maxBuffer: 1 << 20 }, (error, stdout) => {
-      if (error) console.error(`[playbook] ${error.message}`)
+      if (error) console.error(`[kiwari] ${error.message}`)
       resolve(stdout.trim())
     })
   })
@@ -80,7 +80,7 @@ async function setup(ctx) {
         const report = await check(directory)
         if (report) await ctx.session.prompt({ sessionID, text: report })
       } catch (error) {
-        console.error(`[playbook] ${error?.message || error}`)
+        console.error(`[kiwari] ${error?.message || error}`)
       }
     }
   })().catch(() => {})
@@ -91,4 +91,4 @@ async function setup(ctx) {
   }
 }
 
-export default { id: "playbook", setup }
+export default { id: "kiwari", setup }

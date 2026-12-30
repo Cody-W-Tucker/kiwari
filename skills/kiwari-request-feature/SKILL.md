@@ -1,5 +1,5 @@
 ---
-name: playbook-request-feature
+name: kiwari-request-feature
 description: Use when work in this project turned up something other projects would benefit from, such as a lesson that proved itself, a check or skill that stopped a repeated mistake, or a practice that made the work easier. Offer the person to share it with the playbook as a feature request; send nothing until they agree.
 disable-model-invocation: false
 ---

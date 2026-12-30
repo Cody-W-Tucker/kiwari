@@ -1,7 +1,7 @@
 {
   pkgs,
   rules,
-  playbook,
+  kiwariMeta,
   nix ? pkgs.nix,
   script,
   ...
@@ -20,11 +20,11 @@ script {
     nix
   ];
   env = {
-    PLAYBOOK_AGENTS = "${../../starter/agents/AGENTS.md}";
-    PLAYBOOK_RULES = "${playbook.rules}";
-    PLAYBOOK_INTEGRATIONS = playbook.integrations;
-    PLAYBOOK_URL = playbook.url;
-    PLAYBOOK_SKILLS = playbook.skillDirs;
+    KIWARI_AGENTS = "${../../starter/agents/AGENTS.md}";
+    KIWARI_RULES = "${kiwariMeta.rules}";
+    KIWARI_INTEGRATIONS = kiwariMeta.integrations;
+    KIWARI_URL = kiwariMeta.url;
+    KIWARI_SKILLS = kiwariMeta.skillDirs;
     KIWARI_TOOL_RULES = pkgs.lib.getExe rules;
   };
   files = [

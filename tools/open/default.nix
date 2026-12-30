@@ -8,6 +8,11 @@
 }:
 script {
   name = "open";
+  runtimeInputs = [
+    pkgs.git
+    pkgs.gnugrep
+    pkgs.jq
+  ];
   env = {
     KIWARI_TOOL_AGENTS = pkgs.lib.getExe agents;
     KIWARI_TOOL_RULES = pkgs.lib.getExe rules;

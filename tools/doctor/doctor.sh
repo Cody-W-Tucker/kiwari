@@ -47,58 +47,68 @@ has_drv() {
 }
 
 if ! root=$(git rev-parse --show-toplevel 2>/dev/null); then
-  echo "kiwari doctor: run it inside the project's Git repository; the playbook only works on projects kept in Git." >&2
+  echo "kiwari doctor: run it inside the project's Git repository; Kiwari only works on projects kept in Git." >&2
   exit 2
 fi
 cd "$root"
+
+legacy=false
+[ -f checks/playbook.yml ] && legacy=true
+[ -f AGENTS.md ] && grep -qix '## Playbook' AGENTS.md && legacy=true
+[ -f flake.lock ] && jq -e '.nodes.root.inputs.playbook' flake.lock >/dev/null 2>&1 && legacy=true
+[ -f flake.nix ] && grep -Eq '^[[:space:]]*playbook[[:space:]]*=' flake.nix && legacy=true
+if $legacy; then
+  fail "migration" "This project still uses the old playbook names; run kiwari migrate."
+  exit 1
+fi
 
 system=$(nix eval --impure --raw --expr builtins.currentSystem)
 
 alias=""
 if [ -f flake.lock ]; then
-  alias=$(jq -r '.nodes as $n | $n.root.inputs | to_entries[] | select(.key != "playbook" and (.value | type) == "string" and ($n[.value].original.repo | IN("dev-templates", "kiwari"))) | .key' flake.lock | head -n 1)
+  alias=$(jq -r '.nodes as $n | $n.root.inputs | to_entries[] | select(.key != "kiwari" and (.value | type) == "string" and ($n[.value].original.repo | IN("dev-templates", "kiwari"))) | .key' flake.lock | head -n 1)
 fi
-playbook_section=""
+kiwari_section=""
 if [ -f AGENTS.md ]; then
-  playbook_section=$(awk '
+  kiwari_section=$(awk '
     started && /^## / {exit}
     started {print; next}
-    tolower($0) == "## playbook" {started = 1; print}' AGENTS.md)
+    tolower($0) == "## kiwari" {started = 1; print}' AGENTS.md)
 fi
 floating=false
 input_name=""
-if [ -f flake.lock ] && [ "$(jq -r '.nodes.root.inputs.playbook // empty' flake.lock)" != "" ]; then
-  input_name=playbook
-  stuck=$(jq -r '.nodes as $n | $n.root.inputs.playbook | select(type == "string") | $n[.].original
+if [ -f flake.lock ] && [ "$(jq -r '.nodes.root.inputs.kiwari // empty' flake.lock)" != "" ]; then
+  input_name=kiwari
+  stuck=$(jq -r '.nodes as $n | $n.root.inputs.kiwari | select(type == "string") | $n[.].original
     | if .rev then "pinned to revision \(.rev)"
       elif .type == "github" and .repo != "kiwari" then "read from \(.owner)/\(.repo)"
       else empty end' flake.lock)
   if [ -n "$stuck" ]; then
-    fail "flake input" "The playbook input is $stuck, so nix flake update playbook cannot bring in a newer playbook. Set its url to $PLAYBOOK_URL in flake.nix and lock it again."
+    fail "flake input" "The Kiwari input is $stuck, so nix flake update kiwari cannot bring in a newer Kiwari. Set its url to $KIWARI_URL in flake.nix and lock it again."
   else
-    pass "flake input: playbook is locked in flake.lock"
+    pass "flake input: kiwari is locked in flake.lock"
   fi
 elif [ -n "$alias" ]; then
   input_name=$alias
-  fail "flake input" "The playbook is locked as input $alias; rename it to playbook in flake.nix and flake.lock, as the bootstrap skill's wire.md shows, so every playbook command and skill resolves it."
-elif grep -qsF "$PLAYBOOK_URL -- agents" <<<"$playbook_section"; then
+  fail "flake input" "Kiwari is locked as input $alias; rename it to kiwari in flake.nix and flake.lock, as the bootstrap skill's wire.md shows, so every Kiwari command and skill resolves it."
+elif grep -qsF "$KIWARI_URL -- agents" <<<"$kiwari_section"; then
   floating=true
-  note "no flake input" "Every playbook command here runs the newest published version from $PLAYBOOK_URL, so nothing needs updating and nothing pins it; add the playbook flake input when a run must be repeatable."
+  note "no flake input" "Every Kiwari command here runs the newest published version from $KIWARI_URL, so nothing needs updating and nothing pins it; add the Kiwari flake input when a run must be repeatable."
 else
-  fail "flake input" "Add the playbook as a flake input named playbook and lock it; every other piece runs the version that lock pins. A project that should not carry the input runs nix run $PLAYBOOK_URL -- agents adopt instead, and every command then runs the newest published version."
+  fail "flake input" "Add Kiwari as a flake input named kiwari and lock it; every other piece runs the version that lock pins. A project that should not carry the input runs nix run $KIWARI_URL -- agents adopt instead, and every command then runs the newest published version."
 fi
 
 if [ -n "$input_name" ]; then
   expected_pointer="nix run --inputs-from . $input_name -- agents"
 else
-  expected_pointer="nix run $PLAYBOOK_URL -- agents"
+  expected_pointer="nix run $KIWARI_URL -- agents"
 fi
-if [ -n "$playbook_section" ] && ! grep -qsF "$expected_pointer" <<<"$playbook_section"; then
-  fail "instructions" "AGENTS.md's Playbook pointer does not run the playbook version this project uses; it must run '$expected_pointer show'. Delete its Playbook section and run kiwari agents adopt, so the pointer matches how this project resolves the playbook."
-elif [ -n "$playbook_section" ]; then
+if [ -n "$kiwari_section" ] && ! grep -qsF "$expected_pointer" <<<"$kiwari_section"; then
+  fail "instructions" "AGENTS.md's Kiwari pointer does not run the Kiwari version this project uses; it must run '$expected_pointer show'. Delete its Kiwari section and run kiwari agents adopt, so the pointer matches how this project resolves Kiwari."
+elif [ -n "$kiwari_section" ]; then
   pass "instructions: AGENTS.md points at kiwari agents show"
 else
-  fail "instructions" "Run kiwari agents adopt, then delete the paragraphs AGENTS.md copied from the playbook, so the instructions agents read come from the playbook version this project runs instead of an old copy."
+  fail "instructions" "Run kiwari agents adopt, then delete the paragraphs AGENTS.md copied from Kiwari, so the instructions agents read come from the Kiwari version this project runs instead of an old copy."
 fi
 
 if [ -f AGENTS.md ]; then
@@ -109,15 +119,15 @@ if [ -f AGENTS.md ]; then
   else
     pass "instructions size: AGENTS.md is $agents_bytes bytes"
   fi
-  if [ -n "${PLAYBOOK_AGENTS:-}" ] && [ -f "$PLAYBOOK_AGENTS" ]; then
-    copied=$(shared_prose_matches "$PLAYBOOK_AGENTS" AGENTS.md)
+  if [ -n "${KIWARI_AGENTS:-}" ] && [ -f "$KIWARI_AGENTS" ]; then
+    copied=$(shared_prose_matches "$KIWARI_AGENTS" AGENTS.md)
     copied_count=${copied%%$'\t'*}
     copied_lines=${copied#*$'\t'}
     if [ "${copied_count:-0}" -gt 0 ]; then
       note "instructions shared prose" "$copied_count paragraph(s) in AGENTS.md match the locked starter/agents/AGENTS.md (lines $copied_lines). Delete the copied paragraphs and keep this project's overrides; kiwari agents show prints the locked version."
     fi
   fi
-  read -ra skill_dirs <<<"${PLAYBOOK_SKILLS:-}"
+  read -ra skill_dirs <<<"${KIWARI_SKILLS:-}"
   for dir in "${skill_dirs[@]}"; do
     while IFS= read -r -d '' skill_file; do
       copied=$(shared_prose_matches "$skill_file" AGENTS.md)
@@ -154,7 +164,7 @@ if [ -f flake.nix ]; then
   if nix eval --raw ".#formatter.$system.name" >/dev/null 2>&1; then
     pass "formatter: flake exports a formatter for nix fmt"
   else
-    note "formatter" "The flake has no formatter output, so nix fmt cannot format files when a turn ends. Add a treefmt formatter and a checks.formatting check as the playbook's skills/playbook-bootstrap/references/wire.md shows."
+    note "formatter" "The flake has no formatter output, so nix fmt cannot format files when a turn ends. Add a treefmt formatter and a checks.formatting check as Kiwari's skills/kiwari-bootstrap/references/wire.md shows."
   fi
 fi
 
@@ -162,9 +172,9 @@ shell_inputs=$(input_drvs ".#devShells.$system.default")
 if $floating; then
   :
 elif has_drv "$shell_inputs" tools; then
-  pass "dev shell: tools carries kiwari and the playbook tools"
+  pass "dev shell: tools carries kiwari and the Kiwari tools"
 else
-  fail "dev shell" "Put inputs.playbook.packages.\${system}.tools on the default dev shell in place of the separate playbook packages, and run kiwari open with the project's languages from its hook, so a tool the playbook adds or changes arrives with the lock."
+  fail "dev shell" "Put inputs.kiwari.packages.\${system}.tools on the default dev shell in place of the separate Kiwari packages, and run kiwari open with the project's languages from its hook, so a tool Kiwari adds or changes arrives with the lock."
 fi
 
 if ! $floating; then
@@ -180,7 +190,7 @@ fi
 if command -v harness >/dev/null 2>&1; then
   pass "harness: harness runs the end-of-turn check when an agent turn ends"
 else
-  fail "harness" "Enable programs.playbook from this flake's homeManagerModules.default in the system configuration, so every coding agent runs the end-of-turn check at the end of its turn and sees the rules while it edits."
+  fail "harness" "Enable programs.kiwari from this flake's homeManagerModules.default in the system configuration, so every coding agent runs the end-of-turn check at the end of its turn and sees the rules while it edits."
 fi
 
 if [ -f .claude/settings.json ] && jq -e '[.hooks.Stop[]?.hooks[]?.command] | any(. == "nix run .#turn-check")' .claude/settings.json >/dev/null 2>&1; then
@@ -189,15 +199,15 @@ fi
 
 if [ -f .no-mistakes.yaml ]; then
   if $floating; then
-    if grep -qF "$PLAYBOOK_URL -- lint" .no-mistakes.yaml; then
+    if grep -qF "$KIWARI_URL -- lint" .no-mistakes.yaml; then
       pass "pipeline: .no-mistakes.yaml runs the newest kiwari lint"
     else
-      fail "pipeline" "Make the pipeline's lint command run nix run $PLAYBOOK_URL -- lint, so the playbook checks gate every change."
+      fail "pipeline" "Make the pipeline's lint command run nix run $KIWARI_URL -- lint, so the Kiwari checks gate every change."
     fi
   elif grep -q 'nix flake check' .no-mistakes.yaml; then
     pass "pipeline: .no-mistakes.yaml runs nix flake check"
   else
-    fail "pipeline" "Make the pipeline's lint command run nix flake check from a clean worktree, so the playbook checks gate every change."
+    fail "pipeline" "Make the pipeline's lint command run nix flake check from a clean worktree, so the Kiwari checks gate every change."
   fi
   step_budget=2048
   if oversized=$(yq -o=json . .no-mistakes.yaml | jq -r --argjson budget "$step_budget" '
@@ -213,7 +223,7 @@ if [ -f .no-mistakes.yaml ]; then
     note "pipeline instructions size" "Could not read .no-mistakes.yaml as YAML, so its step instructions were not measured."
   fi
 elif $floating; then
-  fail "pipeline" "Add a .no-mistakes.yaml whose lint command runs nix run $PLAYBOOK_URL -- lint, so the playbook checks gate every change."
+  fail "pipeline" "Add a .no-mistakes.yaml whose lint command runs nix run $KIWARI_URL -- lint, so the Kiwari checks gate every change."
 else
   fail "pipeline" "Add a pipeline configuration whose lint command runs nix flake check from a clean worktree without an approved .envrc."
 fi
@@ -256,18 +266,18 @@ fi
 
 legacy_copy=false
 if [ -f checks/sgconfig.yml ]; then
-  upstream_ids=" $(rule_files "$PLAYBOOK_RULES" | while read -r rule_file; do rule_id "$rule_file"; done | tr '\n' ' ') "
+  upstream_ids=" $(rule_files "$KIWARI_RULES" | while read -r rule_file; do rule_id "$rule_file"; done | tr '\n' ' ') "
   while read -r rule_file; do
     [ -n "$rule_file" ] || continue
-    if [ -n "$(rule_meta "$rule_file" playbook)" ] || [[ "$upstream_ids" == *" $(rule_id "$rule_file") "* ]]; then
+    if [ -n "$(rule_meta "$rule_file" kiwari)" ] || [[ "$upstream_ids" == *" $(rule_id "$rule_file") "* ]]; then
       legacy_copy=true
       break
     fi
   done < <(local_rule_files)
 fi
 
-if [ -f checks/playbook.yml ]; then
-  pass "rules: checks/playbook.yml names the playbook baseline this project takes"
+if [ -f checks/kiwari.yml ]; then
+  pass "rules: checks/kiwari.yml names the Kiwari baseline this project takes"
   rules_status=$("$KIWARI_TOOL_RULES" status --tsv)
   while IFS=$'\t' read -r state id _ detail; do
     case "$state" in
@@ -280,17 +290,17 @@ if [ -f checks/playbook.yml ]; then
     esac
   done <<<"$rules_status"
 elif [ -f checks/sgconfig.yml ] && $legacy_copy; then
-  fail "rules" "This project carries copies of the playbook's rules. Run kiwari rules migrate and commit the result: it deletes the copies never changed here, names the ones that were, switches off with their reasons the ones disabled here, and names the rest of the baseline in checks/playbook.yml so they run from the locked playbook."
+  fail "rules" "This project carries copies of Kiwari's rules. Run kiwari rules migrate and commit the result: it deletes the copies never changed here, names the ones that were, switches off with their reasons the ones disabled here, and names the rest of the baseline in checks/kiwari.yml so they run from the locked Kiwari."
 elif [ -f checks/sgconfig.yml ]; then
-  note "rules" "checks/sgconfig.yml runs only this project's own rules; run kiwari rules migrate to name the playbook baseline in checks/playbook.yml, keeping these rules."
+  note "rules" "checks/sgconfig.yml runs only this project's own rules; run kiwari rules migrate to name the Kiwari baseline in checks/kiwari.yml, keeping these rules."
 else
-  fail "rules" "Run kiwari rules add and commit checks/playbook.yml, which names the languages whose playbook rules this project runs."
+  fail "rules" "Run kiwari rules add and commit checks/kiwari.yml, which names the languages whose kiwari rules this project runs."
 fi
 
 covered=$(for rule in $(active_rule_files); do rule_language "$rule"; done | sort -u)
 for lang in $(project_languages); do
   if ! grep -qx "$lang" <<<"$covered"; then
-    gap "lessons: $lang" "No rule covers $lang yet, here or in the playbook; run kiwari fit for the lessons and a reference rule to start from."
+    gap "lessons: $lang" "No rule covers $lang yet, here or in Kiwari; run kiwari fit for the lessons and a reference rule to start from."
   fi
 done
 

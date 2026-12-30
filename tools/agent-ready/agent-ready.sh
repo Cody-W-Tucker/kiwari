@@ -1,1 +1,1 @@
-exec node "$PLAYBOOK_AGENT_READY" "$@"
+exec node "$KIWARI_AGENT_READY" "$@"

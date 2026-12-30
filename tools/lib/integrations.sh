@@ -1,6 +1,6 @@
 integration_files() {
   local file
-  for file in "$PLAYBOOK_INTEGRATIONS"/*/integration.json; do
+  for file in "$KIWARI_INTEGRATIONS"/*/integration.json; do
     [ -e "$file" ] || continue
     if jq -e '.status != "retired"' "$file" >/dev/null 2>&1; then
       printf '%s\n' "$file"

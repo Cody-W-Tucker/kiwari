@@ -2,7 +2,7 @@
   pkgs,
   iets,
   templates,
-  playbook,
+  kiwariMeta,
   script,
   agent-ready,
   agents,
@@ -35,11 +35,11 @@ script {
     pkgs.yq-go
   ];
   env = {
-    PLAYBOOK_IETS = pkgs.lib.getExe' iets "iets";
+    KIWARI_IETS = pkgs.lib.getExe' iets "iets";
     KIWARI_TEMPLATES = pkgs.lib.concatStringsSep ", " (
       builtins.attrNames (builtins.removeAttrs templates [ "default" ])
     );
-    KIWARI_WORKFLOWS = "${playbook.source [ ../../starter/github ]}/starter/github";
+    KIWARI_WORKFLOWS = "${kiwariMeta.source [ ../../starter/github ]}/starter/github";
     KIWARI_PROTECT_SETS = "${./protect-sets.json}";
     KIWARI_PROTECT_DESIRED = "${./protect-desired.jq}";
     KIWARI_PROTECT_MERGE = "${./protect-merge.jq}";

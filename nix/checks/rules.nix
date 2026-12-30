@@ -13,7 +13,7 @@ let
       gawk
       gnugrep
     ];
-    env.PLAYBOOK_CHECKS = "${../../checks}";
+    env.KIWARI_CHECKS = "${../../checks}";
     files = [
       ../../tools/lib/rules.sh
       ./rules.sh

@@ -1,5 +1,5 @@
 ---
-name: playbook-bootstrap
+name: kiwari-bootstrap
 description: Bring this project up to the playbook's standards by wiring in its checks, fitting its lessons and accounting for every comment, then proving the result. For a newer playbook version, use playbook-update.
 disable-model-invocation: true
 ---

@@ -158,10 +158,10 @@ let
   servedHere = need: root: lib.any (at: lib.any (prefix: covers prefix at) need.at) root.at;
 
   needs =
-    declared "" (config.playbook.needs or { })
+    declared "" (config.kintsugi.needs or { })
     ++ lib.concatLists (
       lib.mapAttrsToList (
-        user: meta: declared "home-manager.users.${user}" (meta.configuration.config.playbook.needs or { })
+        user: meta: declared "home-manager.users.${user}" (meta.configuration.config.kintsugi.needs or { })
       ) users
     );
 
@@ -178,25 +178,29 @@ let
   empty = builtins.filter (
     n: (servedBy n) == [ ] && !(parentSet ? ${n.name}) && dangling n == [ ]
   ) needs;
+  legacyPlaybook = attempt (config ? playbook) false;
 in
-{
-  roots = builtins.length roots;
-  inherit names;
-  needs = map (n: {
-    inherit (n) name experience partOf;
-    roots = builtins.filter (r: nameSet ? ${r}) (servedBy n);
-  }) needs;
-  unserved = builtins.filter (r: !(servedSet ? ${r.root})) roots;
-  lost =
-    lib.concatMap (
-      n:
-      map (missing: {
+if legacyPlaybook then
+  throw "this project uses playbook.needs; run kiwari migrate"
+else
+  {
+    roots = builtins.length roots;
+    inherit names;
+    needs = map (n: {
+      inherit (n) name experience partOf;
+      roots = builtins.filter (r: nameSet ? ${r}) (servedBy n);
+    }) needs;
+    unserved = builtins.filter (r: !(servedSet ? ${r.root})) roots;
+    lost =
+      lib.concatMap (
+        n:
+        map (missing: {
+          need = n.name;
+          inherit missing;
+        }) (dangling n)
+      ) needs
+      ++ map (n: {
         need = n.name;
-        inherit missing;
-      }) (dangling n)
-    ) needs
-    ++ map (n: {
-      need = n.name;
-      missing = "(no roots serve it)";
-    }) empty;
-}
+        missing = "(no roots serve it)";
+      }) empty;
+  }

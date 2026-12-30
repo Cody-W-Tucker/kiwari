@@ -53,10 +53,10 @@ in
     ;
   skillDirs = lib.concatStringsSep " " (lib.attrValues skills);
   modelInvocableSkills = [
-    "playbook-invariants"
-    "playbook-report-issue"
-    "playbook-request-feature"
-    "playbook-workarounds"
+    "kiwari-invariants"
+    "kiwari-report-issue"
+    "kiwari-request-feature"
+    "kiwari-workarounds"
   ];
   integrations = source [ ../integrations ] + "/integrations";
 

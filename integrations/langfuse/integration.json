@@ -6,7 +6,7 @@
   "offer": "This project runs coding agents. langfuse keeps their traces in the person's LangFuse deployment, and its skill lets the agent query them: what a turn cost, which tools failed, and where the same correction kept being given.",
   "applies": {
     "file": "flake.lock",
-    "jq": "(.nodes // {}) | has(\"playbook\")"
+    "jq": "(.nodes // {}) | has(\"kiwari\")"
   },
   "package": "langfuse",
   "program": "langfuse",

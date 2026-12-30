@@ -15,8 +15,8 @@ script {
     jq
   ];
   env = {
-    PLAYBOOK_ROOTS_NIX = "${./roots.nix}";
-    PLAYBOOK_NEEDS_TREE = "${./needs-tree.jq}";
+    KIWARI_ROOTS_NIX = "${./roots.nix}";
+    KIWARI_NEEDS_TREE = "${./needs-tree.jq}";
   };
   files = [
     ../lib/roots.sh

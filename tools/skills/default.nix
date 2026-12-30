@@ -1,6 +1,6 @@
 {
   pkgs,
-  playbook,
+  kiwariMeta,
   script,
   ...
 }:
@@ -12,8 +12,8 @@ script {
     git
   ];
   env = {
-    PLAYBOOK_SKILLS = playbook.skillDirs;
-    PLAYBOOK_INTEGRATION_SKILLS = playbook.integrationSkills;
+    KIWARI_SKILLS = kiwariMeta.skillDirs;
+    KIWARI_INTEGRATION_SKILLS = kiwariMeta.integrationSkills;
   };
   files = [ ./skills.sh ];
 }

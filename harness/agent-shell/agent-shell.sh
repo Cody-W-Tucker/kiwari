@@ -1,14 +1,14 @@
 case "${1-}" in
-  --version | --help) exec "$PLAYBOOK_BASH" "$@" ;;
+  --version | --help) exec "$KIWARI_BASH" "$@" ;;
 esac
 
-if [ -n "${DIRENV_DIFF-}" ] && [ -z "${PLAYBOOK_SHELL_UNLOADED-}" ]; then
-  PLAYBOOK_SHELL_UNLOADED=1 exec "$PLAYBOOK_DIRENV" exec "$PLAYBOOK_STORE_DIR" "$0" "$@"
+if [ -n "${DIRENV_DIFF-}" ] && [ -z "${KIWARI_SHELL_UNLOADED-}" ]; then
+  KIWARI_SHELL_UNLOADED=1 exec "$KIWARI_DIRENV" exec "$KIWARI_STORE_DIR" "$0" "$@"
 fi
-unset PLAYBOOK_SHELL_UNLOADED
+unset KIWARI_SHELL_UNLOADED
 
-agent_path=$PLAYBOOK_RUNTIME${PATH:+:$PATH}
-PATH=$PLAYBOOK_TOOLS${agent_path:+:$agent_path}
+agent_path=$KIWARI_RUNTIME${PATH:+:$PATH}
+PATH=$KIWARI_TOOLS${agent_path:+:$agent_path}
 
 hand_over() {
   PATH=$agent_path
@@ -16,13 +16,13 @@ hand_over() {
 }
 
 run() {
-  hand_over "$PLAYBOOK_BASH" --noprofile --norc "$@"
+  hand_over "$KIWARI_BASH" --noprofile --norc "$@"
 }
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || run "$@"
 [ -f "$root/flake.nix" ] || run "$@"
 
-cache=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)/playbook/dev-env
+cache=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)/kiwari/dev-env
 key=$(
   {
     printf '%s\n' "$root"
@@ -140,4 +140,4 @@ for name in TMP TMPDIR TEMP TEMPDIR; do
     unset "$name"
   fi
 done
-exec "$PLAYBOOK_BASH" --noprofile --norc "${args[@]}"
+exec "$KIWARI_BASH" --noprofile --norc "${args[@]}"

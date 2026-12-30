@@ -1,5 +1,5 @@
 ---
-name: playbook-update
+name: kiwari-update
 description: Move this project to a newer playbook version and bring it back to the playbook's standards, treating every new finding as part of the update.
 disable-model-invocation: true
 ---

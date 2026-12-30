@@ -37,7 +37,7 @@ Checks:
   lint                  Lint the repository with its resolved rules
   turn-check            Format changed files and check Nix evaluation at the end of a turn
   lsp                   Start the language server with the project's rules
-  doctor                Check the project's playbook wiring
+  doctor                Check the project's Kiwari wiring
   fit                   Match lessons to the project's languages
   lessons [list|json|window|check]  List and validate lesson records
   roots [needs|added]   Report roots no need explains and newly added roots
@@ -52,7 +52,7 @@ Instructions and docs:
 
 Integrations and shell:
   open <language>...    Shell hook entry: link skills, point AGENTS.md and name languages
-  skills                Link playbook and integration skills into the project
+  skills                Link Kiwari and integration skills into the project
   integrations [list|json|check|run]  List, validate or run integration checks
 
 Available templates:
@@ -68,7 +68,7 @@ fi
 case "$1" in
   eval)
     shift
-    exec "$PLAYBOOK_IETS" eval "$@"
+    exec "$KIWARI_IETS" eval "$@"
     ;;
   init)
     if [ $# -lt 2 ]; then

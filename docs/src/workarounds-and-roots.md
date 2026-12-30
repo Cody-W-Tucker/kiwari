@@ -24,9 +24,9 @@ flowchart TB
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
 | Workarounds | A dated entry warns on every build once its review date passes, its predicate turns true or its probe stops reproducing the breakage. | [Workarounds module](../../nix/workarounds.nix) |
-| Needs | Each entry states an experience someone outside the project relies on and the roots or locations that serve it. Kintsugi owns the schema; `playbook.needs` is an alias, so existing declarations keep working. | [Needs module](../../nix/needs.nix) |
+| Needs | Each entry states an experience someone outside the project relies on and the roots or locations that serve it. Kintsugi owns the schema; `playbook.needs` is an alias, so existing declarations keep working. | [Needs module](https://github.com/Cody-W-Tucker/kintsugi) |
 | Roots report | Reads evaluated NixOS hosts, including `systemd-nix` units, and Python, Go and JavaScript code, then lists unexplained roots, a needs tree and newly added roots. | [Roots tool](../../tools/roots/) |
-| Workarounds skill | Guides declaring an entry, writing an obsolescence predicate and probe, and acting on warnings. | [Workarounds skill](../../skills/playbook-workarounds/) |
+| Workarounds skill | Guides declaring an entry, writing an obsolescence predicate and probe, and acting on warnings. | [Workarounds skill](../../skills/kiwari-workarounds/) |
 
 ## Dated workarounds
 

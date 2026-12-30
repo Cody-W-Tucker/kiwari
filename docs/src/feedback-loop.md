@@ -26,7 +26,7 @@ flowchart TB
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Issue and feature skills | Model-invocable skills offer to draft a public issue when the playbook caused friction or a proven lesson would help others; nothing sends without exact approval. | [Report skill](../../skills/playbook-report-issue/) · [Feature skill](../../skills/playbook-request-feature/) · [Submission steps](../../skills/submission.md) |
+| Issue and feature skills | Model-invocable skills offer to draft a public issue when the playbook caused friction or a proven lesson would help others; nothing sends without exact approval. | [Report skill](../../skills/kiwari-report-issue/) · [Feature skill](../../skills/kiwari-request-feature/) · [Submission steps](../../skills/submission.md) |
 | Issue templates | Public bug-report and feature-request forms; each skill links its matching template and its submission steps. | [Issue templates](../../.github/ISSUE_TEMPLATE/) |
 | Lesson records | Each lesson records when it applies, what goes wrong, what to do, origin, retire condition, signals and mechanisms. | [Lessons registry](../../checks/lessons/) |
 | Lessons CLI | Lists and validates lesson records and the mechanism paths listed in each record. | [Lessons CLI](../../tools/lessons/) |

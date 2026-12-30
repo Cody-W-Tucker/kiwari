@@ -1,5 +1,5 @@
 ---
-name: playbook-report-issue
+name: kiwari-report-issue
 description: Use when the playbook itself got in the way during this work, such as a check firing on correct code, a message that sent you the wrong way, the doctor or a skill being wrong, or wiring that broke. Offer the person to file it as an issue on the playbook's repository; send nothing until they agree.
 disable-model-invocation: false
 ---

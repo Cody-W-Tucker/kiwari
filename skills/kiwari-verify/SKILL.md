@@ -1,5 +1,5 @@
 ---
-name: playbook-verify
+name: kiwari-verify
 description: Decide what proves a change right in this project and build that check into its pipeline, driving the change the way its user would. Use only when the person asks to set up or improve verification for a project, or when playbook-bootstrap finds behaviour a user meets that no scenario drives; never to approve a change you made.
 disable-model-invocation: true
 ---

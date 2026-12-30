@@ -4,7 +4,7 @@ usage() {
 }
 
 command=list
-dir=$PLAYBOOK_LESSONS
+dir=$KIWARI_LESSONS
 while [ "$#" -gt 0 ]; do
   case "$1" in
     list | json | window | check) command=$1 ;;

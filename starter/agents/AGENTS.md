@@ -1,4 +1,4 @@
-# Playbook instructions
+# Kiwari instructions
 
 ## Making changes
 
@@ -13,8 +13,8 @@ Delegate only substantial, independent work; keep quick lookups, small edits and
 
 ## Instructions and docs
 
-- **Agent instructions.** Before editing any `AGENTS.md`, `CLAUDE.md` or `.no-mistakes.yaml` step instructions, run `nix run --inputs-from . playbook -- agents rules` and follow it.
-- **Manual.** If the project uses the playbook manual, the No Mistakes `document` step writes `docs/src/`. Read pages for expected behavior. Document and Review must run `nix run --inputs-from . playbook -- docs rules` for the full writing instructions.
+- **Agent instructions.** Before editing any `AGENTS.md`, `CLAUDE.md` or `.no-mistakes.yaml` step instructions, run `nix run --inputs-from . kiwari -- agents rules` and follow it.
+- **Manual.** If the project uses the Kiwari manual, the No Mistakes `document` step writes `docs/src/`. Read pages for expected behavior. Document and Review must run `nix run --inputs-from . kiwari -- docs rules` for the full writing instructions.
 
 ## Checks
 

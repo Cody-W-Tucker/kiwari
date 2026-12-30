@@ -10,11 +10,11 @@ turn  When an agent turn ends and any tracked or untracked file differs
       from the previous turn's recorded state, run the project's end-of-turn
       check and hand its report back to the agent. When a .nix file or
       flake.lock changed it runs nix run .#turn-check with
-      PLAYBOOK_TURN_NIX_CHANGED=1. Otherwise it runs the playbook's
+      KIWARI_TURN_NIX_CHANGED=1. Otherwise it runs Kiwari's
       format-only check with the project's formatter, resolved once per Nix
-      state and cached, and PLAYBOOK_TURN_NIX_CHANGED=0. An unchanged state
+      state and cached, and KIWARI_TURN_NIX_CHANGED=0. An unchanged state
       is checked once, a turn that ends while a check still runs starts
-      none, a check that takes longer than PLAYBOOK_TURN_TIMEOUT seconds
+      none, a check that takes longer than KIWARI_TURN_TIMEOUT seconds
       (default 270) is stopped, and nothing runs inside a No Mistakes
       pipeline or in a project without a turn-check package. The check
       exits 1 with its report on stdout when the agent must act, and 0
@@ -38,7 +38,7 @@ edit  After an agent edits files, print the project's ast-grep rules those
         --hook=text         Print the report.
 
 lsp   Start the ast-grep language server with the project's rules: the
-      playbook baseline checks/playbook.yml names plus checks/rules when
+      Kiwari baseline checks/kiwari.yml names plus checks/rules when
       the project keeps checks/, its own sgconfig.yml otherwise, and no
       rules in any other project.
 EOF
@@ -205,7 +205,11 @@ turn() {
 
   root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || return 0
   [ -f "$root/flake.nix" ] || return 0
-  state=${XDG_STATE_HOME:-$HOME/.local/state}/playbook/turn/$(printf '%s' "$root" | sha256sum | cut -c1-16)
+  if legacy_project "$root"; then
+    answer "$format" 1 "harness: this project still uses the old playbook names; run kiwari migrate."
+    return $?
+  fi
+  state=${XDG_STATE_HOME:-$HOME/.local/state}/kiwari/turn/$(printf '%s' "$root" | sha256sum | cut -c1-16)
   mkdir -p "$state"
   exec {lock}>"$state/lock"
   flock -n "$lock" || {
@@ -241,7 +245,7 @@ turn() {
   printf '%s' "$manifest_all" >"$state/files-manifest"
   printf '%s' "$manifest_nix" >"$state/nix-manifest"
 
-  limit=${PLAYBOOK_TURN_TIMEOUT:-270}
+  limit=${KIWARI_TURN_TIMEOUT:-270}
   turn_deadline=$(( $(date +%s) + limit ))
   work=$(mktemp -d)
   : >"$work/fmt.out"
@@ -334,14 +338,14 @@ turn() {
     check_desc="nix run .#turn-check"
     (
       cd "$root"
-      PLAYBOOK_TURN_NIX_CHANGED="$nix_changed" bounded "$(remaining_time)" nix run --option warn-dirty false "$root#turn-check"
+      KIWARI_TURN_NIX_CHANGED="$nix_changed" bounded "$(remaining_time)" nix run --option warn-dirty false "$root#turn-check"
     ) >"$work/eval.out" 2>"$work/eval.err" </dev/null || eval_status=$?
     record_phase "$check_desc" "$eval_status" "$work/eval.out" "$work/eval.err"
   elif [ "$cache_has" -eq 1 ]; then
     if [ -n "$cache_formatter" ]; then
       (
         cd "$root"
-        PLAYBOOK_TURN_NIX_CHANGED=0 PLAYBOOK_TURN_FORMATTER="$cache_formatter" bounded "$(remaining_time)" "$KIWARI_TOOL_TURN_CHECK"
+        KIWARI_TURN_NIX_CHANGED=0 KIWARI_TURN_FORMATTER="$cache_formatter" bounded "$(remaining_time)" "$KIWARI_TOOL_TURN_CHECK"
       ) >"$work/fmt.out" 2>"$work/fmt.err" </dev/null || fmt_status=$?
       if [ "$nix_changed" -eq 1 ]; then
         manifest_all=$(files_manifest "$root")
@@ -367,7 +371,7 @@ turn() {
       check_desc="nix run .#turn-check"
       (
         cd "$root"
-        PLAYBOOK_TURN_NIX_CHANGED=1 PLAYBOOK_TURN_FORMATTER='' bounded "$(remaining_time)" nix run --option warn-dirty false "$root#turn-check"
+        KIWARI_TURN_NIX_CHANGED=1 KIWARI_TURN_FORMATTER='' bounded "$(remaining_time)" nix run --option warn-dirty false "$root#turn-check"
       ) >"$work/eval.out" 2>"$work/eval.err" </dev/null || eval_status=$?
       record_phase "$check_desc" "$eval_status" "$work/eval.out" "$work/eval.err"
     fi
@@ -375,6 +379,14 @@ turn() {
   exec {lock}>&-
   rm -rf "$work"
   answer "$format" "$problem" "$report"
+}
+
+legacy_project() {
+  local root=$1
+  [ -f "$root/checks/playbook.yml" ] && return 0
+  [ -f "$root/AGENTS.md" ] && grep -qix '## Playbook' "$root/AGENTS.md" && return 0
+  [ -f "$root/flake.lock" ] && jq -e '.nodes.root.inputs.playbook' "$root/flake.lock" >/dev/null 2>&1 && return 0
+  [ -f "$root/flake.nix" ] && grep -Eq '^[[:space:]]*playbook[[:space:]]*=' "$root/flake.nix"
 }
 
 diagnose_nix() {
@@ -397,8 +409,12 @@ diagnose() {
   root=$(git -C "$(dirname -- "$file")" rev-parse --show-toplevel 2>/dev/null) || return 0
   (
     cd "$root" || exit 0
-    if [ -f checks/playbook.yml ] || [ -f checks/sgconfig.yml ] || [ -d checks/rules ]; then
-      config=$(playbook_sgconfig)
+    if legacy_project "$root"; then
+      echo "harness: this project still uses the old playbook names; run kiwari migrate."
+      exit 0
+    fi
+    if [ -f checks/kiwari.yml ] || [ -f checks/sgconfig.yml ] || [ -d checks/rules ]; then
+      config=$(kiwari_sgconfig)
     elif [ -f sgconfig.yml ]; then
       config=$root/sgconfig.yml
     else
@@ -483,12 +499,16 @@ lsp() {
   local root
   root=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
   cd "$root"
-  if [ -f checks/playbook.yml ] || [ -f checks/sgconfig.yml ] || [ -d checks/rules ]; then
+  if legacy_project "$root"; then
+    echo "harness: this project still uses the old playbook names; run kiwari migrate." >&2
+    exit 1
+  fi
+  if [ -f checks/kiwari.yml ] || [ -f checks/sgconfig.yml ] || [ -d checks/rules ]; then
     exec "$KIWARI_TOOL_LSP"
   elif [ -f sgconfig.yml ]; then
     exec ast-grep lsp
   fi
-  exec ast-grep lsp --config "$PLAYBOOK_EMPTY_SGCONFIG"
+  exec ast-grep lsp --config "$KIWARI_EMPTY_SGCONFIG"
 }
 
 case "${1:-}" in

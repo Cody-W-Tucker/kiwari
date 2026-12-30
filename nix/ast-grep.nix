@@ -1,11 +1,11 @@
-{ pkgs, playbook }:
+{ pkgs, kiwariMeta }:
 {
   env = {
-    PLAYBOOK_RULES = "${playbook.rules}";
-    PLAYBOOK_EMPTY_SGCONFIG = "${pkgs.writeText "playbook-empty-sgconfig.yml" "ruleDirs: []\n"}";
-    PLAYBOOK_SGCONFIG = "${pkgs.writeText "playbook-sgconfig.yml" ''
+    KIWARI_RULES = "${kiwariMeta.rules}";
+    KIWARI_EMPTY_SGCONFIG = "${pkgs.writeText "kiwari-empty-sgconfig.yml" "ruleDirs: []\n"}";
+    KIWARI_SGCONFIG = "${pkgs.writeText "kiwari-sgconfig.yml" ''
       ruleDirs:
-        - ${playbook.rules}
+        - ${kiwariMeta.rules}
     ''}";
   };
   runtimeInputs = with pkgs; [
@@ -16,6 +16,7 @@
     gawk
     git
     gnugrep
+    jq
     gnused
   ];
   files = [

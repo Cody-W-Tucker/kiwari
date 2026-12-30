@@ -1,6 +1,6 @@
 {
   pkgs,
-  playbook,
+  kiwariMeta,
   script,
   ...
 }:
@@ -14,8 +14,8 @@ let
       gawk
     ];
     env = {
-      PLAYBOOK_AGENTS = "${../../starter/agents/AGENTS.md}";
-      PLAYBOOK_SKILLS = playbook.skillDirs;
+      KIWARI_AGENTS = "${../../starter/agents/AGENTS.md}";
+      KIWARI_SKILLS = kiwariMeta.skillDirs;
     };
     files = [
       ../../tools/lib/shared-prose.sh
@@ -25,10 +25,10 @@ let
   };
   instructions = lib.fileset.difference (lib.fileset.fileFilter (
     file: file.name == "AGENTS.md"
-  ) playbook.root) (playbook.root + "/starter/agents");
+  ) kiwariMeta.root) (kiwariMeta.root + "/starter/agents");
 in
 pkgs.runCommandLocal "kiwari-agents" { } ''
-  cd ${playbook.source [ instructions ]}
+  cd ${kiwariMeta.source [ instructions ]}
   ${lib.getExe check-agents}
   touch $out
 ''
