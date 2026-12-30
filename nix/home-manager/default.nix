@@ -99,7 +99,7 @@ in
     skills = lib.mkOption {
       type = lib.types.attrsOf lib.types.path;
       readOnly = true;
-      description = "Every skill the playbook loop runs on, by skill directory name: the playbook's own and `no-mistakes` for the pipeline `project ship` submits to. The harness configuration installs them.";
+      description = "Every skill the playbook loop runs on, by skill directory name: the playbook's own and `no-mistakes` for the pipeline `kata submit` submits to. The harness configuration installs them.";
       default = playbook.skills // {
         no-mistakes = "${agents.no-mistakes.src}/skills/no-mistakes";
       };

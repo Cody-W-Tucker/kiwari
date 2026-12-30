@@ -5,7 +5,7 @@ It exists because systems grow past what one person can hold in their head.
 A page lets the reader see what is connected to what, notice what is missing, and decide what to build, change or drop next.
 
 The No Mistakes `document` step writes `docs/src/`, including the first page and `SUMMARY.md`.
-Other agents read the book to learn how the system fits together, and pass a docs request to `project ship` rather than editing pages.
+Other agents read the book to learn how the system fits together, and pass a docs request to `kata submit` rather than editing pages.
 When the person explicitly tells you to edit the manual yourself, edit it by these rules and ship it the same way.
 Use `docs/AGENTS.md` for audience, local terms, the page list and where to verify claims. It cannot exempt a page from these rules.
 

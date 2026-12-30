@@ -31,18 +31,17 @@ Agents work freely and hear from a rule only when their code triggers it, with a
 
 ### Verification and shipping (`no-mistakes`)
 
-Changes travel in a dedicated worktree through the `no-mistakes` PR/CI pipeline (`project start`, `project ship`, `project status`, `project finish`, `project protect`, `.no-mistakes.yaml`, and reusable GitHub workflows).
+Changes travel in a dedicated worktree through the `no-mistakes` PR/CI pipeline (`kata start`, `kata submit`, `kata status`, `kata land`, `project protect`, `.no-mistakes.yaml`, and reusable GitHub workflows).
 Automated checks, language linters, and review gate every pull request; the exact reviewed head then squash-merges, by the person or by an agent the person has authorized to merge.
 When a change touches behavior a user meets directly, `playbook-verify` pairs deterministic flake checks with scenario verification driven the way a user or caller experiences it—a throwaway VM for system configurations, a real browser for websites, sample runs for automations, or stateful model runs—rather than accumulating redundant unit tests.
 The agent that writes a change never verifies it: the `no-mistakes` pipeline does, with its own review and test agents in its own worktree. Public copy, spending, and sending always wait for a person.
 
 ### Project-level skills
 
-Working agents can load five model-invocable project skills whenever a task calls for them:
+Working agents can load four model-invocable project skills whenever a task calls for them:
 - `playbook-invariants`: names the states, allowed moves and rules only the project knows, then protects each with the smallest type, guard or check. Lint covers the mistakes visible in any code.
 - `playbook-report-issue`: offers to file a bug report when a playbook check, skill, or tool behaves incorrectly, sending only after the person agrees.
 - `playbook-request-feature`: proposes upstreaming a new cross-project rule, check improvement, or lesson discovered in a project back to the playbook once the person approves.
-- `playbook-ship`: chooses the route before writing a repository file, splits multi-part work into stacked pull requests, and submits, monitors, and finishes a change through `project ship`.
 - `playbook-workarounds`: guides declaring dated workarounds in `nix/workarounds.nix` and resolving warnings when a workaround becomes obsolete or past review.
 
 Operator-invoked skills (`playbook-bootstrap`, `playbook-update`, `playbook-verify`) handle onboarding, upgrades, and verification setup.

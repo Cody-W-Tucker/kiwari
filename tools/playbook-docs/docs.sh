@@ -69,7 +69,7 @@ docs_init() {
   printf 'book/\n' >docs/.gitignore
   git add docs
   cat <<EOF
-Seeded docs/ and staged it. Include what users do in the project ship intent.
+Seeded docs/ and staged it. Include what users do in the kata submit intent.
 Make sure the root AGENTS.md assigns docs/src/ to the No Mistakes document
 step, including the first page, unless the person explicitly tells the agent
 to edit pages itself. Keep only
