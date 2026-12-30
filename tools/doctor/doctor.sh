@@ -242,7 +242,7 @@ if [ -n "$github_repo" ]; then
     elif grep -qE '^kiwari: Could not read repository settings|^kiwari: Could not read the default branch|^Protection blocker: .*inaccessible or unsupported' <<<"$protect_output"; then
       note "protection: not verified" "$protect_output
 GitHub repository protection on $github_repo could not be fully checked (offline, not logged in, no access, or unsupported settings). Run kiwari protect --status when GitHub is reachable; the project is not fully adopted until it passes."
-    elif grep -qE '^kiwari: |multiple Playbook PR rulesets' <<<"$protect_output"; then
+    elif grep -qE '^kiwari: |multiple Kiwari PR protection rulesets' <<<"$protect_output"; then
       fail "protection" "$protect_output
 Preview it with kiwari protect; each required check must succeed on the same recent pull request head before a repository admin runs kiwari protect --apply (add --team for a team repository), then verify with kiwari protect --status."
     else

@@ -29,22 +29,34 @@ def effective_checks:
     else [] end));
 effective_checks as $ec |
 ($exceptions | has("verify")) as $verify_waived |
+def set_contexts($set): [$set.gate, $set.verify];
 def verify_still_required:
   ($verify_unfiltered == true or
-   any($ec[]; .context == "Playbook CI / Verify") or
-   any(($classic.required_status_checks.checks // [])[]; .context == "Playbook CI / Verify") or
-   any(($classic.required_status_checks.contexts // [])[]; . == "Playbook CI / Verify"));
+   any($ec[]; .context as $c | any($sets[]; .verify == $c)) or
+   any(($classic.required_status_checks.checks // [])[]; .context as $c | any($sets[]; .verify == $c)) or
+   any(($classic.required_status_checks.contexts // [])[]; . as $c | any($sets[]; .verify == $c)));
+def check_ok($context):
+  any($ec[]; .context == $context and .strict == true and .integration_id == 15368);
+def set_required($set):
+  [$set.gate] + (if $verify_waived then [] else [$set.verify] end);
+def set_checks($set):
+  [set_required($set)[] as $context | {context: $context, ok: check_ok($context)}];
+def set_present($set):
+  any($ec[]; .context as $c | (set_contexts($set) | index($c) != null));
+def present_sets:
+  [$sets[] | select(set_present(.))];
+def set_ok($set):
+  (set_checks($set) | all(.ok == true));
+def selected_set:
+  present_sets as $p |
+  if ($p | length) == 1 and set_ok($p[0]) then $p[0] else null end;
+def chosen_checks:
+  present_sets as $p |
+  if selected_set != null then set_checks(selected_set)
+  elif ($p | length) == 1 then set_checks($p[0])
+  else set_checks($sets[0]) end;
 def checks:
-  [
-    {
-      context: "Playbook PR gate / No Mistakes",
-       ok: any($ec[]; .context == "Playbook PR gate / No Mistakes" and .strict == true and .integration_id == 15368)
-    },
-    {
-      context: "Playbook CI / Verify",
-       ok: any($ec[]; .context == "Playbook CI / Verify" and .strict == true and .integration_id == 15368)
-    }
-  ] | map(select(($verify_waived and .context == "Playbook CI / Verify") | not));
+  chosen_checks;
 def approvals:
   ([ (pr_rule_params | map(.required_approving_review_count // 0) | max // 0),
      (if classic_pr != null then (classic_pr.required_approving_review_count // 0) else 0 end),
@@ -71,7 +83,7 @@ def threads_resolved:
   (any(pr_rule_params[]; .required_review_thread_resolution == true) or
    ($c != null and $c.required_conversation_resolution.enabled == true));
 def checks_ok: checks;
-def strict_checks: (checks_ok | all(.ok == true));
+def strict_checks: (selected_set != null);
 def team_detected:
   (approvals >= 1 or (dismiss_stale and last_push));
 def team: ($team_requested == true or team_detected);
@@ -114,7 +126,7 @@ def issues:
     (if allow_squash != true then "Enable squash merges in GitHub settings first." else empty end),
     (if delete_on_merge != true then "Enable automatic branch deletion in GitHub settings." else empty end),
     (if ($exceptions | has("rulesets")) and ($rulesets_waived | not) then "Remove the rulesets exception from checks/protection.yml: GitHub offers rulesets on \($repo)." else empty end),
-    (if $verify_waived and verify_still_required then "Playbook CI / Verify is still required by branch protection; apply protection to drop it from the managed ruleset and remove it elsewhere, or remove the verify exception." else empty end),
+    (if $verify_waived and verify_still_required then "The verify check (\($sets | map(.verify) | join(" or "))) is still required by branch protection; apply protection to drop it from the managed ruleset and remove it elsewhere, or remove the verify exception." else empty end),
     (if $rulesets_waived then empty else
     (if deletion != true then "Protect the default branch from deletion." else empty end),
     (if non_fast_forward != true then "Protect the default branch from force pushes." else empty end),
@@ -126,13 +138,14 @@ def issues:
     (if team and approvals < 1 then "Require at least 1 approving review for team protection." else empty end),
     (if team and dismiss_stale != true then "Dismiss stale reviews on push for team protection." else empty end),
     (if team and last_push != true then "Require approval of the last push for team protection." else empty end),
+    (if (present_sets | length) > 1 then "Required checks use more than one check set (\(present_sets | map(.ruleset) | join(", "))); require one complete set." else empty end),
     (if $ms == "present" and $m != null then
-      (if $m.enforcement != "active" then "The Playbook PR protection ruleset must be active." else empty end),
-      (if $m.target != "branch" then "The Playbook PR protection ruleset must target branches." else empty end),
-      (if covers_default != true then "The Playbook PR protection ruleset must include the default branch \($branch)." else empty end),
+      (if $m.enforcement != "active" then "The \($managed_name) ruleset must be active." else empty end),
+      (if $m.target != "branch" then "The \($managed_name) ruleset must target branches." else empty end),
+      (if covers_default != true then "The \($managed_name) ruleset must include the default branch \($branch)." else empty end),
       (if ($m | has("bypass_actors")) then
-        (if (($m.bypass_actors // []) | length) > 0 then "The Playbook PR protection ruleset must have no bypass actors." else empty end)
-       else "Bypass actors on the Playbook PR protection ruleset are inaccessible." end)
+        (if (($m.bypass_actors // []) | length) > 0 then "The \($managed_name) ruleset must have no bypass actors." else empty end)
+       else "Bypass actors on the \($managed_name) ruleset are inaccessible." end)
      else empty end),
     (if $act != null then
       (if ($act.enabled // false) != true then "Enable GitHub Actions." else empty end),
@@ -156,8 +169,8 @@ def blockers:
     (if $rules_inaccessible then "Effective branch rules for \($branch) are inaccessible or unsupported." else empty end),
     (if $classic_inaccessible then "Classic branch protection for \($branch) is inaccessible or unsupported." else empty end)
     end),
-    (if $ms == "inaccessible" then "The Playbook PR protection ruleset is inaccessible or unsupported." else empty end),
-    (if $multiple_managed then "Found multiple Playbook PR rulesets." else empty end),
+    (if $ms == "inaccessible" then "The \($managed_name) ruleset is inaccessible or unsupported." else empty end),
+    (if $multiple_managed then "Found multiple \($managed_name) rulesets." else empty end),
     (if $actions_error != "" then $actions_error else empty end),
     (if $workflow_permissions_error != "" then $workflow_permissions_error else empty end),
     (if $workflows_error != "" then $workflows_error else empty end)
@@ -176,6 +189,9 @@ def blockers:
       threads_resolved: threads_resolved,
       strict_checks: strict_checks,
       checks: checks_ok,
+      required_set: (selected_set | if . == null then null else .ruleset end),
+      required_checks: (selected_set | if . == null then [] else set_required(.) end),
+      required_gate: (selected_set | if . == null then null else .gate end),
       approvals: approvals,
       dismiss_stale: dismiss_stale,
       last_push_approval: last_push,

@@ -40,6 +40,7 @@ script {
       builtins.attrNames (builtins.removeAttrs templates [ "default" ])
     );
     KIWARI_WORKFLOWS = "${playbook.source [ ../../starter/github ]}/starter/github";
+    KIWARI_PROTECT_SETS = "${./protect-sets.json}";
     KIWARI_PROTECT_DESIRED = "${./protect-desired.jq}";
     KIWARI_PROTECT_MERGE = "${./protect-merge.jq}";
     KIWARI_PROTECT_EFFECTIVE = "${./protect-effective.jq}";
