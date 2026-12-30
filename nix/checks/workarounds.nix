@@ -105,7 +105,7 @@ assert lib.assertMsg (
 assert lib.assertMsg (
   builtins.attrNames probes == [ "workaround-pending" ]
 ) "workaroundProbes collected ${builtins.toJSON (builtins.attrNames probes)}";
-pkgs.runCommandLocal "playbook-workarounds" { } ''
+pkgs.runCommandLocal "kiwari-workarounds" { } ''
   test -e ${flakeChecks.workaround-still}
   test -e ${probes.workaround-pending}
   if bash ${../workaround-probe.sh} fixed "remove it" ${reproduce 1} 2>err; then

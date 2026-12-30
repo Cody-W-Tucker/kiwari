@@ -14,9 +14,9 @@ let
   cfg = config.programs.playbook;
   inherit (pkgs.stdenv.hostPlatform) system;
   agents = llmAgents.${system};
-  harness = packages.${system}.playbook-harness;
+  harness = packages.${system}.harness;
   bin = lib.getExe harness;
-  agentShell = lib.getExe packages.${system}.playbook-agent-shell;
+  agentShell = lib.getExe packages.${system}.agent-shell;
   ratchet = packages.${system}.ratchet;
   ratchetBin = lib.getExe ratchet;
   noMistakesRoot = "${config.home.homeDirectory}/.no-mistakes";

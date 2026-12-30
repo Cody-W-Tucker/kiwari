@@ -20,15 +20,15 @@ Keep `README.md`, `index.md` and `SUMMARY.md` aligned with these questions. Leav
 ## Where to verify claims
 
 - Check templates against `nix/templates.nix` and `src/*/flake.nix`. Template identifiers are not shell names.
-- Check adoption and upgrades against `skills/playbook-bootstrap`, `skills/playbook-update`, `tools/playbook-comments/` and `tools/playbook-doctor/doctor.sh`.
-- Check harness wiring against `nix/home-manager/default.nix`, `harness/playbook-harness/` and `harness/playbook-agent-shell/`.
+- Check adoption and upgrades against `skills/playbook-bootstrap`, `skills/playbook-update`, `tools/comments/` and `tools/doctor/doctor.sh`.
+- Check harness wiring against `nix/home-manager/default.nix`, `harness/harness/` and `harness/agent-shell/`.
 - Check delivery, protection and scheduled updates against `starter/agents/AGENTS.md` and `.github/workflows/`.
 - Check verification against `skills/playbook-verify/SKILL.md`.
-- Check workarounds and roots against `nix/workarounds.nix`, `nix/needs.nix` and `tools/playbook-roots/roots.sh`.
+- Check workarounds and roots against `nix/workarounds.nix`, `nix/needs.nix` and `tools/roots/roots.sh`.
 - Check integrations against `integrations/*/integration.json`.
-- Check upstream feedback against `skills/playbook-report-issue/SKILL.md`, `skills/playbook-request-feature/SKILL.md` and `tools/playbook-lessons/`.
-- Check manuals against `tools/playbook-docs/docs.sh`, `tools/playbook-docs/lint.py` and `.github/workflows/docs.yml`.
+- Check upstream feedback against `skills/playbook-report-issue/SKILL.md`, `skills/playbook-request-feature/SKILL.md` and `tools/lessons/`.
+- Check manuals against `tools/docs/docs.sh`, `tools/docs/lint.py` and `.github/workflows/docs.yml`.
 
 ## Local validation
 
-`nix build --no-link .#checks.x86_64-linux.docs` runs `playbook-docs check`. The `Playbook manual` workflow publishes from `main`.
+`nix build --no-link .#checks.x86_64-linux.docs` runs `kiwari docs check`. The `Playbook manual` workflow publishes from `main`.

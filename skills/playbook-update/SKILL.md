@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Move the lock, then fix what the new version reports.
 For most versions the lock is the whole update, and `nix flake update playbook` with passing checks needs no session like this one; use this skill when the checks or the doctor report something.
-A project without a playbook input always runs the newest version, so it has no lock to move: start at the doctor, with `nix run github:Cody-W-Tucker/kiwari#playbook-doctor`.
+A project without a playbook input always runs the newest version, so it has no lock to move: start at the doctor, with `nix run github:Cody-W-Tucker/kiwari -- doctor`.
 
 ## Before you start
 
@@ -20,7 +20,7 @@ If they do not, fix that first in its own change, so the update shows only what 
 Note the old revision's `lastModified` from `flake.lock`, then run `nix flake update playbook` and change nothing else.
 Read what changed in the playbook between the old and new revisions: new lessons, changed messages, retired checks.
 When a change needs every project to act, the playbook ships an update note for it in its `updates` directory, named by date; apply every note dated after the old revision, in order.
-Generated workflow callers are pinned by commit SHA, not by `flake.lock`; when a note changes them, re-pin them with `project pr-workflow`, `project update-workflow`, `project docs-workflow` and `project audit-workflow` using the new revision.
+Generated workflow callers are pinned by commit SHA, not by `flake.lock`; when a note changes them, re-pin them with `kiwari pr-workflow`, `kiwari update-workflow`, `kiwari docs-workflow` and `kiwari audit-workflow` using the new revision.
 
 ## Reconcile the rules switched off
 
@@ -28,7 +28,7 @@ Moving the lock already brought in every new and changed rule, instruction and t
 What is left is the rules this project switched off:
 
 ```sh
-nix run --inputs-from . playbook#playbook-rules -- status
+nix run --inputs-from . playbook -- rules status
 ```
 
 Show the person each row that asks for a decision and apply what they choose:
@@ -40,7 +40,7 @@ Show the person each row that asks for a decision and apply what they choose:
 
 ## Meet the new version
 
-Run `nix flake check` and `playbook-lint`, and fix every new finding in the code; none is switched off.
+Run `nix flake check` and `kiwari lint`, and fix every new finding in the code; none is switched off.
 Then repeat the steps of `playbook-bootstrap` the change touches, following their guides in its `references` directory:
 
 - New tools or changed wiring: run the doctor and follow `wire.md`.
@@ -50,6 +50,6 @@ Then repeat the steps of `playbook-bootstrap` the change touches, following thei
 
 ## Prove it
 
-Run `nix flake check` and the project's pipeline from a clean worktree, and confirm `project protect --status` passes live for a GitHub project (with `--team` when applicable); an unverified offline note is not full adoption.
+Run `nix flake check` and the project's pipeline from a clean worktree, and confirm `kiwari protect --status` passes live for a GitHub project (with `--team` when applicable); an unverified offline note is not full adoption.
 Report the old and new revisions, what changed in the playbook, and what the project changed to meet it.
 The No Mistakes pipeline verifies the update; this session does not.

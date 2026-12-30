@@ -10,6 +10,6 @@
   "signals": 14,
   "reviewed": "2026-12-06",
   "mechanism": [
-    "tools/project/project-workflow.sh"
+    "tools/kiwari/workflow.sh"
   ]
 }

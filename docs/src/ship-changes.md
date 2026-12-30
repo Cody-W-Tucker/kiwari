@@ -33,8 +33,8 @@ flowchart TB
 | Kata delivery | Kata owns starting work, submitting, monitoring and landing. Kiwari only points agents to it and supplies the protection check Kata calls for the reviewed head. | [Shared agent instructions](../../starter/agents/AGENTS.md) |
 | Pipeline config | This repository's config runs its flake checks as lint and formatting as format. The starter snippet adds the document and review instructions. | [Pipeline config](../../.no-mistakes.yaml) · [Document snippet](../../starter/no-mistakes-docs.yaml) |
 | PR gate and Verify | The gate requires a No Mistakes run, with named automation authors exempt. The generated caller runs Verify on pull requests into the default branch and on pushes to it. | [PR gate](../../.github/workflows/pr-gate.yml) · [Verify workflow](../../.github/workflows/verify.yml) · [PR caller](../../starter/github/pr-workflow.yml) |
-| Protection | `project protect` previews, checks or installs the required checks and rules, and checks they passed on given heads. The protection workflow audits the same rules. | [Project CLI](../../tools/project/) · [Protection workflow](../../.github/workflows/protection.yml) · [Audit caller](../../starter/github/audit-workflow.yml) |
-| Workflow callers | The project CLI prints SHA-pinned callers for the PR gate and Verify, the daily protection audit, the weekly input update and the docs book. | [Project CLI](../../tools/project/) · [Starter callers](../../starter/github/) |
+| Protection | `kiwari protect` previews, checks or installs the required checks and rules, and checks they passed on given heads. The protection workflow audits the same rules. | [Kiwari CLI](../../tools/kiwari/) · [Protection workflow](../../.github/workflows/protection.yml) · [Audit caller](../../starter/github/audit-workflow.yml) |
+| Workflow callers | The kiwari CLI prints SHA-pinned callers for the PR gate and Verify, the daily protection audit, the weekly input update and the docs book. | [Kiwari CLI](../../tools/kiwari/) · [Starter callers](../../starter/github/) |
 
 ## Delivery through Kata
 
@@ -69,7 +69,7 @@ The gate proves a pull request went through the pipeline, and Verify proves the 
 
 ## Protection
 
-Protection makes the gate and Verify unavoidable, and `project protect --passed` proves they passed on a given head.
+Protection makes the gate and Verify unavoidable, and `kiwari protect --passed` proves they passed on a given head.
 
 - **What goes in:** the heads to check, and the solo or team mode a project asks for.
 - **What comes out:** live required checks and rules, or a refusal naming what is missing on those heads.
@@ -81,7 +81,7 @@ Protection makes the gate and Verify unavoidable, and `project protect --passed`
 
 Callers pin a project to one Kiwari commit, so a lock update moves the gate, audit, update and docs workflows together.
 
-- **What goes in:** a full Kiwari commit SHA, passed to the project CLI.
+- **What goes in:** a full Kiwari commit SHA, passed to the kiwari CLI.
 - **What comes out:** a caller workflow for the PR gate and Verify, the protection audit, the input update or the docs book.
 - **Who uses it:** projects adopting the playbook, through the caller the CLI prints for each.
 - **What it relies on:** the reusable workflows in this repository at that commit.

@@ -6,17 +6,17 @@ Fit the mechanism, not the intent: the lesson stays the same, the rule changes s
 
 The lessons this playbook version carries are the rules in the `rules` directory of this skill.
 Each rule says what it catches, its message says why, and its `metadata` names its lesson.
-The project runs them from this version for the languages `checks/playbook.yml` names, and switches any off there with a reason; `playbook-rules status` lists every rule.
+The project runs them from this version for the languages `checks/playbook.yml` names, and switches any off there with a reason; `kiwari rules status` lists every rule.
 A playbook rule is never copied in to change it: the change goes home through `playbook-request-feature`.
 
 ## Find what applies
 
 ```sh
-nix run --inputs-from . playbook#playbook-fit
+nix run --inputs-from . playbook -- fit
 ```
 
 It lists each lesson against the languages in Git, marks each pair covered or open, and prints a reference rule and its tests for each lesson to start from.
-A pair is covered only by a rule `playbook-lint` runs here: the baseline `checks/playbook.yml` names, minus what it switches off, plus the project's own rule directories; a playbook rule for a language it does not name, or one it switched off, leaves its pair open.
+A pair is covered only by a rule `kiwari lint` runs here: the baseline `checks/playbook.yml` names, minus what it switches off, plus the project's own rule directories; a playbook rule for a language it does not name, or one it switched off, leaves its pair open.
 For each open pair, decide whether the lesson's mechanism is present in that kind of work: does the thing it guards against happen here?
 A lesson that cannot happen here is skipped, and the report says why.
 

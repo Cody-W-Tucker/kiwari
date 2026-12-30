@@ -6,8 +6,8 @@ This step accounts for every comment in the project: what carries weight is move
 ## Take the inventory
 
 ```sh
-ledger=$(git rev-parse --git-path playbook-comments.json)
-nix run --inputs-from . playbook#playbook-comments -- inventory > "$ledger"
+ledger=$(git rev-parse --git-path kiwari-comments.json)
+nix run --inputs-from . playbook -- comments inventory > "$ledger"
 ```
 
 The ledger lists every comment the checks see, each with an id, a place and an empty outcome.
@@ -37,9 +37,9 @@ Never switch a check off to keep a comment.
 ## Prove it
 
 ```sh
-nix run --inputs-from . playbook#playbook-comments -- verify "$ledger"
-nix run --inputs-from . playbook#playbook-comments -- show "$ledger"
+nix run --inputs-from . playbook -- comments verify "$ledger"
+nix run --inputs-from . playbook -- comments show "$ledger"
 ```
 
 `verify` passes only when every comment has an outcome and every moved one says where it went, in a form that resolves, and what was kept there.
-Put the `show` output in the change's description, so a person can review every comment's fate, and the words that replaced each moved one, in one place, and confirm `playbook-lint` reports nothing.
+Put the `show` output in the change's description, so a person can review every comment's fate, and the words that replaced each moved one, in one place, and confirm `kiwari lint` reports nothing.

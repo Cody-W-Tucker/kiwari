@@ -4,29 +4,30 @@ This directory holds the playbook's command-line tools. Each tool has its own di
 
 `tools/lib/` holds shared shell helpers. A tool lists the helpers it uses in `files`, and `nix/script.nix` concatenates them into one script.
 
-Run a tool from this repository as `nix run .#<tool> -- <args>`. The default package is `project`, so `nix run . -- help` shows its commands.
+Run a tool from this repository as `nix run . -- <command> <args>`. The default package is `kiwari`, so `nix run . -- help` shows its commands. Only `lint` and `turn-check` are also exposed as their own packages.
 
 ## Tools
 
 | Tool | Purpose |
 | --- | --- |
-| `playbook-agent-ready` | Checks built Astro output for `llms.txt`, Markdown copies, robots policy, sitemap, and JSON-LD. |
-| `playbook-agents` | Prints shared playbook instructions and points an `AGENTS.md` at them (`show`, `init`, `adopt`), the rules for writing agent instruction files (`rules`), and every instruction layer an agent reads for a path (`layers`). |
-| `playbook-comments` | Inventories comments and verifies a comment ledger (`inventory`, `show`, `verify`). |
-| `playbook-docs` | Seeds and checks a project manual and prints writing rules (`init`, `rules`, `check`). |
-| `playbook-doctor` | Checks a project's playbook wiring and prints `ok`, `fix`, `note`, `gap`, and `offer` lines. |
-| `playbook-fit` | Matches playbook lessons to the project's languages and prints reference rules for open pairs. |
-| `playbook-integrations` | Lists, validates, and runs optional integration checks (`list`, `json`, `check`, `run`). |
-| `playbook-lessons` | Lists and validates lesson records in `checks/lessons/` (`list`, `json`, `window`, `check`). |
-| `playbook-lint` | Runs rule, skill, guidance, workflow, `nixperf`, and ast-grep checks and rejects `ast-grep-ignore`. |
-| `playbook-lsp` | Starts the ast-grep language server with the project's resolved rule config. |
-| `playbook-open` | Shell hook entry: links skills, points `AGENTS.md`, and writes `checks/playbook.yml` once. |
-| `playbook-roots` | Reports roots no need explains, needs trees, and newly added roots (`needs`, `added`). |
-| `playbook-rules` | Manages baseline languages and switched-off rules in `checks/playbook.yml` (`status`, `init`, `add`, `off`, `on`, `migrate`). |
-| `playbook-skills` | Links playbook and integration skills into `.agents/skills` and `.claude/skills`. |
-| `playbook-tools` | Symlink join of every playbook tool a project dev shell carries. |
-| `playbook-turn-check` | Formats the files changed since the last commit with the project's formatter, and when Nix changed, reports untracked `.nix` files and NixOS hosts that no longer evaluate. |
-| `project` | Project CLI for templates, worktrees, sprints, stacks, shipping, checks, workflows, and GitHub protection. |
+| `agent-ready` | Checks built Astro output for `llms.txt`, Markdown copies, robots policy, sitemap, and JSON-LD. |
+| `agents` | Prints shared playbook instructions and points an `AGENTS.md` at them (`show`, `init`, `adopt`), the rules for writing agent instruction files (`rules`), and every instruction layer an agent reads for a path (`layers`). |
+| `comments` | Inventories comments and verifies a comment ledger (`inventory`, `show`, `verify`). |
+| `docs` | Seeds and checks a project manual and prints writing rules (`init`, `rules`, `check`). |
+| `doctor` | Checks a project's playbook wiring and prints `ok`, `fix`, `note`, `gap`, and `offer` lines. |
+| `fit` | Matches playbook lessons to the project's languages and prints reference rules for open pairs. |
+| `integrations` | Lists, validates, and runs optional integration checks (`list`, `json`, `check`, `run`). |
+| `lessons` | Lists and validates lesson records in `checks/lessons/` (`list`, `json`, `window`, `check`). |
+| `lint` | Runs rule, skill, guidance, workflow, `nixperf`, and ast-grep checks and rejects `ast-grep-ignore`. |
+| `lsp` | Starts the ast-grep language server with the project's resolved rule config. |
+| `open` | Shell hook entry: links skills, points `AGENTS.md`, and writes `checks/playbook.yml` once. |
+| `roots` | Reports roots no need explains, needs trees, and newly added roots (`needs`, `added`). |
+| `rules` | Manages baseline languages and switched-off rules in `checks/playbook.yml` (`status`, `init`, `add`, `off`, `on`, `migrate`). |
+| `skills` | Links playbook and integration skills into `.agents/skills` and `.claude/skills`. |
+| `tools` | Symlink join of `kiwari`, `nixperf` and `prettier`, the tools a project dev shell carries. |
+| `turn-check` | Formats the files changed since the last commit with the project's formatter, and when Nix changed, reports untracked `.nix` files and NixOS hosts that no longer evaluate. |
+| `inventory` | Shows common tools, Python YAML support and locked inputs. |
+| `kiwari` | The one command: project commands (`init`, `new`, `eval`, `check`, workflow callers, `protect`) run in-process, and every other tool above is dispatched as `kiwari <tool>`. |
 
 ## Shared helpers
 

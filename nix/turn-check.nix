@@ -13,8 +13,8 @@ pkgs.writeShellApplication {
     "pipefail"
   ];
   runtimeEnv = {
-    PLAYBOOK_TURN_CHECK = pkgs.lib.getExe playbook.playbook-turn-check;
+    PLAYBOOK_TURN_CHECK = pkgs.lib.getExe playbook.turn-check;
     TURN_CHECK_STEPS = toString (map pkgs.lib.getExe steps);
   };
-  text = builtins.readFile ../tools/playbook-turn-check/turn-steps.sh;
+  text = builtins.readFile ../tools/turn-check/turn-steps.sh;
 }

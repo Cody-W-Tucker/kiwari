@@ -7,7 +7,7 @@ flowchart LR
   you(["You"]) -->|"enable programs.playbook"| hm["Home Manager module"]
   hm -->|"writes hooks and plugins into"| harnesses["Claude Code, Codex, OpenCode,<br/>Pi and Antigravity"]
   hm -->|"adds language server when enabled"| grok["Grok"]
-  harnesses -->|"Claude Code and Pi read"| lsp["playbook-lsp<br/>project rules"]
+  harnesses -->|"Claude Code and Pi read"| lsp["kiwari lsp<br/>project rules"]
   grok -->|"reads project rules through"| lsp
   harnesses -->|"OpenCode and Antigravity append rule and nib warnings after edits"| editwarn["Post-edit warnings<br/>project rules and nib findings"]
   harnesses -->|"Claude Code and Pi append nib findings after edits"| editwarn
@@ -28,9 +28,9 @@ flowchart LR
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
 | Home Manager module | One option configures each detected harness and exposes shared skills, the agent shell and the No Mistakes daemon. | [Home Manager module](../../nix/home-manager/) |
-| Harness bridge | One bridge answers turn checks, appends post-edit warnings and serves project rules as language-server diagnostics. | [Harness package](../../harness/playbook-harness/) |
-| Turn check and shell | The turn check formats changed files and evaluates Nix; the shell loads the project dev shell without `.envrc`. | [Turn check](../../tools/playbook-turn-check/) · [Turn check package](../../nix/turn-check.nix) · [Agent shell](../../harness/playbook-agent-shell/) |
-| Rules and guardrails | Ratchet compiles project guidance into pre-call checks; the language server serves ast-grep rules; nib checks edited Nix files. | [Ratchet](../../vendor/ratchet/) · [Language server](../../tools/playbook-lsp/) · [Skills linking](../../tools/playbook-skills/) |
+| Harness bridge | One bridge answers turn checks, appends post-edit warnings and serves project rules as language-server diagnostics. | [Harness package](../../harness/harness/) |
+| Turn check and shell | The turn check formats changed files and evaluates Nix; the shell loads the project dev shell without `.envrc`. | [Turn check](../../tools/turn-check/) · [Turn check package](../../nix/turn-check.nix) · [Agent shell](../../harness/agent-shell/) |
+| Rules and guardrails | Ratchet compiles project guidance into pre-call checks; the language server serves ast-grep rules; nib checks edited Nix files. | [Ratchet](../../vendor/ratchet/) · [Language server](../../tools/lsp/) · [Skills linking](../../tools/skills/) |
 
 ## What each harness receives
 

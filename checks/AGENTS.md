@@ -9,4 +9,4 @@ Read the root `AGENTS.md` first.
 - Start trials at `severity: hint` with lesson status `new`.
 - Projects select baseline rules by language in their own `checks/playbook.yml`. Never copy playbook rules into a project.
 - Rule loaders read only `*.yml` and `*.yaml` files under the rule directories. Helper docs belong at this folder's root.
-- Verify with `nix run .#playbook-lint`, `nix run .#playbook-lessons -- check`, and the `rules` flake check.
+- Verify with `nix run . -- lint`, `nix run . -- lessons check`, and the `rules` flake check.

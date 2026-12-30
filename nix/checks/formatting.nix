@@ -6,7 +6,7 @@
 let
   nixFiles = pkgs.lib.fileset.fileFilter (file: file.hasExt "nix");
 in
-pkgs.runCommandLocal "playbook-formatting"
+pkgs.runCommandLocal "kiwari-formatting"
   {
     nativeBuildInputs = [
       pkgs.findutils

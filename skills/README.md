@@ -16,7 +16,7 @@ This directory holds the agent skills the playbook ships. Projects receive them 
 
 Each skill directory has a `SKILL.md` and optional `references/` guides. `submission.md` holds the shared issue submission procedure for the report and feature-request skills. Those two skills follow the GitHub issue templates in `.github/ISSUE_TEMPLATE/`.
 
-`nix/playbook.nix` packages each skill directory. `playbook-skills` links them into `.agents/skills` and `.claude/skills`; integration skills join when their package is in the dev shell. Home Manager installs the same bundle with the No Mistakes skill.
+`nix/playbook.nix` packages each skill directory. `kiwari skills` links them into `.agents/skills` and `.claude/skills`; integration skills join when their package is in the dev shell. Home Manager installs the same bundle with the No Mistakes skill.
 
 Read [Check and ship a change](../docs/src/ship-changes.md) and [Feed lessons back upstream](../docs/src/feedback-loop.md) for the experience.
 
@@ -24,5 +24,5 @@ Read [Check and ship a change](../docs/src/ship-changes.md) and [Feed lessons ba
 
 | Command | Purpose |
 | --- | --- |
-| `nix run .#playbook-skills` | Link the playbook skills and available integration skills into the current repository. |
-| `nix run .#playbook-agents -- show` | Print the shared instructions the skills refer to. |
+| `nix run . -- skills` | Link the playbook skills and available integration skills into the current repository. |
+| `nix run . -- agents show` | Print the shared instructions the skills refer to. |

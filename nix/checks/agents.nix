@@ -27,7 +27,7 @@ let
     file: file.name == "AGENTS.md"
   ) playbook.root) (playbook.root + "/starter/agents");
 in
-pkgs.runCommandLocal "playbook-agents" { } ''
+pkgs.runCommandLocal "kiwari-agents" { } ''
   cd ${playbook.source [ instructions ]}
   ${lib.getExe check-agents}
   touch $out

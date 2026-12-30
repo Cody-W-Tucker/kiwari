@@ -1,7 +1,7 @@
 {
   pkgs,
   nib,
-  playbook-lint,
+  lint,
   playbook,
   ...
 }:
@@ -31,7 +31,7 @@ let
     "starter/github"
   ];
 in
-pkgs.runCommandLocal "playbook-lint" { } ''
+pkgs.runCommandLocal "kiwari-lint" { } ''
   cd ${
     playbook.source [
       (pkgs.lib.fileset.difference (pkgs.lib.fileset.unions (
@@ -42,6 +42,6 @@ pkgs.runCommandLocal "playbook-lint" { } ''
     ]
   }
   ${pkgs.lib.getExe nib} check --ignore flake-invisible-path .
-  ${pkgs.lib.getExe playbook-lint} ${toString linted}
+  ${pkgs.lib.getExe lint} ${toString linted}
   touch $out
 ''

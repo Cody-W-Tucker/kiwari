@@ -19,6 +19,6 @@ The No Mistakes `document` step updates the pages that own the changed files. Ag
 
 | Command | Purpose |
 | --- | --- |
-| `nix build --no-link .#checks.x86_64-linux.docs` | Build the manual and run `playbook-docs check`. |
-| `nix run .#playbook-docs -- check` | Run the build, link check, and lint directly. |
+| `nix build --no-link .#checks.x86_64-linux.docs` | Build the manual and run `kiwari docs check`. |
+| `nix run . -- docs check` | Run the build, link check, and lint directly. |
 | `nix shell nixpkgs#mdbook nixpkgs#jq --command mdbook serve docs --open` | Preview the book locally. |
