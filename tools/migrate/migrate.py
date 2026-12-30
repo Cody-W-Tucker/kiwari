@@ -473,7 +473,7 @@ def replace_project_commands(text):
 
 def replace_hash_commands(text):
     text = re.sub(
-        r"(github:Cody-W-Tucker/dev-templates|playbook)#(playbook-[a-z0-9-]+|project)(?:\s+--)?",
+        r"(github:Cody-W-Tucker/dev-templates|playbook)#(playbook-[a-z0-9-]+|project)(?:\s+--(?=\s|$))?",
         replace_hash,
         text,
     )
@@ -533,7 +533,7 @@ def transform_nix(text, is_flake, rewrite_input=True):
     text = re.sub(r"\bplaybook\.today\b", "kiwari.today", text)
     text = re.sub(r"\bplaybook\.interactiveContext\b", "kiwari.interactiveContext", text)
     if rewrite_input:
-        text = re.sub(r"\binputs\.playbook\.", "inputs.kiwari.", text)
+        text = re.sub(r"\binputs\.playbook\b", "inputs.kiwari", text)
     text = text.replace("home.packages.project", "home.packages.kiwari")
     if not is_flake and rewrite_input:
         text = re.sub(r"(?m)^(\s*)playbook\s*=\s*\{", r"\1kiwari = {", text)
@@ -638,7 +638,7 @@ def needs_migration():
             continue
         if path.suffix == ".nix":
             if OLD_SLUG in text or re.search(
-                r"/bin/project\b|\b(?:programs\.playbook|playbook\.(?:needs|workarounds|today|interactiveContext)|inputs\.playbook\.|playbook\.|home\.packages\.project|packages\.(?:\$\{[^}]+\}|[A-Za-z0-9_-]+)\.(?:prettier|nixperf|project)|playbook-(?:lint|turn-check|tools|open|agents|rules|skills|docs|roots|lsp|fit|doctor|comments|integrations|inventory|lessons|harness))\b|^[ \t]*playbook\s*=\s*\{",
+                r"/bin/project\b|\b(?:programs\.playbook|playbook\.(?:needs|workarounds|today|interactiveContext)|inputs\.playbook|playbook\.|home\.packages\.project|packages\.(?:\$\{[^}]+\}|[A-Za-z0-9_-]+)\.(?:prettier|nixperf|project)|playbook-(?:lint|turn-check|tools|open|agents|rules|skills|docs|roots|lsp|fit|doctor|comments|integrations|inventory|lessons|harness))\b|\bplaybook\s*=\s*\{",
                 text,
                 re.MULTILINE,
             ):
@@ -660,6 +660,8 @@ def needs_migration():
         if path.name in ("AGENTS.md", "CLAUDE.md", ".no-mistakes.yaml", "checks.yaml") or path.suffix in (".sh", ".bash") or is_shell_script(path):
             if has_old_commands(text):
                 return True
+        if str(path) == "checks/kiwari.yml" and re.search(r"(?m)^(\s+)playbook:", text):
+            return True
         if path.suffix == ".yml" or path.suffix == ".yaml":
             if OLD_SLUG in text:
                 return True
@@ -1005,6 +1007,11 @@ def scan_remaining_mentions():
 
 def main():
     global root
+    if len(sys.argv) > 1:
+        if len(sys.argv) == 2 and sys.argv[1] in ("--help", "-h"):
+            print("Usage: kiwari migrate")
+            return 0
+        fail("kiwari migrate takes no arguments.", 2)
     try:
         probe = subprocess.run(
             ["git", "rev-parse", "--show-toplevel"],
@@ -1051,15 +1058,15 @@ def main():
 
     old_checks = root / "checks/playbook.yml"
     new_checks = root / "checks/kiwari.yml"
-    if old_checks.exists():
-        if new_checks.exists():
-            note(old_checks, 1, "both checks/playbook.yml and checks/kiwari.yml exist; merge them by hand")
-        else:
-            run(["git", "mv", "checks/playbook.yml", "checks/kiwari.yml"])
-            text = new_checks.read_text()
-            text = re.sub(r"(?m)^(\s+)playbook:", r"\1kiwari:", text)
-            write_text(new_checks, text)
-            print("Renamed checks/playbook.yml -> checks/kiwari.yml.")
+    if old_checks.exists() and new_checks.exists():
+        note(old_checks, 1, "both checks/playbook.yml and checks/kiwari.yml exist; merge them by hand")
+    elif old_checks.exists():
+        run(["git", "mv", "checks/playbook.yml", "checks/kiwari.yml"])
+        print("Renamed checks/playbook.yml -> checks/kiwari.yml.")
+    if new_checks.exists() and not old_checks.exists():
+        text = new_checks.read_text()
+        text = re.sub(r"(?m)^(\s+)playbook:", r"\1kiwari:", text)
+        write_text(new_checks, text)
 
     for path in git_files():
         if path.name not in ("AGENTS.md", "CLAUDE.md"):
