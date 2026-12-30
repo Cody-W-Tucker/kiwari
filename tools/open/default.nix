@@ -1,4 +1,5 @@
 {
+  pkgs,
   agents,
   rules,
   skills,
@@ -8,9 +9,17 @@
 script {
   name = "open";
   runtimeInputs = [
-    agents
-    rules
-    skills
+    pkgs.git
+    pkgs.gnugrep
+    pkgs.jq
   ];
-  files = [ ./open.sh ];
+  env = {
+    KIWARI_TOOL_AGENTS = pkgs.lib.getExe agents;
+    KIWARI_TOOL_RULES = pkgs.lib.getExe rules;
+    KIWARI_TOOL_SKILLS = pkgs.lib.getExe skills;
+  };
+  files = [
+    ../lib/rules.sh
+    ./open.sh
+  ];
 }

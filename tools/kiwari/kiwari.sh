@@ -37,7 +37,7 @@ Checks:
   lint                  Lint the repository with its resolved rules
   turn-check            Format changed files and check Nix evaluation at the end of a turn
   lsp                   Start the language server with the project's rules
-  doctor                Check the project's playbook wiring
+  doctor                Check the project's Kiwari wiring
   fit                   Match lessons to the project's languages
   lessons [list|json|window|check]  List and validate lesson records
   roots [needs|added]   Report roots no need explains and newly added roots
@@ -52,16 +52,13 @@ Instructions and docs:
 
 Integrations and shell:
   open <language>...    Shell hook entry: link skills, point AGENTS.md and name languages
-  skills                Link playbook and integration skills into the project
+  skills                Link Kiwari and integration skills into the project
   integrations [list|json|check|run]  List, validate or run integration checks
 
 Available templates:
   $KIWARI_TEMPLATES
 EOF
 }
-
-PATH="$(dirname "$(readlink -f "$0")"):$PATH"
-export PATH
 
 if [ $# -lt 1 ]; then
   show_help
@@ -71,7 +68,7 @@ fi
 case "$1" in
   eval)
     shift
-    exec "$PLAYBOOK_IETS" eval "$@"
+    exec "$KIWARI_IETS" eval "$@"
     ;;
   init)
     if [ $# -lt 2 ]; then
@@ -103,11 +100,25 @@ case "$1" in
       *) "kiwari_${command_name//-/_}" "$@" ;;
     esac
     ;;
-  agent-ready | agents | comments | docs | doctor | fit | integrations | inventory | lessons | lint | lsp | open | roots | rules | skills | turn-check)
-    command_name=$1
+  agent-ready) shift; exec "$KIWARI_TOOL_AGENT_READY" "$@" ;;
+  agents) shift; exec "$KIWARI_TOOL_AGENTS" "$@" ;;
+  comments) shift; exec "$KIWARI_TOOL_COMMENTS" "$@" ;;
+  docs) shift; exec "$KIWARI_TOOL_DOCS" "$@" ;;
+  doctor)
     shift
-    exec "$command_name" "$@"
+    KIWARI_SELF=$(readlink -f "$0") exec "$KIWARI_TOOL_DOCTOR" "$@"
     ;;
+  fit) shift; exec "$KIWARI_TOOL_FIT" "$@" ;;
+  integrations) shift; exec "$KIWARI_TOOL_INTEGRATIONS" "$@" ;;
+  inventory) shift; exec "$KIWARI_TOOL_INVENTORY" "$@" ;;
+  lessons) shift; exec "$KIWARI_TOOL_LESSONS" "$@" ;;
+  lint) shift; exec "$KIWARI_TOOL_LINT" "$@" ;;
+  lsp) shift; exec "$KIWARI_TOOL_LSP" "$@" ;;
+  open) shift; exec "$KIWARI_TOOL_OPEN" "$@" ;;
+  roots) shift; exec "$KIWARI_TOOL_ROOTS" "$@" ;;
+  rules) shift; exec "$KIWARI_TOOL_RULES" "$@" ;;
+  skills) shift; exec "$KIWARI_TOOL_SKILLS" "$@" ;;
+  turn-check) shift; exec "$KIWARI_TOOL_TURN_CHECK" "$@" ;;
   help | --help | -h)
     show_help
     ;;

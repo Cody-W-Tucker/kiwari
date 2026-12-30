@@ -1,4 +1,4 @@
-# Playbook manual writing rules
+# Kiwari manual writing rules
 
 The manual is a **map of the system as it is now**, for the person who owns and uses it.
 It exists because systems grow past what one person can hold in their head.

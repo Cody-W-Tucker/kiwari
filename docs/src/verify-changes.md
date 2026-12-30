@@ -18,8 +18,8 @@ flowchart LR
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
 | Deterministic checks | End-of-turn evaluation, flake checks, nib, lint rules, Nix evaluation lint and workflow pipe checks carry what a tool can prove. | [Lint runner](../../tools/lint/) · [Turn check](../../tools/turn-check/) · [Root flake](../../flake.nix) |
-| Verify skill | Operator-invoked guide chooses the scenario for the user path and wires it into flake checks or the pipeline test step. | [Verify skill](../../skills/playbook-verify/) |
-| Needs and roots | Declared experiences name the roots and locations a change affects, so verification starts from the person's path. | [Needs module](../../nix/needs.nix) · [Roots tool](../../tools/roots/) |
+| Verify skill | Operator-invoked guide chooses the scenario for the user path and wires it into flake checks or the pipeline test step. | [Verify skill](../../skills/kiwari-verify/) |
+| Needs and roots | Declared experiences name the roots and locations a change affects, so verification starts from the person's path. | [Needs module](https://github.com/Cody-W-Tucker/kintsugi) · [Roots tool](../../tools/roots/) |
 | No-automated-tests rules | Hint rules discourage new test suites in Python, JavaScript, TypeScript and TSX; a workaround probe is the exception. Go, Elixir and shell have no such rule. | [Shared rules](../../checks/rules/) |
 | Stateful model runs | The Tear integration offers seeded, overlapping action models with replay tokens for stateful roots. Outside calls fail on purpose, and a pass counts which actions ran and succeeded. | [Tear integration](../../integrations/tear/) |
 

@@ -1,0 +1,12 @@
+[
+  {
+    "ruleset": "Kiwari PR protection",
+    "gate": "Kiwari PR gate / No Mistakes",
+    "verify": "Kiwari CI / Verify"
+  },
+  {
+    "ruleset": "Playbook PR protection",
+    "gate": "Playbook PR gate / No Mistakes",
+    "verify": "Playbook CI / Verify"
+  }
+]

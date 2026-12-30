@@ -1,6 +1,6 @@
 {
   pkgs,
-  playbook,
+  kiwariMeta,
   script,
   ...
 }:
@@ -14,8 +14,8 @@ let
       yq-go
     ];
     env = {
-      PLAYBOOK_SKILLS = playbook.skillDirs;
-      MODEL_INVOCABLE_SKILLS = toString playbook.modelInvocableSkills;
+      KIWARI_SKILLS = kiwariMeta.skillDirs;
+      MODEL_INVOCABLE_SKILLS = toString kiwariMeta.modelInvocableSkills;
     };
     files = [
       ../../tools/lib/frontmatter.sh

@@ -42,10 +42,10 @@
         "aarch64-linux"
       ];
       inherit (nixpkgs) lib;
-      playbook = import ./nix/playbook.nix { inherit lib; };
+      kiwariMeta = import ./nix/kiwari.nix { inherit lib; };
       templates = import ./nix/templates.nix;
       workarounds = import ./nix/workarounds.nix { inherit needsModule; };
-      needsModule = import ./nix/needs.nix { inherit kintsugi; };
+      needsModule = kintsugi.nixosModules.needs;
       mkScript = import ./nix/script.nix;
       mkAstGrep = import ./nix/ast-grep.nix;
       mkLoad = import ./nix/import-dir.nix;
@@ -57,13 +57,13 @@
             inherit
               needsModule
               pkgs
-              playbook
+              kiwariMeta
               templates
               ;
             iets = iets.packages.${system}.default;
             nib = nib.packages.${system}.default;
             script = mkScript { inherit pkgs; };
-            astGrep = mkAstGrep { inherit pkgs playbook; };
+            astGrep = mkAstGrep { inherit pkgs kiwariMeta; };
           };
           call = lib.callPackageWith (pkgs // scope // allPackages);
           load = mkLoad { inherit lib call; };
@@ -115,10 +115,10 @@
       formatter = output "formatter";
       packages = output "packages";
       checks = output "checks";
-      inherit (playbook) skills;
+      inherit (kiwariMeta) skills;
       homeManagerModules = {
         default = import ./nix/home-manager {
-          inherit playbook;
+          inherit kiwariMeta;
           packages = output "packages";
           llmAgents = llm-agents.packages;
         };

@@ -1,18 +1,18 @@
 ---
-name: playbook-workarounds
-description: Use when you pin a version, patch a package, permit an insecure package, force an option or otherwise work around something broken upstream in any flake project, or when a build warns that a playbook workaround is obsolete or past its review date.
+name: kiwari-workarounds
+description: Use when you pin a version, patch a package, permit an insecure package, force an option or otherwise work around something broken upstream in any flake project, or when a build warns that a Kiwari workaround is obsolete or past its review date.
 disable-model-invocation: false
 ---
 
 # Dated workarounds
 
-In a project that imports the playbook's `nixosModules.workarounds` or `homeManagerModules.workarounds`, every temporary workaround declares a `playbook.workarounds.<name>` entry beside the code it changes, and every build warns once the entry is obsolete or past its review date.
+In a project that imports Kiwari's `nixosModules.workarounds` or `homeManagerModules.workarounds`, every temporary workaround declares a `kiwari.workarounds.<name>` entry beside the code it changes, and every build warns once the entry is obsolete or past its review date.
 The entry is the reminder; nothing else records the workaround in the source.
 
 ## The entry
 
 ```nix
-playbook.workarounds.<name> = {
+kiwari.workarounds.<name> = {
   reason = "What is broken upstream, and the binding or option the workaround sits on.";
   upstream = "https://github.com/<owner>/<repo>/issues/<n>";
   reviewBy = "YYYY-MM-DD";
@@ -27,11 +27,11 @@ playbook.workarounds.<name> = {
 
 - **`reason`**: what is broken, and the binding or option the workaround changes.
 - **`upstream`**: the issue, pull request or commit that tracks the fix.
-- **`reviewBy`**: a concrete date, never "when upstream fixes it". Builds warn once `playbook.today`, the project's last commit date, reaches it.
+- **`reviewBy`**: a concrete date, never "when upstream fixes it". Builds warn once `kiwari.today`, the project's last commit date, reaches it.
 - **`breaks`**: what goes wrong without the workaround, in the terms of whoever meets it. This marks the spot as unnatural on purpose, and it is what a probe reproduces.
 - **`undo`**: the exact edit that removes the workaround, naming what to delete or restore in which file. Every warning repeats it, so write it for someone who has not seen the workaround.
 - **`files`**: files the workaround changes besides the one that declares the entry, such as a script or a source file in another language.
-- **`keeps`**: the `playbook.needs` entry the workaround protects, the experience someone relies on that would break without it. The removal steps then drive that need instead of a scenario nobody named, and a build warns while the need is undeclared. Leave it unset when what breaks is not something a person or program outside the project relies on.
+- **`keeps`**: the `kintsugi.needs` entry the workaround protects, the experience someone relies on that would break without it. The removal steps then drive that need instead of a scenario nobody named, and a build warns while the need is undeclared. Leave it unset when what breaks is not something a person or program outside the project relies on.
 - **`obsolete`**: true once the workaround is no longer needed; builds then warn to remove it before the review date. Leave it at the default `false` only when no reliable signal exists, and say why in `reason`.
 
 Names are unique per host and per user, so two copies of one workaround get two names.

@@ -1,13 +1,13 @@
 ---
-name: playbook-bootstrap
-description: Bring this project up to the playbook's standards by wiring in its checks, fitting its lessons and accounting for every comment, then proving the result. For a newer playbook version, use playbook-update.
+name: kiwari-bootstrap
+description: Bring this project up to Kiwari's standards by wiring in its checks, fitting its lessons and accounting for every comment, then proving the result. For a newer Kiwari version, use kiwari-update.
 disable-model-invocation: true
 ---
 
 # Bootstrap
 
-This project takes the playbook as its `playbook` flake input; that is how this skill arrived.
-Every command here runs `playbook#<tool>`, so when the input has another name, rename it first, as the start of `references/wire.md` shows.
+This project takes Kiwari as its `kiwari` flake input; that is how this skill arrived.
+Every command here runs `kiwari#<tool>`, so when the input has another name, rename it first, as the start of `references/wire.md` shows.
 
 ## Before you start
 
@@ -24,7 +24,7 @@ Each step has a guide in this skill's `references` directory; read it when you r
 4. **Tests** (`references/tests.md`): account for every test; delete it, replace it with a scenario that drives what the user meets, or move it to the workaround whose breakage it reproduces.
 5. **Integrate** (`references/integrate.md`): offer the person each integration the doctor offers, wire the ones they take, and hand their setup to a new session.
 
-Do them in this order: the checks have to run before fitting can tell what fires, clearing comments leans on both, tests are weighed once comments no longer hold the code in place, and an integration is offered last so it lands on a project already at the playbook's standards.
+Do them in this order: the checks have to run before fitting can tell what fires, clearing comments leans on both, tests are weighed once comments no longer hold the code in place, and an integration is offered last so it lands on a project already at Kiwari's standards.
 
 ## Prove it
 

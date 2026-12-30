@@ -10,7 +10,7 @@ reaches, a package a person runs, an entry point another program calls.
 The code is the map for everything else; this lists only where it ends.
 
 In a flake with nixosConfigurations, every host and Home Manager user is
-read from evaluation and compared with its playbook.needs entries, and a
+read from evaluation and compared with its kintsugi.needs entries, and a
 need whose roots are gone is listed too. In code, the language's own
 dead-code tool from the dev shell lists what nothing calls, minus the
 servedBy names of needs.nix: each is dead, or a root whose need is
@@ -59,6 +59,7 @@ esac
 
 root=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
 cd "$root"
+kiwari_require_migrated "kiwari roots" "$root" || exit 1
 printed=0
 
 heading() {
@@ -136,7 +137,7 @@ code() {
     if command -v vulture >/dev/null; then
       report_code Python vulture "$(xargs vulture --min-confidence 60 <<<"$files" 2>/dev/null || true)" "$names"
     else
-      missing_tool Python vulture "The playbook python template's dev shell carries it."
+      missing_tool Python vulture "the Kiwari python template's dev shell carries it."
     fi
   fi
 
@@ -144,7 +145,7 @@ code() {
     if command -v deadcode >/dev/null; then
       report_code Go deadcode "$(deadcode ./... 2>/dev/null || true)" "$names"
     else
-      missing_tool Go deadcode "The playbook go template's dev shell carries it, from gotools."
+      missing_tool Go deadcode "the Kiwari go template's dev shell carries it, from gotools."
     fi
   fi
 
@@ -182,7 +183,7 @@ tree() {
     fi
     jq --arg host "$host" '[.needs[] | . + {host: $host}]' <<<"$out" >>"$tmp" || true
   done <<<"$list"
-  jq -rs --arg top "$top" -f "$PLAYBOOK_NEEDS_TREE" "$tmp"
+  jq -rs --arg top "$top" -f "$KIWARI_NEEDS_TREE" "$tmp"
   rm -f "$tmp" "$err"
 }
 
@@ -206,7 +207,7 @@ added() {
   [ -n "$list" ] || return 0
 
   baseref="git+file://$root?rev=$base"
-  state=${XDG_STATE_HOME:-$HOME/.local/state}/playbook/roots/$(printf '%s' "$root" | sha256sum | cut -c1-16)
+  state=${XDG_STATE_HOME:-$HOME/.local/state}/kiwari/roots/$(printf '%s' "$root" | sha256sum | cut -c1-16)
   mkdir -p "$state"
   work=$(mktemp -d)
   base_hosts_cache="$state/$base-hosts.list"
@@ -280,7 +281,7 @@ added() {
     printf '%s' "$unread"
   fi
   if [ -n "$fresh" ]; then
-    heading "Roots this change adds that no need explains. Nothing in the project uses them, so their reason lives outside the code. Where someone relies on one and the reason is not obvious, declare the need in playbook.needs beside the code that serves it; otherwise leave it:"
+    heading "Roots this change adds that no need explains. Nothing in the project uses them, so their reason lives outside the code. Where someone relies on one and the reason is not obvious, declare the need in kintsugi.needs beside the code that serves it; otherwise leave it:"
     printf '%s\n' "$fresh"
   fi
   if [ -n "$lost" ]; then

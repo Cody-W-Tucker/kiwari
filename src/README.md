@@ -1,6 +1,6 @@
 # src
 
-This directory holds the playbook's starter flake templates. `nix flake init -t` and `nix flake new -t` copy a template directory verbatim into a new project.
+This directory holds Kiwari's starter flake templates. `nix flake init -t` and `nix flake new -t` copy a template directory verbatim into a new project.
 
 ## Templates
 
@@ -29,12 +29,12 @@ Swap `python` for any identifier in the table.
 
 ## What every template wires in
 
-Each template gives a new project a Nix dev shell for its language with the playbook baseline ready:
+Each template gives a new project a Nix dev shell for its language with the Kiwari baseline ready:
 
-- `playbook-tools` on the dev shell and `playbook-open` in its shell hook.
-- `playbook-lint` in the flake checks.
+- The tools package on the dev shell and its `open` in the shell hook.
+- Lint in the flake checks.
 - `packages.turn-check` for the end-of-turn evaluation.
-- `AGENTS.md` with a pointer to the locked playbook instructions.
+- `AGENTS.md` with a pointer to the locked Kiwari instructions.
 - `.no-mistakes.yaml` for the PR pipeline.
 - `.envrc` with `use flake` and the FlakeHub nixpkgs `0.1` input.
 

@@ -4,7 +4,7 @@ Usage: kiwari docs init
        kiwari docs rules
        kiwari docs check
 
-init   Seed docs/ with the playbook's book once: local instructions in
+init   Seed docs/ with Kiwari's book once: local instructions in
        docs/AGENTS.md, book.toml, a first page, the link checker and
        diagram support. The project owns the copies afterwards. Prints
        the pipeline instructions and the flake check to add.
@@ -49,7 +49,7 @@ docs_init() {
     docs_error "docs/ already has files; init seeds a new book once and never overwrites one."
   fi
   mkdir -p docs
-  cp -R "$PLAYBOOK_DOCS/." docs/
+  cp -R "$KIWARI_DOCS/." docs/
   chmod -R u+w docs
   name=$(basename "$root")
   url=$(github_url)
@@ -73,17 +73,17 @@ Seeded docs/ and staged it. Include what users do in the kata submit intent.
 Make sure the root AGENTS.md assigns docs/src/ to the No Mistakes document
 step, including the first page, unless the person explicitly tells the agent
 to edit pages itself. Keep only
-project-specific guidance in docs/AGENTS.md. The locked playbook supplies the standard.
+project-specific guidance in docs/AGENTS.md. The locked Kiwari supplies the standard.
 
 Add the document and review instructions to .no-mistakes.yaml:
 
-$(cat "$PLAYBOOK_DOCS_PIPELINE")
+$(cat "$KIWARI_DOCS_PIPELINE")
 
 Add a flake check, so nix flake check fails on a dead link or a manual lint violation:
 
   docs = pkgs.runCommandLocal "docs" { } ''
     cd \${self}
-    \${inputs.playbook.packages.\${system}.kiwari}/bin/kiwari docs check
+    \${inputs.kiwari.packages.\${system}.kiwari}/bin/kiwari docs check
     touch \$out
   '';
 
@@ -95,7 +95,7 @@ docs_rules() {
   local file
   file=$(docs_root)/docs/AGENTS.md
   [ -f "$file" ] || docs_error "missing docs/AGENTS.md; add the project's manual instructions."
-  cat "$PLAYBOOK_DOCS_WRITING"
+  cat "$KIWARI_DOCS_WRITING"
   printf '\n'
   cat "$file"
 }
@@ -107,7 +107,7 @@ docs_check() {
   out=$(mktemp -d)
   trap 'rm -rf -- "$out"' EXIT
   mdbook build "$root/docs" --dest-dir "$out"
-  python3 "$PLAYBOOK_DOCS_LINT" "$root"
+  python3 "$KIWARI_DOCS_LINT" "$root"
 }
 
 case "${1:-}" in

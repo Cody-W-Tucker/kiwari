@@ -2,16 +2,16 @@ usage() {
   cat >&2 <<'EOF'
 Usage: kiwari rules COMMAND
 
-  status [--tsv]       each playbook rule for this project's languages, on or off, and
+  status [--tsv]       each Kiwari rule for this project's languages, on or off, and
                        each rule of the project's own
   init LANGUAGE ...    name the languages whose baseline a new project takes, in
-                       checks/playbook.yml; once that file exists it does nothing
+                       checks/kiwari.yml; once that file exists it does nothing
   add [LANGUAGE ...]   take the baseline for more languages; with none, every language
-                       in this project that the playbook has rules for
-  off ID REASON ...    switch a playbook rule off here, saying why
-  on ID                switch a playbook rule back on
-  migrate              move a project that carries copies of the playbook's rules onto
-                       checks/playbook.yml, deleting the copies it never changed
+                       in this project that Kiwari has rules for
+  off ID REASON ...    switch a Kiwari rule off here, saying why
+  on ID                switch a Kiwari rule back on
+  migrate              move a project that carries copies of Kiwari's rules onto
+                       checks/kiwari.yml, deleting the copies it never changed
 EOF
   exit 2
 }
@@ -25,6 +25,7 @@ if ! root=$(git rev-parse --show-toplevel 2>/dev/null); then
   exit 2
 fi
 cd "$root"
+kiwari_require_migrated "kiwari rules" "$root" || exit 1
 exec 9>"$(git rev-parse --git-path kiwari-rules.lock)"
 flock 9
 
@@ -47,7 +48,7 @@ while read -r file; do
   [ -n "$file" ] || continue
   upstream[$(rule_id "$file")]=$file
   upstream_languages[$(rule_language "$file")]=1
-done < <(rule_files "$PLAYBOOK_RULES")
+done < <(rule_files "$KIWARI_RULES")
 while read -r file; do
   [ -n "$file" ] && here[$(rule_id "$file")]=$file
 done < <(local_rule_files)
@@ -70,7 +71,7 @@ done < <(declared_off)
 
 need_upstream() {
   if [ -z "${upstream[$1]:-}" ]; then
-    echo "kiwari rules: the locked playbook has no rule $1." >&2
+    echo "kiwari rules: the locked Kiwari has no rule $1." >&2
     exit 1
   fi
 }
@@ -99,14 +100,14 @@ remove_copy() {
 
 describe() {
   case "$1" in
-    on) echo "runs from the locked playbook" ;;
+    on) echo "runs from the locked Kiwari" ;;
     off) echo "off here: ${off[$2]}" ;;
-    off-behind) echo "off here, and the playbook changed it since; review the reason against the new rule, then kiwari rules off $2 <reason> records it against this baseline, or kiwari rules on $2 turns it on" ;;
+    off-behind) echo "off here, and Kiwari changed it since; review the reason against the new rule, then kiwari rules off $2 <reason> records it against this baseline, or kiwari rules on $2 turns it on" ;;
     off-untaken) echo "off here, but this project does not take its language; kiwari rules add $(rule_language "${upstream[$2]}") takes it first, or kiwari rules on $2 removes the line" ;;
-    off-retired) echo "off here, and the locked playbook no longer has it; kiwari rules on $2 removes the line" ;;
-    copy) echo "a copy of a playbook rule, which stops updates to it reaching this project; delete it with its tests, and send what it changes home with playbook-request-feature" ;;
+    off-retired) echo "off here, and the locked Kiwari no longer has it; kiwari rules on $2 removes the line" ;;
+    copy) echo "a copy of a Kiwari rule, which stops updates to it reaching this project; delete it with its tests, and send what it changes home with kiwari-request-feature" ;;
     own) echo "this project's own rule" ;;
-    missing) echo "a playbook rule for a language here that this project does not take; kiwari rules add $(rule_language "${upstream[$2]}") takes it" ;;
+    missing) echo "a Kiwari rule for a language here that this project does not take; kiwari rules add $(rule_language "${upstream[$2]}") takes it" ;;
   esac
 }
 
@@ -148,7 +149,7 @@ add_languages() {
   for language in "$@"; do
     language=$(tr '[:upper:]' '[:lower:]' <<<"$language")
     if [ -z "${upstream_languages[$language]:-}" ]; then
-      echo "kiwari rules: the locked playbook has no rules for $language; write this project's own in checks/rules." >&2
+      echo "kiwari rules: the locked Kiwari has no rules for $language; write this project's own in checks/rules." >&2
       unknown=1
       continue
     fi
@@ -161,7 +162,7 @@ add_languages() {
     return 0
   fi
   write_declaration languages off off_hash
-  echo "$baseline_declaration takes the playbook's rules for ${added[*]}"
+  echo "$baseline_declaration takes Kiwari's rules for ${added[*]}"
   [ "$unknown" -eq 0 ]
 }
 
@@ -179,7 +180,7 @@ switch_off() {
     exit 1
   fi
   if [ "$#" -eq 0 ] || [ -z "${*//[[:space:]]/}" ]; then
-    echo "kiwari rules: say why $id is off here, so the next agent and the playbook can read the choice." >&2
+    echo "kiwari rules: say why $id is off here, so the next agent and Kiwari can read the choice." >&2
     exit 2
   fi
   if [[ "$*" == *$'\n'* || "$*" == *$'\t'* ]]; then
@@ -212,7 +213,7 @@ migrate() {
     exit 0
   fi
   for id in "${!here[@]}"; do
-    stamped=$(rule_meta "${here[$id]}" playbook)
+    stamped=$(rule_meta "${here[$id]}" kiwari)
     if [ -z "$stamped" ] && [ -z "${upstream[$id]:-}" ]; then
       continue
     fi
@@ -224,26 +225,26 @@ migrate() {
   done
   for id in $(printf '%s\n' "${!carried[@]}" | sort); do
     reason=$(rule_meta "${here[$id]}" disabled)
-    stamped=$(rule_meta "${here[$id]}" playbook)
+    stamped=$(rule_meta "${here[$id]}" kiwari)
     test_changed=false
     if [ -d "$local_tests" ] && [ "$(grep -rlx --include='*.yml' --include='*.yaml' "id: $id" "$local_tests" | wc -l || true)" -gt 1 ]; then test_changed=true; fi
     if [ -f "$local_tests/__snapshots__/$id-snapshot.yml" ]; then test_changed=true; fi
     test_file=$(rule_test_of "$local_tests" "$id")
     if [ -n "${upstream[$id]:-}" ] && [ -n "$test_file" ]; then
-      recorded_tests=$(rule_meta "${here[$id]}" playbook-tests)
+      recorded_tests=$(rule_meta "${here[$id]}" kiwari-tests)
       if [ -n "$recorded_tests" ]; then
         if [ "$(sha256sum "$test_file" | cut -c1-16)" != "$recorded_tests" ]; then test_changed=true; fi
-      elif [ -f "$(rule_test_path "$PLAYBOOK_RULES" "$PLAYBOOK_TESTS" "${upstream[$id]}")" ]; then
-        if ! cmp -s "$test_file" "$(rule_test_path "$PLAYBOOK_RULES" "$PLAYBOOK_TESTS" "${upstream[$id]}")"; then test_changed=true; fi
+      elif [ -f "$(rule_test_path "$KIWARI_RULES" "$KIWARI_TESTS" "${upstream[$id]}")" ]; then
+        if ! cmp -s "$test_file" "$(rule_test_path "$KIWARI_RULES" "$KIWARI_TESTS" "${upstream[$id]}")"; then test_changed=true; fi
       else
         test_changed=true
       fi
     fi
     if [ -z "${upstream[$id]:-}" ]; then
-      echo "kept ${here[$id]}: the playbook retired it; delete it with its tests, or remove metadata.playbook to keep it as this project's own"
+      echo "kept ${here[$id]}: Kiwari retired it; delete it with its tests, or remove metadata.kiwari to keep it as this project's own"
       kept=$((kept + 1))
     elif $test_changed; then
-      echo "kept ${here[$id]}: it changed here, and kiwari lint refuses it until it goes; send the change home with playbook-request-feature, then delete it with its tests"
+      echo "kept ${here[$id]}: it changed here, and kiwari lint refuses it until it goes; send the change home with kiwari-request-feature, then delete it with its tests"
       kept=$((kept + 1))
     elif [ -n "$reason" ]; then
       off[$id]=$reason
@@ -254,14 +255,14 @@ migrate() {
       remove_copy "$id"
       removed=$((removed + 1))
     else
-      echo "kept ${here[$id]}: it changed here, and kiwari lint refuses it until it goes; send the change home with playbook-request-feature, then delete it with its tests"
+      echo "kept ${here[$id]}: it changed here, and kiwari lint refuses it until it goes; send the change home with kiwari-request-feature, then delete it with its tests"
       kept=$((kept + 1))
     fi
   done
   for id in $(printf '%s\n' "${!upstream[@]}" | sort); do
     [ -z "${here[$id]:-}" ] || continue
     declared "$(rule_language "${upstream[$id]}")" || continue
-    off[$id]="not carried when this project moved off copies of the playbook's rules"
+    off[$id]="not carried when this project moved off copies of Kiwari's rules"
     off_hash[$id]=$(rule_hash "${upstream[$id]}")
     echo "switched $id off, because this project did not carry it; kiwari rules on $id turns it on"
   done

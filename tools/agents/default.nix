@@ -1,6 +1,6 @@
 {
   pkgs,
-  playbook,
+  kiwariMeta,
   script,
   ...
 }:
@@ -14,11 +14,14 @@ script {
     jq
   ];
   env = {
-    PLAYBOOK_AGENTS = "${../../starter/agents/AGENTS.md}";
-    PLAYBOOK_AGENTS_POINTER = "${../../starter/agents/pointer.md}";
-    PLAYBOOK_AGENTS_RULES = "${../../starter/agents/rules.md}";
-    PLAYBOOK_LESSONS = "${../../checks/lessons}";
-    PLAYBOOK_URL = playbook.url;
+    KIWARI_AGENTS = "${../../starter/agents/AGENTS.md}";
+    KIWARI_AGENTS_POINTER = "${../../starter/agents/pointer.md}";
+    KIWARI_AGENTS_RULES = "${../../starter/agents/rules.md}";
+    KIWARI_LESSONS = "${../../checks/lessons}";
+    KIWARI_URL = kiwariMeta.url;
   };
-  files = [ ./agents.sh ];
+  files = [
+    ../lib/rules.sh
+    ./agents.sh
+  ];
 }

@@ -1,6 +1,6 @@
 {
   pkgs,
-  playbook,
+  kiwariMeta,
   script,
   ...
 }:
@@ -11,7 +11,7 @@ script {
     jq
     util-linux
   ];
-  env.PLAYBOOK_INTEGRATIONS = playbook.integrations;
+  env.KIWARI_INTEGRATIONS = kiwariMeta.integrations;
   files = [
     ../lib/integrations.sh
     ./integrations.sh

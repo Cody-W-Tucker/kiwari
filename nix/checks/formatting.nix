@@ -1,6 +1,6 @@
 {
   pkgs,
-  playbook,
+  kiwariMeta,
   ...
 }:
 let
@@ -14,7 +14,7 @@ pkgs.runCommandLocal "kiwari-formatting"
     ];
   }
   ''
-    cd ${playbook.source [ (nixFiles playbook.root) ]}
+    cd ${kiwariMeta.source [ (nixFiles kiwariMeta.root) ]}
     find . -type f -name '*.nix' -print0 | xargs -0r nixfmt --check --
     touch $out
   ''

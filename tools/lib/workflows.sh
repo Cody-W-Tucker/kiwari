@@ -1,8 +1,8 @@
-playbook_check_workflows() {
+kiwari_check_workflows() {
   local root rel file json entries job_b64 step_b64 shell_b64 windows run_b64
   local job step shell script ast pipe status=0
   local -a files=()
-  root=$(playbook_project_root)
+  root=$(kiwari_project_root)
   shopt -s nullglob
   files=(
     "$root"/.github/workflows/*.yml

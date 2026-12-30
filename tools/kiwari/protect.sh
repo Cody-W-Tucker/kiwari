@@ -1,9 +1,10 @@
 PROTECT_HTTP_STATUS=000
 PROTECT_HTTP_BODY=''
-PROTECT_GATE='Playbook PR gate / No Mistakes'
-PROTECT_VERIFY='Playbook CI / Verify'
+PROTECT_SETS=$(cat "$KIWARI_PROTECT_SETS")
+PROTECT_NAME=$(jq -r '.[0].ruleset' <<<"$PROTECT_SETS")
 PROTECT_REQUIRED='[]'
 PROTECT_RULESETS_WAIVED=false
+PROTECT_EVALUATION=''
 
 kiwari_protect_parse_exceptions() {
   local parsed
@@ -28,8 +29,9 @@ kiwari_protect_remote_exceptions() {
 }
 
 kiwari_protect_required() {
-  jq -cn --arg gate "$PROTECT_GATE" --arg verify "$PROTECT_VERIFY" --argjson exceptions "$1" \
-    '[$gate] + (if $exceptions | has("verify") then [] else [$verify] end)'
+  jq -cn --argjson sets "$PROTECT_SETS" --argjson exceptions "$1" '
+    ($sets[0]) as $set |
+    [$set.gate] + (if $exceptions | has("verify") then [] else [$set.verify] end)'
 }
 
 kiwari_protect_head_passed() {
@@ -64,9 +66,10 @@ kiwari_protect_passed() {
   done
   repo=$(kiwari_repo)
   kiwari_protect --status
-  required=$PROTECT_REQUIRED
   if [ "$gate_only" = true ]; then
-    required=$(jq -cn --arg gate "$PROTECT_GATE" '[$gate]')
+    required=$(jq -c '.summary.effective.required_gate | if . == null then [] else [.] end' <<<"$PROTECT_EVALUATION")
+  else
+    required=$(jq -c '.summary.effective.required_checks' <<<"$PROTECT_EVALUATION")
   fi
   for sha in "$@"; do
     kiwari_protect_head_passed "$repo" "$sha" "$required"
@@ -245,7 +248,7 @@ kiwari_protect() {
     kiwari_protect_passed "$@"
     return
   fi
-  local name='Playbook PR protection'
+  local name=$PROTECT_NAME
   local mode='' mode_set=false repo='' repo_given=false team_requested=false
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -314,7 +317,7 @@ kiwari_protect() {
     classic_inaccessible=true
   fi
 
-  local rulesets='[]' listed matched count id
+  local rulesets='[]' listed matched count id managed_name=$name
   local managed=null managed_state=absent multiple_managed=false
   local rulesets_inaccessible=false
   if listed=$(gh api --hostname github.com --paginate --slurp "repos/$repo/rulesets?includes_parents=true" 2>/dev/null); then
@@ -326,12 +329,13 @@ kiwari_protect() {
     rulesets='[]'
     rulesets_inaccessible=true
   fi
-  matched=$(jq -c --arg name "$name" '[.[] | select(.name == $name and ((.source_type // "Repository") == "Repository"))]' <<<"$rulesets")
+  matched=$(jq -c --argjson names "$(jq -c '[.[].ruleset]' <<<"$PROTECT_SETS")" '[.[] | select((.name as $n | $names | index($n) != null) and ((.source_type // "Repository") == "Repository"))]' <<<"$rulesets")
   count=$(jq 'length' <<<"$matched")
   if [ "$count" -gt 1 ]; then
     multiple_managed=true
   elif [ "$count" -eq 1 ]; then
     id=$(jq -r '.[0].id' <<<"$matched")
+    managed_name=$(jq -r '.[0].name' <<<"$matched")
     if kiwari_protect_http_get "repos/$repo/rulesets/$id"; then
       managed=$PROTECT_HTTP_BODY
       managed_state=present
@@ -380,8 +384,8 @@ kiwari_protect() {
       printf 'Ruleset %s is not an active ruleset without bypass actors or is inaccessible; ignoring its guarantees.\n' "$source_id" >&2
     fi
   done < <(jq -r 'map(.ruleset_id) | unique[]' <<<"$rules")
-  if jq -e --argjson ids "$enforced_ids" --arg verify "$PROTECT_VERIFY" '
-    any(.[]; (.ruleset_id as $id | $ids | index($id) != null) and .type == "required_status_checks" and any(.parameters.required_status_checks[]?; .context == $verify))
+  if jq -e --argjson ids "$enforced_ids" --argjson sets "$PROTECT_SETS" '
+    any(.[]; (.ruleset_id as $id | $ids | index($id) != null) and .type == "required_status_checks" and any(.parameters.required_status_checks[]?; .context as $c | any($sets[]; .verify == $c)))
   ' <<<"$rules" >/dev/null; then
     verify_unfiltered=true
   fi
@@ -436,6 +440,8 @@ kiwari_protect() {
     --argjson exceptions "$exceptions" \
     --argjson rulesets_waived "$PROTECT_RULESETS_WAIVED" \
     --argjson verify_unfiltered "$verify_unfiltered" \
+    --argjson sets "$PROTECT_SETS" \
+    --arg managed_name "$managed_name" \
     --arg branch "$branch" \
     --arg repo "$repo" \
     --arg managed_state "$managed_state" \
@@ -449,22 +455,23 @@ kiwari_protect() {
     -f "$KIWARI_PROTECT_EFFECTIVE")
 
   if [ "$mode" = --status ]; then
+    PROTECT_EVALUATION=$evaluation
     kiwari_protect_print_audit "$evaluation" "$repo" "$branch"
     if [ "$(jq '.blockers + .issues | length' <<<"$evaluation")" -gt 0 ]; then
       kiwari_protect_print_findings "$evaluation"
-      kiwari_error "Playbook PR protection is not effective on $repo."
+      kiwari_error "$PROTECT_NAME is not effective on $repo."
     fi
     if [ "$exceptions" = '{}' ]; then
-      printf 'Playbook PR protection is effective on %s.\n' "$repo"
+      printf '%s is effective on %s.\n' "$PROTECT_NAME" "$repo"
     else
-      printf 'Playbook PR protection is effective on %s, with exceptions: %s.\n' "$repo" "$(jq -r 'keys | join(", ")' <<<"$exceptions")"
+      printf '%s is effective on %s, with exceptions: %s.\n' "$PROTECT_NAME" "$repo" "$(jq -r 'keys | join(", ")' <<<"$exceptions")"
     fi
     return
   fi
 
   if [ "$(jq '.blockers | length' <<<"$evaluation")" -gt 0 ]; then
     jq -r '.blockers[] | "Protection blocker: \(.)"' <<<"$evaluation" >&2
-    kiwari_error "Cannot apply Playbook PR protection on $repo while protection settings are inaccessible or unsupported."
+    kiwari_error "Cannot apply $PROTECT_NAME on $repo while protection settings are inaccessible or unsupported."
   fi
   if [ "$PROTECT_RULESETS_WAIVED" = true ] && [ "$(jq -r '.team' <<<"$evaluation")" = true ]; then
     kiwari_error "Team protection needs GitHub rulesets, which are unavailable on $repo, so protection cannot be applied."
@@ -474,7 +481,7 @@ kiwari_protect() {
   fi
   kiwari_protect_checks_ready "$repo" "$branch"
 
-  local team_effective desired merged existing_core merged_core
+  local team_effective desired merged existing_core merged_core drop_contexts
   team_effective=$(jq -r '.team' <<<"$evaluation")
   desired=$(jq -n --arg name "$name" --argjson team "$team_effective" --argjson required "$PROTECT_REQUIRED" -f "$KIWARI_PROTECT_DESIRED")
   if [ "$PROTECT_RULESETS_WAIVED" = true ]; then
@@ -483,7 +490,8 @@ kiwari_protect() {
     jq -e '.target == "branch" and (.bypass_actors | type == "array") and
       .conditions.ref_name == {include: ["~DEFAULT_BRANCH"], exclude: []}' <<<"$managed" >/dev/null ||
       kiwari_error "Review the existing ruleset scope and bypass list on GitHub before applying protection."
-    merged=$(jq -n --argjson existing "$managed" --argjson desired "$desired" --arg branch "$branch" --argjson drop_contexts "$(jq -c --arg verify "$PROTECT_VERIFY" '[if has("verify") then $verify else empty end]' <<<"$exceptions")" -f "$KIWARI_PROTECT_MERGE")
+    drop_contexts=$(jq -c --argjson sets "$PROTECT_SETS" '$sets | [.[] | .gate, .verify] | flatten | unique' <<<"$PROTECT_SETS")
+    merged=$(jq -n --argjson existing "$managed" --argjson desired "$desired" --arg branch "$branch" --argjson drop_contexts "$drop_contexts" -f "$KIWARI_PROTECT_MERGE")
     existing_core=$(jq -S -c '{name, target, enforcement, bypass_actors, conditions, rules}' <<<"$managed")
     merged_core=$(jq -S -c . <<<"$merged")
     if [ "$existing_core" != "$merged_core" ]; then
@@ -528,5 +536,5 @@ kiwari_protect() {
     gh api --hostname github.com --method PUT "repos/$repo/actions/permissions/workflow" \
       -F default_workflow_permissions=read -F can_approve_pull_request_reviews=false >/dev/null
   fi
-  printf 'Playbook PR protection applied on %s.\n' "$repo"
+  printf '%s applied on %s.\n' "$PROTECT_NAME" "$repo"
 }

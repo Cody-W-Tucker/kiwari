@@ -1,6 +1,6 @@
 # starter
 
-This directory holds files that playbook tools copy, print, or compare in downstream projects. Nothing here is packaged as a tool itself.
+This directory holds files that Kiwari tools copy, print, or compare in downstream projects. Nothing here is packaged as a tool itself.
 
 | Path | Consumer | Purpose |
 | --- | --- | --- |

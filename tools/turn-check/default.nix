@@ -15,7 +15,10 @@ script {
     jq
   ];
   env = {
-    PLAYBOOK_IETS = pkgs.lib.optionalString (iets != null) (pkgs.lib.getExe' iets "iets");
+    KIWARI_IETS = pkgs.lib.optionalString (iets != null) (pkgs.lib.getExe' iets "iets");
   };
-  files = [ ./turn-check.sh ];
+  files = [
+    ../lib/rules.sh
+    ./turn-check.sh
+  ];
 }

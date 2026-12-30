@@ -21,9 +21,9 @@ let
       { _module.args = { inherit pkgs; }; }
       {
         _file = "/nix/store/00000000000000000000000000000000-source/modules/demo.nix";
-        playbook = {
+        kintsugi.needs.photos.experience = "Photos taken on a phone appear in the library";
+        kiwari = {
           today = "20261205093000";
-          needs.photos.experience = "Photos taken on a phone appear in the library";
           workarounds = {
             due = entry // {
               reviewBy = "2026-12-05";
@@ -77,16 +77,16 @@ let
 in
 assert lib.assertMsg (
   builtins.length warnings == 3
-) "playbook.workarounds warned ${builtins.toJSON warnings}";
+) "kiwari.workarounds warned ${builtins.toJSON warnings}";
 assert lib.assertMsg (
   says "Workaround `due` (modules/demo.nix, scripts/demo.py) passed its review date 2026-12-05"
   && says "is no longer needed"
   && says "Remove it: delete the pin in demo.nix."
   && says "Without it: it breaks."
   && says "drive the need `photos` (Photos taken on a phone appear in the library.) to record that its user still has it"
-  && says "keeps the need `nobody-declared-this`, which no `playbook.needs` entry declares"
+  && says "keeps the need `nobody-declared-this`, which no `kintsugi.needs` entry declares"
   && says "drive the scenario that broke"
-) "playbook.workarounds warned ${builtins.toJSON warnings}";
+) "kiwari.workarounds warned ${builtins.toJSON warnings}";
 assert pinnedUntil "2027-01-01" == 42;
 assert !(builtins.tryEval (pinnedUntil "TBD")).success;
 assert !(builtins.tryEval (pinnedUntil "2027-13-01")).success;

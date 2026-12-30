@@ -1,4 +1,4 @@
-playbook_skill_files() {
+kiwari_skill_files() {
   if [ "$(git rev-parse --is-inside-work-tree 2>/dev/null)" = true ]; then
     git ls-files -z -- "$@"
   else
@@ -6,7 +6,7 @@ playbook_skill_files() {
   fi | grep -zE '(^|/)SKILL\.md$' || true
 }
 
-playbook_skill_frontmatter() {
+kiwari_skill_frontmatter() {
   local file=$1 header parsed line
   if ! header=$(awk '{ sub(/\r$/, "") }
       NR == 1 { if ($0 != "---") exit; print; next }
@@ -31,7 +31,7 @@ playbook_skill_frontmatter() {
   printf '%s\n' "$parsed"
 }
 
-playbook_check_skills() {
+kiwari_check_skills() {
   local file status=0
   while IFS= read -r -d '' file; do
     file=${file#./}
@@ -39,7 +39,7 @@ playbook_check_skills() {
     if [ -L "$file" ] && [[ $(readlink -f -- "$file") == /nix/store/* ]]; then
       continue
     fi
-    playbook_skill_frontmatter "$file" >/dev/null || status=1
-  done < <(playbook_skill_files "$@")
+    kiwari_skill_frontmatter "$file" >/dev/null || status=1
+  done < <(kiwari_skill_files "$@")
   return "$status"
 }

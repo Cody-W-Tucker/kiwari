@@ -1,6 +1,6 @@
 {
   pkgs,
-  playbook,
+  kiwariMeta,
   script,
   ...
 }:
@@ -11,6 +11,6 @@ script {
     jq
     util-linux
   ];
-  env.PLAYBOOK_LESSONS = playbook.lessons;
+  env.KIWARI_LESSONS = kiwariMeta.lessons;
   files = [ ./lessons.sh ];
 }

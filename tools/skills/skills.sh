@@ -4,8 +4,8 @@ if ! repo=$(git rev-parse --path-format=absolute --show-toplevel --git-path info
 fi
 root=${repo%%$'\n'*}
 exclude=${repo#*$'\n'}
-read -ra skills <<<"$PLAYBOOK_SKILLS"
-read -ra integrations <<<"$PLAYBOOK_INTEGRATION_SKILLS"
+read -ra skills <<<"$KIWARI_SKILLS"
+read -ra integrations <<<"$KIWARI_INTEGRATION_SKILLS"
 
 mkdir -p "${exclude%/*}"
 touch "$exclude"
@@ -49,16 +49,18 @@ for target in .agents/skills .claude/skills; do
   while IFS=$'\t' read -r name destination; do
     if [ "${wanted[$name]-}" = "$destination" ]; then
       linked[$name]=yes
-    elif [[ "$name" == playbook-* || "$destination" == /nix/store/*/share/skills/* ]]; then
+    elif [[ "$destination" == /nix/store/* && "${destination##*/}" == "$name" ]] &&
+      { [[ "$name" == playbook-* ]] || [[ "$destination" == /nix/store/*/share/skills/* ]] || [[ "$destination" == /nix/store/*/skills/* ]]; }; then
       rm -f "$root/$target/$name"
     fi
   done < <(find -H "$root/$target" -maxdepth 1 -type l -printf '%f\t%l\n')
 
   exclude_path "/$target/playbook-*"
+  exclude_path "/$target/kiwari-*"
   for name in "${!wanted[@]}"; do
     if [ -z "${integration_dirs[$name]-}" ]; then
-      source="playbook link"
-      version="locked playbook version"
+      source="kiwari link"
+      version="locked Kiwari version"
     else
       source="link to the $name integration"
       version="package on the dev shell"

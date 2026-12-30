@@ -261,7 +261,7 @@ const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 pkg.scripts = pkg.scripts || {};
 pkg.scripts.lint = "eslint . && stylelint \"src/**/*.{css,astro}\" --allow-empty-input";
 pkg.scripts.typecheck = "astro check";
-pkg.scripts["check:agents"] = "astro build && playbook-agent-ready dist";
+pkg.scripts["check:agents"] = "astro build && kiwari agent-ready dist";
 pkg.scripts["lint:fix"] = "eslint . --fix && stylelint \"src/**/*.{css,astro}\" --allow-empty-input --fix";
 pkg.scripts.format = "prettier --plugin=prettier-plugin-astro --write .";
 pkg.scripts["format:check"] = "prettier --plugin=prettier-plugin-astro --check .";
@@ -301,5 +301,5 @@ fi
 
 npx -y skills add Nutlope/hallmark --skill hallmark -y || echo "warning: hallmark skill install failed; retry with: npx -y skills add Nutlope/hallmark --skill hallmark -y"
 
-echo "Astro project ready with Tailwind CSS, agent-readable output, the playbook checks, and the hallmark design skill"
+echo "Astro project ready with Tailwind CSS, agent-readable output, the Kiwari checks, and the hallmark design skill"
 echo "Set site in astro.config.mjs to the real URL and replace the placeholder description and site name in src/pages/index.astro."

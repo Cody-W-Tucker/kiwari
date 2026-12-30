@@ -1,6 +1,6 @@
 ---
-name: playbook-verify
-description: Decide what proves a change right in this project and build that check into its pipeline, driving the change the way its user would. Use only when the person asks to set up or improve verification for a project, or when playbook-bootstrap finds behaviour a user meets that no scenario drives; never to approve a change you made.
+name: kiwari-verify
+description: Decide what proves a change right in this project and build that check into its pipeline, driving the change the way its user would. Use only when the person asks to set up or improve verification for a project, or when kiwari-bootstrap finds behaviour a user meets that no scenario drives; never to approve a change you made.
 disable-model-invocation: true
 ---
 
@@ -28,7 +28,7 @@ For the changes a user meets, name the user and the moment they meet the change;
 - A library: use it from a small program that calls it the way its callers do.
 - A root with state that callers reach in sequence or at once: drive it through many orders of its actions with a model run.
 
-Start from the project's needs: `playbook.needs` in a NixOS or Home Manager configuration, `needs.nix` elsewhere.
+Start from the project's needs: `kintsugi.needs` in a NixOS or Home Manager configuration, `needs.nix` elsewhere.
 Each names an experience someone outside the project relies on and the roots that serve it, so a change that touches those roots, or removes a workaround that `keeps` the need, is proven by driving that experience.
 Where a change adds a root, `kiwari roots added` lists it and the pipeline's review asks about it; ask the person who relies on it and why, because only they know, and declare a need only where the reason is not obvious.
 A need is not a test: drive it for the change and record the run, and delete the need once nobody relies on it.

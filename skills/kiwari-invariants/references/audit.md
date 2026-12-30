@@ -13,4 +13,4 @@ Change nothing until the person chooses what to fix.
    - **judgment**: neither.
 
 A fix is finished when the rule is locked in, not when the one case is patched.
-After the report, offer an **any project** pattern to the playbook with `playbook-request-feature`.
+After the report, offer an **any project** pattern to Kiwari with `kiwari-request-feature`.

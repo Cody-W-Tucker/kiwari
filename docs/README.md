@@ -1,6 +1,6 @@
 # docs
 
-This directory is the playbook's manual. It builds with mdBook from `docs/src/` and publishes to GitHub Pages on every push to `main`.
+This directory is Kiwari's manual. It builds with mdBook from `docs/src/` and publishes to GitHub Pages on every push to `main`.
 
 ## Layout
 
@@ -11,7 +11,7 @@ This directory is the playbook's manual. It builds with mdBook from `docs/src/` 
 | `AGENTS.md` | Project-specific instructions for anyone writing in `docs/src/`. |
 | `source-links.sh`, `diagrams.css`, `mermaid-init.js` | Symlinks to `starter/docs/`, shared with project manuals. |
 
-The manual maps how the playbook fits together. Each page shows one purpose: a map of its parts, where each part lives, and the gaps between them. Read the published book at <https://cody-w-tucker.github.io/kiwari/>.
+The manual maps how Kiwari fits together. Each page shows one purpose: a map of its parts, where each part lives, and the gaps between them. Read the published book at <https://cody-w-tucker.github.io/kiwari/>.
 
 The No Mistakes `document` step updates the pages that own the changed files. Agents read the book to learn how the parts connect and leave page edits to that step unless the person asks them to edit a page.
 

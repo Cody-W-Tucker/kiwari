@@ -1,5 +1,9 @@
 root=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
 cd "$root"
+if kiwari_legacy_project "$root"; then
+  printf 'kiwari turn-check: this project still uses the old playbook names; run kiwari migrate.\n'
+  exit 1
+fi
 status=0
 printed=0
 
@@ -18,7 +22,7 @@ capped() {
   awk -v max="$1" -v rest="$2" 'NR <= max { print } END { if (NR > max) printf rest "\n", NR - max }'
 }
 
-if [ -f flake.nix ] && [ "${PLAYBOOK_TURN_NIX_CHANGED-}" != 0 ]; then
+if [ -f flake.nix ] && [ "${KIWARI_TURN_NIX_CHANGED-}" != 0 ]; then
   mapfile -d '' files < <(git ls-files -z --others --exclude-standard -- '*.nix' 2>/dev/null || true)
   if [ "${#files[@]}" -gt 0 ]; then
     section "New .nix files git does not track, so no evaluation can see them. git add the ones that belong to the project, and delete or ignore the rest:"
@@ -39,7 +43,7 @@ last_error() {
 }
 
 format_changed() {
-  if [ -n "${PLAYBOOK_TURN_FORMATTER+set}" ] && [ -z "$PLAYBOOK_TURN_FORMATTER" ]; then
+  if [ -n "${KIWARI_TURN_FORMATTER+set}" ] && [ -z "$KIWARI_TURN_FORMATTER" ]; then
     return 0
   fi
   local files err formatted file base=HEAD
@@ -62,9 +66,9 @@ format_changed() {
   done
   local -a formatter
   local formatter_label
-  if [ -n "${PLAYBOOK_TURN_FORMATTER+set}" ]; then
-    formatter=(env "PRJ_ROOT=$root" "$PLAYBOOK_TURN_FORMATTER")
-    formatter_label=${PLAYBOOK_TURN_FORMATTER##*/}
+  if [ -n "${KIWARI_TURN_FORMATTER+set}" ]; then
+    formatter=(env "PRJ_ROOT=$root" "$KIWARI_TURN_FORMATTER")
+    formatter_label=${KIWARI_TURN_FORMATTER##*/}
   else
     formatter=(nix fmt --option warn-dirty false --)
     formatter_label="nix fmt"
@@ -92,7 +96,7 @@ format_changed() {
 }
 
 evaluate() {
-  if [ -n "${PLAYBOOK_IETS-}" ] && "$PLAYBOOK_IETS" eval --raw "$root#$1" >/dev/null 2>&1; then
+  if [ -n "${KIWARI_IETS-}" ] && "$KIWARI_IETS" eval --raw "$root#$1" >/dev/null 2>&1; then
     return 0
   fi
   nix eval --option warn-dirty false --raw "$root#$1" >/dev/null
@@ -132,7 +136,7 @@ check_hosts() {
 
 if [ -f flake.nix ]; then
   format_changed
-  if [ "${PLAYBOOK_TURN_NIX_CHANGED-}" != 0 ]; then
+  if [ "${KIWARI_TURN_NIX_CHANGED-}" != 0 ]; then
     check_hosts
   fi
 fi

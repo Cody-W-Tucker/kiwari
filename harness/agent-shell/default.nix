@@ -8,10 +8,10 @@ let
   shell = script {
     name = "bash";
     env = {
-      PLAYBOOK_BASH = pkgs.lib.getExe pkgs.bash;
-      PLAYBOOK_DIRENV = pkgs.lib.getExe pkgs.direnv;
-      PLAYBOOK_STORE_DIR = builtins.storeDir;
-      PLAYBOOK_RUNTIME = pkgs.lib.makeBinPath (
+      KIWARI_BASH = pkgs.lib.getExe pkgs.bash;
+      KIWARI_DIRENV = pkgs.lib.getExe pkgs.direnv;
+      KIWARI_STORE_DIR = builtins.storeDir;
+      KIWARI_RUNTIME = pkgs.lib.makeBinPath (
         with pkgs;
         [
           bashInteractive
@@ -34,7 +34,7 @@ let
           yq-go
         ]
       );
-      PLAYBOOK_TOOLS = pkgs.lib.makeBinPath (
+      KIWARI_TOOLS = pkgs.lib.makeBinPath (
         with pkgs;
         [
           coreutils

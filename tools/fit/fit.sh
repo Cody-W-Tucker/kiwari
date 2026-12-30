@@ -3,6 +3,7 @@ if ! root=$(git rev-parse --show-toplevel 2>/dev/null); then
   exit 2
 fi
 cd "$root"
+kiwari_require_migrated "kiwari fit" "$root" || exit 1
 
 languages=$(project_languages)
 if [ -z "$languages" ]; then
@@ -14,10 +15,10 @@ declare -A covered
 declare -A example
 declare -A upstream
 lessons=()
-for rule in $(rule_files "$PLAYBOOK_RULES"); do
+for rule in $(rule_files "$KIWARI_RULES"); do
   upstream["$(lesson_of_rule "$rule") $(rule_language "$rule")"]=$(rule_id "$rule")
 done
-for rule in $(rule_files "$PLAYBOOK_RULES") $(rule_files checks/rules) $(active_rule_files); do
+for rule in $(rule_files "$KIWARI_RULES") $(rule_files checks/rules) $(active_rule_files); do
   lesson=$(lesson_of_rule "$rule")
   if [ -z "${example[$lesson]:-}" ]; then
     lessons+=("$lesson")
@@ -40,9 +41,9 @@ for lesson in "${lessons[@]}"; do
     open=$((open + 1))
     id=${upstream["$lesson $language"]:-}
     if [ -n "$id" ] && declared_off | cut -f1 | grep -qx -- "$id"; then
-      echo "  open     $language (this project does not load the playbook's $id; it is switched off in checks/playbook.yml, and kiwari rules on $id turns it on)"
+      echo "  open     $language (this project does not load Kiwari's $id; it is switched off in checks/kiwari.yml, and kiwari rules on $id turns it on)"
     elif [ -n "$id" ]; then
-      echo "  open     $language (this project does not load the playbook's $id; kiwari rules add $language takes it)"
+      echo "  open     $language (this project does not load Kiwari's $id; kiwari rules add $language takes it)"
     else
       echo "  open     $language"
     fi
@@ -57,8 +58,8 @@ fi
 printf '\n%s open pair(s). For each, decide whether the lesson applies to that language here; where it does, write its rule from the reference below.\n' "$open"
 for lesson in "${lessons[@]}"; do
   rule=${example[$lesson]}
-  if [[ "$rule" == "$PLAYBOOK_RULES"/* ]]; then
-    test_file=$(rule_test_path "$PLAYBOOK_RULES" "$PLAYBOOK_TESTS" "$rule")
+  if [[ "$rule" == "$KIWARI_RULES"/* ]]; then
+    test_file=$(rule_test_path "$KIWARI_RULES" "$KIWARI_TESTS" "$rule")
   else
     test_file=$(rule_test_of checks/tests "$(rule_id "$rule")")
   fi

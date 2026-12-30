@@ -62,7 +62,7 @@ let
       obsolete = "${head} is no longer needed: its obsolete check is true. Remove it: ${steps}${context}";
       due = "${head} passed its review date ${w.reviewBy}. Check upstream. If it is fixed, remove it: ${steps} If not, set a new reviewBy and add what you learned to its reason.${context}";
       fixed = "${head} no longer reproduces its breakage, so upstream fixed it. Remove it: ${steps}${context}";
-      undeclared = "${head} keeps the need `${kept}`, which no `playbook.needs` entry declares. Declare it beside the code that serves it, with the experience its user relies on, or name the need it does keep.";
+      undeclared = "${head} keeps the need `${kept}`, which no `kintsugi.needs` entry declares. Declare it beside the code that serves it, with the experience its user relies on, or name the need it does keep.";
     };
 
   review =
@@ -127,7 +127,7 @@ let
               keeps = mkOption {
                 type = types.nullOr types.str;
                 default = null;
-                description = "The `playbook.needs` entry this workaround keeps met. Its removal steps drive that need's experience instead of a scenario nobody named.";
+                description = "The `kintsugi.needs` entry this workaround keeps met. Its removal steps drive that need's experience instead of a scenario nobody named.";
               };
               probe = mkOption {
                 type = types.nullOr types.package;
@@ -170,14 +170,14 @@ let
         map (def: builtins.mapAttrs (_: _: [ (repoPath def.file) ]) def.value) (
           builtins.filter (
             def: lib.isAttrs def.value && !(def.value ? _type)
-          ) options.playbook.workarounds.definitionsWithLocations
+          ) options.kiwari.workarounds.definitionsWithLocations
         )
       );
     in
     {
       imports = [ needsModule ];
 
-      options.playbook = entryOptions lib // {
+      options.kiwari = entryOptions lib // {
         workaroundSites = lib.mkOption {
           type = lib.types.attrsOf (lib.types.listOf lib.types.str);
           internal = true;
@@ -186,15 +186,15 @@ let
         };
       };
 
-      config.playbook.workaroundSites = lib.mapAttrs (
+      config.kiwari.workaroundSites = lib.mapAttrs (
         name: w: sites w (locations.${name} or [ ])
-      ) config.playbook.workarounds;
+      ) config.kiwari.workarounds;
 
       config.warnings = lib.concatLists (
         lib.mapAttrsToList (
           name: w:
-          review config.playbook.needs config.playbook.today name w config.playbook.workaroundSites.${name}
-        ) config.playbook.workarounds
+          review config.kintsugi.needs config.kiwari.today name w config.kiwari.workaroundSites.${name}
+        ) config.kiwari.workarounds
       );
     };
 
@@ -223,19 +223,20 @@ let
         (lib.evalModules {
           modules = [
             needsModule
-            { options.playbook = entryOptions lib; }
-            { playbook = { inherit today workarounds needs; }; }
+            { options.kiwari = entryOptions lib; }
+            { kiwari = { inherit today workarounds; }; }
+            { kintsugi.needs = needs; }
           ];
-        }).config.playbook;
-      declared = evaluated.workarounds;
+        }).config;
+      declared = evaluated.kiwari.workarounds;
       where = lib.mapAttrs (_: w: sites w [ ]) declared;
       warnings = lib.concatLists (
-        lib.mapAttrsToList (name: w: review evaluated.needs today name w where.${name}) declared
+        lib.mapAttrsToList (name: w: review evaluated.kintsugi.needs today name w where.${name}) declared
       );
     in
     {
       workarounds = builtins.foldl' (v: message: warn message v) (pkgs.runCommandLocal
-        "playbook-workarounds"
+        "kiwari-workarounds"
         { }
         ''
           touch "$out"
@@ -244,7 +245,9 @@ let
     }
     // lib.mapAttrs' (
       name: w:
-      lib.nameValuePair "workaround-${name}" (probeCheck pkgs evaluated.needs name w where.${name})
+      lib.nameValuePair "workaround-${name}" (
+        probeCheck pkgs evaluated.kintsugi.needs name w where.${name}
+      )
     ) (lib.filterAttrs (_: w: w.probe != null) declared);
 
   workaroundProbes =
@@ -256,16 +259,15 @@ let
           inherit (host) config;
           pkgs = host.pkgs or host._module.args.pkgs;
           scoped =
-            playbook:
+            hostConfig:
             builtins.mapAttrs (name: w: {
               inherit (w) probe;
-              check = probeCheck pkgs (playbook.needs or { }) name w (playbook.workaroundSites.${name} or [ ]);
-            }) (playbook.workarounds or { });
+              check = probeCheck pkgs (hostConfig.kintsugi.needs or { }) name w (
+                hostConfig.kiwari.workaroundSites.${name} or [ ]
+              );
+            }) (hostConfig.kiwari.workarounds or { });
         in
-        [ (scoped (config.playbook or { })) ]
-        ++ map (user: scoped (user.playbook or { })) (
-          builtins.attrValues (config.home-manager.users or { })
-        );
+        [ (scoped config) ] ++ map scoped (builtins.attrValues (config.home-manager.users or { }));
       withProbes = builtins.zipAttrsWith (
         name: entries:
         let

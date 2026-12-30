@@ -1,7 +1,7 @@
 status=0
 printed=0
 read -ra steps <<<"$TURN_CHECK_STEPS"
-for step in "$PLAYBOOK_TURN_CHECK" "${steps[@]}"; do
+for step in "$KIWARI_TURN_CHECK" "${steps[@]}"; do
   step_status=0
   report=$("$step" "$@") || step_status=$?
   if [[ $report == *[![:space:]]* ]]; then

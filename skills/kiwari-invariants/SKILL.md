@@ -1,5 +1,5 @@
 ---
-name: playbook-invariants
+name: kiwari-invariants
 description: Use when you add or change something with a status, a lifecycle, saved progress, a lock or a rule about who may do what and when, or when the person asks to audit code for weak invariants or implicit state machines.
 disable-model-invocation: false
 ---

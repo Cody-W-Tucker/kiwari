@@ -10,12 +10,11 @@
   "signals": 1,
   "reviewed": "2026-12-06",
   "mechanism": [
-    "nix/needs.nix",
+    "nix/workarounds.nix",
     "tools/roots/roots.nix",
     "tools/roots/roots.sh",
-    "nix/workarounds.nix",
-    "skills/playbook-verify/SKILL.md",
-    "skills/playbook-workarounds/SKILL.md",
+    "skills/kiwari-verify/SKILL.md",
+    "skills/kiwari-workarounds/SKILL.md",
     "tools/roots/needs-tree.jq"
   ]
 }

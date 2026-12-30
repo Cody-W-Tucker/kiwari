@@ -13,7 +13,7 @@ pkgs.symlinkJoin {
     prettier
   ];
   meta = {
-    description = "kiwari and the outside tools a project's dev shell carries, so the lock alone decides which there are";
+    description = "Kiwari and the outside tools a project's dev shell carries, so the lock alone decides which there are";
     license = pkgs.lib.licenses.mpl20;
   };
 }

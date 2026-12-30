@@ -7,7 +7,7 @@ command=${1:-list}
 [ "$#" -le 1 ] || usage
 
 shopt -s nullglob
-files=("$PLAYBOOK_INTEGRATIONS"/*/integration.json)
+files=("$KIWARI_INTEGRATIONS"/*/integration.json)
 
 all() {
   if [ "${#files[@]}" -eq 0 ]; then

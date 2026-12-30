@@ -54,7 +54,7 @@ let
           Unit.Description = "demo user API";
           Service.ExecStart = "true";
         };
-        playbook.needs.remote-shell = {
+        kintsugi.needs.remote-shell = {
           experience = "An admin opens a shell on the host from a laptop.";
           servedBy = [
             "services.openssh"
@@ -69,7 +69,7 @@ let
       {
         _file = "nixos@web/server/{host=demo}";
         services.nginx.enable = true;
-        playbook.needs.web = {
+        kintsugi.needs.web = {
           experience = "A browser reaches the site by name.";
           at = [ "nixos@web" ];
         };
