@@ -20,7 +20,7 @@ let
   ]) (playbook.root + "/src");
   skills = lib.fileset.fileFilter (file: file.name == "SKILL.md") (playbook.root + "/skills");
 in
-pkgs.runCommandLocal "playbook-budgets" { } ''
+pkgs.runCommandLocal "kiwari-budgets" { } ''
   cd ${
     playbook.source [
       instructions

@@ -6,11 +6,10 @@
   mkShellNoCC,
   nix,
   nixfmt,
-  prettier,
-  project,
   script,
   stdenv,
   tear,
+  tools,
   worktrunk,
 }:
 let
@@ -33,9 +32,8 @@ mkShellNoCC {
   packages = [
     langfuse
     nixfmt
-    prettier
-    project
     tear
+    tools
     worktrunk
   ]
   ++ map command [

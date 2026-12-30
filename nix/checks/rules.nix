@@ -20,7 +20,7 @@ let
     ];
   };
 in
-pkgs.runCommandLocal "playbook-rules" { } ''
+pkgs.runCommandLocal "kiwari-rules" { } ''
   ${check-rules}/bin/check-rules
   touch $out
 ''

@@ -7,7 +7,7 @@ while read -r file; do
     status=1
   fi
   if [ -n "$(rule_meta "$file" playbook)" ]; then
-    echo "checks/$file carries metadata.playbook; playbook-rules stamps it when a project copies the rule, so the master never does." >&2
+    echo "checks/$file carries metadata.playbook; kiwari rules stamps it when a project copies the rule, so the master never does." >&2
     status=1
   fi
 done < <(rule_files rules)

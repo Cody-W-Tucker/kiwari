@@ -13,15 +13,15 @@ Delegate only substantial, independent work; keep quick lookups, small edits and
 
 ## Instructions and docs
 
-- **Agent instructions.** Before editing any `AGENTS.md`, `CLAUDE.md` or `.no-mistakes.yaml` step instructions, run `nix run --inputs-from . playbook#playbook-agents -- rules` and follow it.
-- **Manual.** If the project uses the playbook manual, the No Mistakes `document` step writes `docs/src/`. Read pages for expected behavior. Document and Review must run `nix run --inputs-from . playbook#playbook-docs -- rules` for the full writing instructions.
+- **Agent instructions.** Before editing any `AGENTS.md`, `CLAUDE.md` or `.no-mistakes.yaml` step instructions, run `nix run --inputs-from . playbook -- agents rules` and follow it.
+- **Manual.** If the project uses the playbook manual, the No Mistakes `document` step writes `docs/src/`. Read pages for expected behavior. Document and Review must run `nix run --inputs-from . playbook -- docs rules` for the full writing instructions.
 
 ## Checks
 
 - Prove a change by using it the way its user meets it: run the command, open the page, call the service. Report what you observed and what you could not verify. Do not add regression tests or fixtures; the only exceptions are a workaround's probe and the cases a check's own format requires, such as ast-grep rule tests.
 - For a speed or cost change, measure before and after the same way, repeat noisy timings, and drop the change if the gain is within the noise.
-- For noisy checks use `project check -- <command> [args...]`. It returns the command's status and reports a private log path. Use `project check --flake <name>` to reuse a local Nix check result. Report success only from a completed check's status and output.
-- Run `playbook-inventory` in the agent shell at the project root to see common tools, Python YAML support, locked inputs and how to find an input's source.
+- For noisy checks use `kiwari check -- <command> [args...]`. It returns the command's status and reports a private log path. Use `kiwari check --flake <name>` to reuse a local Nix check result. Report success only from a completed check's status and output.
+- Run `kiwari inventory` in the agent shell at the project root to see common tools, Python YAML support, locked inputs and how to find an input's source.
 
 ## Decisions
 

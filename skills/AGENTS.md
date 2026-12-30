@@ -7,4 +7,4 @@ Read the root `AGENTS.md` first.
 - Put long guides in `references/` inside the skill directory and link them from `SKILL.md`. Shared submission text lives in `skills/submission.md`.
 - `nix/playbook.nix` packages every skill directory as a source tree. Do not add files inside `skills/<name>/` that should not ship to projects.
 - Add a model-invocable skill to `modelInvocableSkills` when you create it.
-- Verify skill frontmatter with the `skills` flake check or `nix run .#playbook-lint`.
+- Verify skill frontmatter with the `skills` flake check or `nix run . -- lint`.

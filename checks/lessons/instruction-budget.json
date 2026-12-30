@@ -11,7 +11,7 @@
   "reviewed": "2026-12-25",
   "mechanism": [
     "nix/checks/budgets.nix",
-    "tools/playbook-doctor/doctor.sh",
+    "tools/doctor/doctor.sh",
     "starter/agents/rules.md"
   ]
 }

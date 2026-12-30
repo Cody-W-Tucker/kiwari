@@ -1,9 +1,9 @@
 {
   pkgs,
-  playbook-lessons,
+  lessons,
   ...
 }:
-pkgs.runCommandLocal "playbook-lessons" { } ''
-  ${pkgs.lib.getExe playbook-lessons} check
+pkgs.runCommandLocal "kiwari-lessons" { } ''
+  ${pkgs.lib.getExe lessons} check
   touch $out
 ''

@@ -23,7 +23,7 @@ let
     ];
   };
 in
-pkgs.runCommandLocal "playbook-skills" { } ''
+pkgs.runCommandLocal "kiwari-skills" { } ''
   ${check-skills}/bin/check-skills
   touch $out
 ''

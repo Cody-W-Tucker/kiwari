@@ -1,0 +1,25 @@
+{
+  pkgs,
+  script,
+  ...
+}:
+script {
+  name = "roots";
+  runtimeInputs = with pkgs; [
+    coreutils
+    findutils
+    gawk
+    git
+    gnugrep
+    gnused
+    jq
+  ];
+  env = {
+    PLAYBOOK_ROOTS_NIX = "${./roots.nix}";
+    PLAYBOOK_NEEDS_TREE = "${./needs-tree.jq}";
+  };
+  files = [
+    ../lib/roots.sh
+    ./roots.sh
+  ];
+}

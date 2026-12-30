@@ -10,7 +10,7 @@ for dir in src/*/; do
   (
     cd "$dir"
     inputs=(--no-write-lock-file)
-    if grep -q playbook flake.nix; then
+    if grep -q playbook flake.nix && grep -qE 'packages\.\$\{system\}\.(tools|kiwari|lint|turn-check)' flake.nix; then
       inputs+=(--override-input playbook "$playbook")
     fi
     if [ "$command" = build ]; then

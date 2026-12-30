@@ -65,21 +65,36 @@
             script = mkScript { inherit pkgs; };
             astGrep = mkAstGrep { inherit pkgs playbook; };
           };
-          call = lib.callPackageWith (pkgs // scope // packages);
+          call = lib.callPackageWith (pkgs // scope // allPackages);
           load = mkLoad { inherit lib call; };
-          packages =
-            load ./tools
+          toolPackages = load ./tools;
+          allPackages =
+            toolPackages
             // load ./harness
             // load ./vendor
             // load ./integrations
             // {
               inherit (nixperf.packages.${system}) nixperf;
             };
+          packages = {
+            inherit (allPackages)
+              kiwari
+              lint
+              turn-check
+              tools
+              harness
+              agent-shell
+              ratchet
+              ghost
+              langfuse
+              starsling
+              tear
+              ;
+            default = allPackages.kiwari;
+          };
         in
         {
-          packages = packages // {
-            default = packages.project;
-          };
+          inherit packages;
           checks =
             let
               recipes = builtins.removeAttrs (load ./nix/checks) [ "all" ];

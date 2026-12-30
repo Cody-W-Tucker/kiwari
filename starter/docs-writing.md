@@ -118,7 +118,7 @@ A manual may be public: leave out security internals, private names and account 
 - One term for one thing. Active voice, present tense. State the condition before its effect.
 - Aim for 25 words or fewer in a sentence. No filler and no marketing words.
 
-`playbook-docs check` enforces these rules in `lint`:
+`kiwari docs check` enforces these rules in `lint`:
 
 - Every `.md` file in `docs/src/` is listed in `SUMMARY.md`, and every link resolves.
 - Every page except `index.md` has a Mermaid map and links at least one repository file under "Lives in".
@@ -137,5 +137,5 @@ The check cannot tell whether a map is true. That is the writer's job, and then 
 - **Link to a page:** `[Title](page.md)`, with a heading anchor if needed.
 - **Link to a repository file:** a path relative to `docs/src/`, such as `../../flake.nix`. The build rewrites it to a link on the repository's host and fails if the file does not exist.
 - **Cover source files:** `docs/coverage.toml` lists `covers` globs and an `except` list for plumbing that belongs to no purpose. Without the file, nothing is required.
-- **Check:** `playbook-docs check` builds the book, verifies links and enforces the lint rules.
+- **Check:** `kiwari docs check` builds the book, verifies links and enforces the lint rules.
 - **Preview:** `nix shell nixpkgs#mdbook nixpkgs#jq --command mdbook serve docs --open`.

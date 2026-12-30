@@ -4,7 +4,7 @@ status=0
 while IFS= read -r -d '' file; do
   case "$file" in
     ./skills/*/SKILL.md) budget=$skill_budget why="a harness loads the whole file whenever the skill is invoked. Move steps only some tasks need into references/ and link them from a routing table." ;;
-    *) budget=$instruction_budget why="every agent working here reads it on every turn. Cut what playbook-agents rules says does not belong, or move it into a skill." ;;
+    *) budget=$instruction_budget why="every agent working here reads it on every turn. Cut what kiwari agents rules says does not belong, or move it into a skill." ;;
   esac
   bytes=$(wc -c <"$file")
   if [ "$bytes" -gt "$budget" ]; then
