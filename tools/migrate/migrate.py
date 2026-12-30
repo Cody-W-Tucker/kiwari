@@ -491,9 +491,9 @@ def replace_hash(match):
     repo = match.group(1)
     tool = match.group(2)
     new_repo = "github:Cody-W-Tucker/kiwari" if repo.startswith("github:") else "kiwari"
-    packages = {"playbook-tools": "tools", "playbook-harness": "harness"}
-    if tool in packages:
-        return f"{new_repo}#{packages[tool]}"
+    if tool in ("playbook-tools", "playbook-harness"):
+        separator = " --" if match.group(0).endswith("--") else ""
+        return f"{new_repo}#{NIX_CODE_PACKAGE_MAP[tool]}{separator}"
     mapped = TOOL_NAMES.get(tool)
     if mapped is None:
         return match.group(0)
@@ -609,7 +609,7 @@ def transform_nix(text, is_flake, rewrite_input=True):
 
 def has_old_commands(text):
     patterns = [
-        r"\bplaybook#(?:playbook-[a-z0-9-]+|project)\b",
+        r"\b(?:github:Cody-W-Tucker/dev-templates|playbook)#(?:playbook-[a-z0-9-]+|project)\b",
         r"\bplaybook-(?:agents|rules|skills|docs|roots|lint|turn-check|open|lsp|fit|doctor|comments|integrations|inventory|lessons|tools|harness)\b",
         r"\bproject\s+(?:ship|start|finish|remove|sprint|status|guide|stack|check|eval|init|new|protect|pr-workflow|audit-workflow|update-workflow|docs-workflow)\b",
     ]
@@ -637,9 +637,10 @@ def needs_migration():
         if not text:
             continue
         if path.suffix == ".nix":
-            if re.search(
-                r"\b(?:programs\.playbook|playbook\.(?:needs|workarounds|today|interactiveContext)|inputs\.playbook\.|playbook-(?:lint|turn-check|tools|open|agents|rules|skills|docs|roots|lsp|fit|doctor|comments|integrations|inventory|lessons|harness))\b",
+            if OLD_SLUG in text or re.search(
+                r"/bin/project\b|\b(?:programs\.playbook|playbook\.(?:needs|workarounds|today|interactiveContext)|inputs\.playbook\.|playbook\.|home\.packages\.project|packages\.(?:\$\{[^}]+\}|[A-Za-z0-9_-]+)\.(?:prettier|nixperf|project)|playbook-(?:lint|turn-check|tools|open|agents|rules|skills|docs|roots|lsp|fit|doctor|comments|integrations|inventory|lessons|harness))\b|^[ \t]*playbook\s*=\s*\{",
                 text,
+                re.MULTILINE,
             ):
                 return True
         if path.name in ("AGENTS.md", "CLAUDE.md") and re.search(r"(?m)^## Playbook\s*$", text):
@@ -652,9 +653,9 @@ def needs_migration():
             except (json.JSONDecodeError, AttributeError):
                 scripts = None
             if isinstance(scripts, dict):
-                if any(isinstance(value, str) and has_old_commands(value) for value in scripts.values()):
+                if any(isinstance(value, str) and (OLD_SLUG in value or has_old_commands(value)) for value in scripts.values()):
                     return True
-            elif has_old_commands(text):
+            elif OLD_SLUG in text or has_old_commands(text):
                 return True
         if path.name in ("AGENTS.md", "CLAUDE.md", ".no-mistakes.yaml", "checks.yaml") or path.suffix in (".sh", ".bash") or is_shell_script(path):
             if has_old_commands(text):
@@ -691,8 +692,7 @@ def replace_agents_section(path):
 def transform_command_file(path):
     text = path.read_text()
     new = replace_user_commands(text)
-    if path.name == ".no-mistakes.yaml":
-        new = new.replace("checks/playbook.yml", "checks/kiwari.yml")
+    new = new.replace("checks/playbook.yml", "checks/kiwari.yml")
     write_text(path, new)
 
 
