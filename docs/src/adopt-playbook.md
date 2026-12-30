@@ -44,3 +44,11 @@ Only the project's choices live in the repository; everything else runs from the
 - **Who uses it:** `kiwari lint`, the language server, turn check and comment ledger load the same baseline.
 - **What it relies on:** the `kiwari` input name and `checks/kiwari.yml`; callers pin a commit SHA separately. A project still carrying an old playbook name stops every Kiwari tool with a migration message instead of running.
 - **What you can change:** switch a rule off with a reason, turn one on, add a language or migrate copies. Review questions the reason only where the pipeline carries the manual's instructions.
+
+## Renaming an old playbook project
+
+A project still carrying the old playbook input and names runs `kiwari migrate` once at its root, on a clean tree.
+
+- **What goes in:** the old flake input, checks file, workflow callers, instruction files, pipeline config, package scripts and shell scripts.
+- **What comes out:** the mechanical rename staged in the working tree — the `kiwari` input and repository, new package and binary names, `checks/kiwari.yml`, regenerated PR workflow pinned to the locked revision — plus a manual-work list and any remaining playbook mentions, each with file and line. An input from another repository is listed and left alone.
+- **What it never does:** commit, push, change GitHub settings or apply protection. Landing follows the order in the [move to Kiwari update note](../../updates/2026-12-30-move-to-kiwari.md): review, submit, apply protection once the new checks pass, then land the same head.

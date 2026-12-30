@@ -226,12 +226,12 @@ def hash_replacement(match):
 
 def replace_hash_commands(text):
     text = re.sub(
-        r"(github:Cody-W-Tucker/(?:dev-templates|kiwari)|playbook|kiwari)#(playbook-[a-z0-9-]+|project)(?:\s+--(?=\s|$))?",
+        r"(github:Cody-W-Tucker/dev-templates|playbook)#(playbook-[a-z0-9-]+|project)(?:\s+--(?=\s|$))?",
         hash_replacement,
         text,
     )
     text = re.sub(
-        r"\b(github:Cody-W-Tucker/(?:dev-templates|kiwari)|playbook|kiwari)#(<[A-Za-z0-9_-]+>)",
+        r"\b(github:Cody-W-Tucker/dev-templates|playbook)#(<[A-Za-z0-9_-]+>)",
         lambda m: (NEW_REPO if m.group(1).startswith("github:") else "kiwari") + " -- " + m.group(2),
         text,
     )
@@ -254,10 +254,20 @@ def replace_nix_string_commands(raw):
 
 
 def replace_commands(text):
+    protected = []
+
+    def stash(match):
+        protected.append(match.group(0))
+        return f"\x00{len(protected) - 1}\x00"
+
+    text = re.sub(r"(?:github:Cody-W-Tucker/kiwari|kiwari)#(?:playbook-[a-z0-9-]+|project|<[A-Za-z0-9_-]+>)", stash, text)
     text = replace_hash_commands(text)
     for old, cols in RENAMES.items():
         text = re.sub(rf"\b{re.escape(old)}\b", cols[1], text)
-    return replace_project_commands(text)
+    text = replace_project_commands(text)
+    for index, value in enumerate(protected):
+        text = text.replace(f"\x00{index}\x00", value)
+    return text
 
 
 def transform_flake(text, path):
@@ -708,6 +718,9 @@ def main():
     flake_text = read_text(flake) if flake.is_file() else None
     if flake_text is not None:
         flake_text, input_changed, input_state = transform_flake(flake_text, flake)
+    if input_state == "foreign":
+        report(False)
+        return 0
     for path in git_files("*.nix"):
         if path.is_symlink() or not path.is_file():
             continue
@@ -766,17 +779,15 @@ def main():
     workflow_writes = {}
     workflow_renames = []
     planned_sha = locked_sha()
-    workflow_manual = False
     if planned_sha:
         workflow_writes, workflow_renames = compute_workflow_plan(planned_sha, not input_changed)
     elif workflows.is_dir():
         for path in sorted(workflows.glob("*.yml")) + sorted(workflows.glob("*.yaml")):
             text = read_text(path)
             if text and (OLD_SLUG in text or NEW_SLUG in text):
-                workflow_manual = True
                 if not input_changed:
                     note(path, 1, "no locked kiwari revision found; update workflow pins by hand")
-    if not planned and not renames and not workflow_writes and not workflow_renames and not workflow_manual and not old_pr.exists():
+    if not planned and not renames and not workflow_writes and not workflow_renames and not old_pr.exists():
         report(False)
         return 0
 
