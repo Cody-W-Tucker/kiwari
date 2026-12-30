@@ -19,7 +19,7 @@ delivery_lines() {
         off = 1
         while (off <= length(buf)) {
           tail = substr(buf, off)
-          a = match(tail, /(^|[^a-z-])project (start|ship|finish|remove)([^a-z-]|$)/) ? off + RSTART - 1 : 0
+          a = match(tail, /(^|[^a-z-])(project (start|ship|finish|remove)|kata (start|submit|land|remove))([^a-z-]|$)/) ? off + RSTART - 1 : 0
           alen = a ? RLENGTH : 0
           b = match(tail, /before (submission|submitting|shipping|you ship|merging)/) ? off + RSTART - 1 : 0
           blen = b ? RLENGTH : 0

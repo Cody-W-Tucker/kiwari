@@ -6,7 +6,7 @@ checks:
     level: enforce
     match: { program: [git], subcommand: [push], pattern: "(?:^|\\s)['\"]?\\+?(?:(?:[^\\s:+]*:)?(?:refs/heads/)?(?:main|master)|--(?:al(?:l)?|m(?:i(?:r(?:r(?:o(?:r)?)?)?)?)?)|(?:[^\\s:+]*:)?(?:refs/(?:heads/)?)?\\*)(?:['\"]?(?:[\\s;|&)<>`]|$))" }
     message: "Direct `git push` to `main` or `master` bypasses the pull request route."
-    fix: "Work in a feature worktree (`project start <branch>`) and submit with `project ship`."
+    fix: "Work in a feature worktree (`kata start <branch>`) and submit with `kata submit`."
     tests:
       match:
         - "git push origin main"
