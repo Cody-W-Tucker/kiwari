@@ -50,11 +50,11 @@ def set_ok($set):
 def selected_set:
   present_sets as $p |
   if ($p | length) == 1 and set_ok($p[0]) then $p[0] else null end;
-def chosen_checks:
+def chosen_set:
   present_sets as $p |
-  if selected_set != null then set_checks(selected_set)
-  elif ($p | length) == 1 then set_checks($p[0])
-  else set_checks($sets[0]) end;
+  if ($p | length) == 1 then $p[0] else $sets[0] end;
+def chosen_checks:
+  set_checks(chosen_set);
 def checks:
   chosen_checks;
 def approvals:
@@ -189,9 +189,9 @@ def blockers:
       threads_resolved: threads_resolved,
       strict_checks: strict_checks,
       checks: checks_ok,
-      required_set: (selected_set | if . == null then null else .ruleset end),
-      required_checks: (selected_set | if . == null then [] else set_required(.) end),
-      required_gate: (selected_set | if . == null then null else .gate end),
+      required_set: chosen_set.ruleset,
+      required_checks: set_required(chosen_set),
+      required_gate: chosen_set.gate,
       approvals: approvals,
       dismiss_stale: dismiss_stale,
       last_push_approval: last_push,
