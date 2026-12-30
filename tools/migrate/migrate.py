@@ -329,7 +329,10 @@ def transform_flake(text, path):
         tokens[i]["kind"] == "string" and is_old_repo_url(string_value(tokens[i]["text"]))
         for b in kiwari_bindings for i in b["indices"]
     )
-    if playbook_bindings:
+    if playbook_bindings and kiwari_bindings:
+        state = "foreign"
+        note(path, tokens[playbook_bindings[0]["name_index"]]["line"], "flake declares both playbook and kiwari inputs; remove one input and rerun migrate")
+    elif playbook_bindings:
         if any(old_url_edits(b, True) or any(tokens[i]["kind"] == "string" and is_old_repo_url(string_value(tokens[i]["text"])) for i in b["indices"]) for b in playbook_bindings):
             changed = True
             state = "kiwari"
@@ -438,21 +441,144 @@ def transform_package_json(text, path):
     scripts = data.get("scripts")
     if not isinstance(scripts, dict):
         return text
-    changed = False
-    for key, value in list(scripts.items()):
+    changed = {}
+    originals = {}
+    for key, value in scripts.items():
         if isinstance(value, str):
             new = replace_commands(value)
             if new != value:
-                scripts[key] = new
-                changed = True
+                changed[key] = new
+                originals[key] = value
     if not changed:
         return text
-    indent = 2
-    match = re.search(r"(?m)^([ \t]+)\"", text)
-    if match:
-        indent = match.group(1)
-    trailing = "\n" if text.endswith("\n") else ""
-    return json.dumps(data, indent=indent, ensure_ascii=False) + trailing
+    spans = _script_value_spans(text)
+    if spans is None:
+        note(path, 1, "package.json scripts could not be edited safely in place; left unchanged")
+        return text
+    edits = []
+    seen = set()
+    for key, start, end in spans:
+        if key not in changed:
+            continue
+        if key in seen:
+            note(path, 1, "package.json scripts could not be edited safely in place; left unchanged")
+            return text
+        seen.add(key)
+        try:
+            raw_value = json.loads(text[start:end])
+        except json.JSONDecodeError:
+            note(path, 1, "package.json scripts could not be edited safely in place; left unchanged")
+            return text
+        if raw_value != originals[key]:
+            note(path, 1, "package.json scripts could not be edited safely in place; left unchanged")
+            return text
+        edits.append((start, end, json.dumps(changed[key], ensure_ascii=False)))
+    if seen != set(changed):
+        note(path, 1, "package.json scripts could not be edited safely in place; left unchanged")
+        return text
+    return apply_edits(text, edits)
+
+
+def _json_string_end(text, start):
+    i = start + 1
+    while i < len(text):
+        if text[i] == "\\":
+            i += 2
+            continue
+        if text[i] == '"':
+            return i + 1
+        i += 1
+    return None
+
+
+def _skip_json_value(text, i):
+    if text[i] == '"':
+        return _json_string_end(text, i)
+    if text[i] in "{[":
+        depth = 0
+        while i < len(text):
+            char = text[i]
+            if char == '"':
+                end = _json_string_end(text, i)
+                if end is None:
+                    return None
+                i = end
+                continue
+            if char in "{[":
+                depth += 1
+            elif char in "}]":
+                depth -= 1
+                if depth == 0:
+                    return i + 1
+            i += 1
+        return None
+    while i < len(text) and text[i] not in ",}] \t\r\n":
+        i += 1
+    return i
+
+
+def _script_value_spans(text):
+    def skip_ws(i):
+        while i < len(text) and text[i] in " \t\r\n":
+            i += 1
+        return i
+
+    i = 0
+    while i < len(text):
+        if text[i] != '"':
+            i += 1
+            continue
+        end = _json_string_end(text, i)
+        if end is None:
+            return None
+        try:
+            key = json.loads(text[i:end])
+        except json.JSONDecodeError:
+            return None
+        j = skip_ws(end)
+        if key == "scripts" and j < len(text) and text[j] == ":":
+            j = skip_ws(j + 1)
+            if j >= len(text) or text[j] != "{":
+                return None
+            i = j + 1
+            break
+        i = end
+    else:
+        return None
+    spans = []
+    while True:
+        i = skip_ws(i)
+        while i < len(text) and text[i] == ",":
+            i = skip_ws(i + 1)
+        if i >= len(text):
+            return None
+        if text[i] == "}":
+            return spans
+        if text[i] != '"':
+            return None
+        kend = _json_string_end(text, i)
+        if kend is None:
+            return None
+        try:
+            key = json.loads(text[i:kend])
+        except json.JSONDecodeError:
+            return None
+        j = skip_ws(kend)
+        if j >= len(text) or text[j] != ":":
+            return None
+        j = skip_ws(j + 1)
+        if j >= len(text):
+            return None
+        if text[j] == '"':
+            vend = _json_string_end(text, j)
+            if vend is None:
+                return None
+            spans.append((key, j, vend))
+        else:
+            vend = _skip_json_value(text, j)
+            if vend is None:
+                return None
+        i = vend
 
 
 def is_shell_script(path, text):
