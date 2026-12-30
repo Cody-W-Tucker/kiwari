@@ -15,6 +15,7 @@
   lessons,
   lint,
   lsp,
+  migrate,
   open,
   roots,
   rules,
@@ -55,6 +56,7 @@ script {
     KIWARI_TOOL_LESSONS = pkgs.lib.getExe lessons;
     KIWARI_TOOL_LINT = pkgs.lib.getExe lint;
     KIWARI_TOOL_LSP = pkgs.lib.getExe lsp;
+    KIWARI_TOOL_MIGRATE = pkgs.lib.getExe migrate;
     KIWARI_TOOL_OPEN = pkgs.lib.getExe open;
     KIWARI_TOOL_ROOTS = pkgs.lib.getExe roots;
     KIWARI_TOOL_RULES = pkgs.lib.getExe rules;
