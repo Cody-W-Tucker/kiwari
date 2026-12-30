@@ -29,7 +29,6 @@ RENAMES = {
     "playbook-lsp": ("kiwari", "kiwari lsp", "kiwari lsp"),
 }
 BINARY_MAP = {f"/bin/{old}": f"/bin/{cols[2]}" for old, cols in RENAMES.items()}
-BINARY_MAP["/bin/project"] = "/bin/kiwari"
 PROJECT_COMMANDS = {
     "ship": "kata submit",
     "start": "kata start",
@@ -214,8 +213,6 @@ def hash_replacement(match):
     if tool in ("playbook-tools", "playbook-harness"):
         separator = " --" if match.group(0).endswith("--") else ""
         return f"{new_repo}#{RENAMES[tool][0]}{separator}"
-    if tool == "project":
-        return f"{new_repo} --"
     cols = RENAMES.get(tool)
     if cols is None:
         return match.group(0)
@@ -226,7 +223,7 @@ def hash_replacement(match):
 
 def replace_hash_commands(text):
     text = re.sub(
-        r"(github:Cody-W-Tucker/dev-templates|playbook)#(playbook-[a-z0-9-]+|project)(?:\s+--(?=\s|$))?",
+        r"(github:Cody-W-Tucker/dev-templates|playbook)#(playbook-[a-z0-9-]+)(?:\s+--(?=\s|$))?",
         hash_replacement,
         text,
     )
@@ -658,8 +655,12 @@ def report(outcome):
     migrated = outcome == "migrated"
     if outcome == "foreign":
         print("Left unchanged: the playbook input is not from Kiwari.")
+    elif migrated:
+        print("Migrated the mechanical Kiwari rename. Changes are left staged in the working tree.")
+    elif manual:
+        print("Automatic migration is complete; no changes were written. Manual work remains below.")
     else:
-        print("Migrated the mechanical Kiwari rename. Changes are left staged in the working tree." if migrated else "Already moved to Kiwari; nothing to migrate.")
+        print("Already moved to Kiwari; nothing to migrate.")
     if manual:
         print("\nManual work:")
         for path, line, message in sorted(manual):
