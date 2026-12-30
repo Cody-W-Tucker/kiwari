@@ -324,8 +324,28 @@ def transform_flake(path):
             token = tokens[playbook_bindings[0]["name_index"]]
             note(path, token["line"], "input playbook is not from dev-templates; left unchanged")
 
+    kiwari_bindings = [binding for binding in bindings if binding["name"] == "kiwari"]
+    already_kiwari = False
+    for binding in kiwari_bindings:
+        for index in binding["indices"]:
+            token = tokens[index]
+            if token["kind"] == "string" and is_old_repo_url(string_value(token["text"])):
+                already_kiwari = True
+                value = string_value(token["text"])
+                new_value = replace_repo_url(value)
+                if new_value != value:
+                    migrated = True
+                    raw = token["text"]
+                    if raw.startswith('"'):
+                        edits.append((token["start"], token["end"], '"' + new_value + '"'))
+                    else:
+                        edits.append((token["start"], token["end"], replace_repo_url(raw)))
+    if already_kiwari and not playbook_bindings:
+        input_state = "kiwari"
+    rename_bare = migrated or already_kiwari
+
     for binding in bindings:
-        if binding["name"] == "playbook":
+        if binding["name"] in ("playbook", "kiwari"):
             continue
         for index in binding["indices"]:
             token = tokens[index]
@@ -353,11 +373,11 @@ def transform_flake(path):
             line_text = lines[token["line"] - 1].strip() if token["line"] - 1 < len(lines) else ""
             note(path, token["line"], f"check input follow left side: {line_text}")
             continue
-        if migrated:
+        if rename_bare:
             edits.append((token["start"], token["end"], "kiwari"))
 
     text = apply_edits(text, edits)
-    if migrated:
+    if rename_bare:
         text = re.sub(r'(\bfollows\s*=\s*)"playbook((?:/[^"]*)?)"', r'\1"kiwari\2"', text)
 
         def flake_strings(raw):
@@ -370,13 +390,6 @@ def transform_flake(path):
             return raw
 
         text = replace_strings(text, flake_strings)
-    if input_state == "none":
-        for binding in bindings:
-            if binding["name"] == "kiwari":
-                for index in binding["indices"]:
-                    token = tokens[index]
-                    if token["kind"] == "string" and is_old_repo_url(string_value(token["text"])):
-                        input_state = "kiwari"
     return text, migrated, migrated, input_state
 
 
@@ -558,9 +571,9 @@ def transform_nix(text, is_flake, rewrite_input=True):
         r"\1kiwari",
         text,
     )
-    if is_flake:
+    if is_flake and rewrite_input:
         text = re.sub(
-            r"inherit\s*\((inputs\.kiwari\.packages\.[^)]+)\)\s*project\s*;",
+            r"inherit\s*\(((?:self\.)?inputs\.kiwari\.packages\.[^)]+)\)\s*project\s*;",
             r"project = \1.kiwari;",
             text,
         )
@@ -571,7 +584,7 @@ def transform_nix(text, is_flake, rewrite_input=True):
         )
         text = re.sub(r"(?m)^(\s*)project(\s*)$", r"\1kiwari\2", text)
         text = re.sub(
-            r"(with\s+[A-Za-z0-9_'-]+;\s*\[[^\]]*?)\bproject\b",
+            r"(with\s+[^\s;\[]+;\s*\[[^\]]*?)\bproject\b",
             r"\1kiwari",
             text,
         )
@@ -616,6 +629,44 @@ def has_old_commands(text):
     return any(re.search(pattern, text) for pattern in patterns)
 
 
+def flake_input_state():
+    flake = root / "flake.nix"
+    if not flake.is_file():
+        return "none"
+    tokens = [token for token in lex_nix(read_text(flake) or "") if token["kind"] != "comment"]
+    has_kiwari = False
+    has_playbook_old = False
+    has_playbook_foreign = False
+    for index, token in enumerate(tokens):
+        if token["kind"] != "ident" or token["text"] not in ("kiwari", "playbook"):
+            continue
+        if index + 1 >= len(tokens) or tokens[index + 1]["text"] != "=":
+            continue
+        depth = token["depth"]
+        urls = []
+        for follow in range(index + 2, len(tokens)):
+            if tokens[follow]["kind"] == "symbol" and tokens[follow]["text"] == ";" and tokens[follow]["depth"] == depth:
+                break
+            if tokens[follow]["kind"] == "string":
+                urls.append(string_value(tokens[follow]["text"]))
+        if any(is_old_repo_url(url) for url in urls):
+            if token["text"] == "kiwari":
+                has_kiwari = True
+            else:
+                has_playbook_old = True
+        elif token["text"] == "playbook":
+            has_playbook_foreign = True
+    if has_playbook_foreign and not has_playbook_old:
+        return "foreign"
+    if has_kiwari or has_playbook_old:
+        return "kiwari"
+    return "none"
+
+
+def has_bare_playbook_token(text):
+    return any(token["kind"] == "ident" and token["text"] == "playbook" for token in lex_nix(text))
+
+
 def needs_migration():
     flake = root / "flake.nix"
     if flake.exists() and OLD_REPO in flake.read_text():
@@ -630,17 +681,26 @@ def needs_migration():
             text = read_text(path)
             if text and re.search(r"(?m)^## Playbook\s*$", text):
                 return True
+    flake_state = flake_input_state()
     for path in git_files():
         if path.is_symlink() or not path.is_file():
             continue
         text = read_text(path)
         if not text:
             continue
-        if path.suffix == ".nix":
+        if path.suffix == ".nix" and flake_state != "foreign":
             if OLD_SLUG in text or re.search(
                 r"/bin/project\b|\b(?:programs\.playbook|playbook\.(?:needs|workarounds|today|interactiveContext)|inputs\.playbook|playbook\.|home\.packages\.project|packages\.(?:\$\{[^}]+\}|[A-Za-z0-9_-]+)\.(?:prettier|nixperf|project)|playbook-(?:lint|turn-check|tools|open|agents|rules|skills|docs|roots|lsp|fit|doctor|comments|integrations|inventory|lessons|harness))\b|\bplaybook\s*=\s*\{",
                 text,
                 re.MULTILINE,
+            ):
+                return True
+            if has_bare_playbook_token(text) and (flake_state == "kiwari" or str(path) != "flake.nix"):
+                return True
+            if str(path) == "flake.nix" and flake_state == "kiwari" and (
+                re.search(r"inherit\s*\(\s*(?:self\.)?inputs\.kiwari\.packages\.[^)]+\)\s*project\s*;", text)
+                or re.search(r"(?m)^(\s*)project(\s*)$", text)
+                or re.search(r"with\s+[^\s;\[]+;\s*\[[^\]]*?\bproject\b", text)
             ):
                 return True
         if path.name in ("AGENTS.md", "CLAUDE.md") and re.search(r"(?m)^## Playbook\s*$", text):
