@@ -637,6 +637,11 @@ def locked_sha():
         return ""
 
 
+OLD_COMMAND_RE = re.compile(
+    r"/bin/project\b|#project\b|\bproject\s+(?:--\s+)?(?:init|new|eval|check|protect|start|stack|sprint|ship|status|finish|remove|guide|[A-Za-z0-9_-]+-workflow)\b"
+)
+
+
 def scan_remaining_mentions():
     items = []
     for path in git_files():
@@ -646,7 +651,7 @@ def scan_remaining_mentions():
         if not text:
             continue
         for number, line in enumerate(text.splitlines(), 1):
-            if OLD_SLUG in line or re.search(r"playbook", line, re.IGNORECASE):
+            if OLD_SLUG in line or re.search(r"playbook", line, re.IGNORECASE) or OLD_COMMAND_RE.search(line):
                 items.append((str(path), number, line.strip()))
     return items
 
