@@ -254,20 +254,10 @@ def replace_nix_string_commands(raw):
 
 
 def replace_commands(text):
-    protected = []
-
-    def stash(match):
-        protected.append(match.group(0))
-        return f"\x00{len(protected) - 1}\x00"
-
-    text = re.sub(r"(?:github:Cody-W-Tucker/kiwari|kiwari)#(?:playbook-[a-z0-9-]+|project|<[A-Za-z0-9_-]+>)", stash, text)
     text = replace_hash_commands(text)
     for old, cols in RENAMES.items():
-        text = re.sub(rf"\b{re.escape(old)}\b", cols[1], text)
-    text = replace_project_commands(text)
-    for index, value in enumerate(protected):
-        text = text.replace(f"\x00{index}\x00", value)
-    return text
+        text = re.sub(rf"(?<![#<])\b{re.escape(old)}\b", cols[1], text)
+    return replace_project_commands(text)
 
 
 def transform_flake(text, path):
@@ -664,8 +654,12 @@ def scan_remaining_mentions():
     return items
 
 
-def report(migrated):
-    print("Migrated the mechanical Kiwari rename. Changes are left staged in the working tree." if migrated else "Already moved to Kiwari; nothing to migrate.")
+def report(outcome):
+    migrated = outcome == "migrated"
+    if outcome == "foreign":
+        print("Left unchanged: the playbook input is not from Kiwari.")
+    else:
+        print("Migrated the mechanical Kiwari rename. Changes are left staged in the working tree." if migrated else "Already moved to Kiwari; nothing to migrate.")
     if manual:
         print("\nManual work:")
         for path, line, message in sorted(manual):
@@ -719,7 +713,7 @@ def main():
     if flake_text is not None:
         flake_text, input_changed, input_state = transform_flake(flake_text, flake)
     if input_state == "foreign":
-        report(False)
+        report("foreign")
         return 0
     for path in git_files("*.nix"):
         if path.is_symlink() or not path.is_file():
@@ -787,8 +781,8 @@ def main():
             if text and (OLD_SLUG in text or NEW_SLUG in text):
                 if not input_changed:
                     note(path, 1, "no locked kiwari revision found; update workflow pins by hand")
-    if not planned and not renames and not workflow_writes and not workflow_renames and not old_pr.exists():
-        report(False)
+    if not planned and not renames and not workflow_writes and not workflow_renames:
+        report("already")
         return 0
 
     if run(["git", "status", "--porcelain"]).stdout.strip():
@@ -823,7 +817,7 @@ def main():
         note(root, 1, "skills relink failed; relink skills by hand")
         sys.stderr.write(result.stderr or result.stdout)
     run(["git", "add", "-A"])
-    report(True)
+    report("migrated")
     return 0
 
 
