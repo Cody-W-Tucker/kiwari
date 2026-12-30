@@ -471,20 +471,10 @@ def replace_project_commands(text):
     )
 
 
-def replace_hash_commands(text, nix_context=False):
-    def replace(match):
-        repo = match.group(1)
-        tool = match.group(2)
-        mapped = TOOL_NAMES.get(tool)
-        if mapped is None:
-            return match.group(0)
-        if tool == "project":
-            return f"{repo} --"
-        return f"{repo} -- {mapped}"
-
+def replace_hash_commands(text):
     text = re.sub(
         r"(github:Cody-W-Tucker/dev-templates|playbook)#(playbook-[a-z0-9-]+|project)(?:\s+--)?",
-        lambda m: replace_hash(m, nix_context),
+        replace_hash,
         text,
     )
     text = re.sub(
@@ -497,20 +487,23 @@ def replace_hash_commands(text, nix_context=False):
     return text
 
 
-def replace_hash(match, nix_context=False):
+def replace_hash(match):
     repo = match.group(1)
     tool = match.group(2)
+    new_repo = "github:Cody-W-Tucker/kiwari" if repo.startswith("github:") else "kiwari"
+    packages = {"playbook-tools": "tools", "playbook-harness": "harness"}
+    if tool in packages:
+        return f"{new_repo}#{packages[tool]}"
     mapped = TOOL_NAMES.get(tool)
     if mapped is None:
         return match.group(0)
-    new_repo = "github:Cody-W-Tucker/kiwari" if repo.startswith("github:") else "kiwari"
     if tool == "project":
         return f"{new_repo} --"
     return f"{new_repo} -- {mapped}"
 
 
 def replace_nix_commands(text):
-    text = replace_hash_commands(text, nix_context=True)
+    text = replace_hash_commands(text)
     text = text.replace("playbook-lint", "lint")
     text = text.replace("playbook-turn-check", "turn-check")
     text = text.replace("playbook-tools", "tools")
@@ -617,7 +610,7 @@ def transform_nix(text, is_flake, rewrite_input=True):
 def has_old_commands(text):
     patterns = [
         r"\bplaybook#(?:playbook-[a-z0-9-]+|project)\b",
-        r"\bplaybook-(?:agents|rules|skills|docs|roots|lint|turn-check|open|lsp|fit|doctor|comments|integrations|inventory|lessons)\b",
+        r"\bplaybook-(?:agents|rules|skills|docs|roots|lint|turn-check|open|lsp|fit|doctor|comments|integrations|inventory|lessons|tools|harness)\b",
         r"\bproject\s+(?:ship|start|finish|remove|sprint|status|guide|stack|check|eval|init|new|protect|pr-workflow|audit-workflow|update-workflow|docs-workflow)\b",
     ]
     return any(re.search(pattern, text) for pattern in patterns)
@@ -649,7 +642,21 @@ def needs_migration():
                 text,
             ):
                 return True
-        if path.name in ("AGENTS.md", "CLAUDE.md", ".no-mistakes.yaml", "checks.yaml") or path.suffix in (".sh", ".bash"):
+        if path.name in ("AGENTS.md", "CLAUDE.md") and re.search(r"(?m)^## Playbook\s*$", text):
+            return True
+        if path.name in (".no-mistakes.yaml", "checks.yaml") and "checks/playbook.yml" in text:
+            return True
+        if str(path) == "package.json":
+            try:
+                scripts = json.loads(text).get("scripts")
+            except (json.JSONDecodeError, AttributeError):
+                scripts = None
+            if isinstance(scripts, dict):
+                if any(isinstance(value, str) and has_old_commands(value) for value in scripts.values()):
+                    return True
+            elif has_old_commands(text):
+                return True
+        if path.name in ("AGENTS.md", "CLAUDE.md", ".no-mistakes.yaml", "checks.yaml") or path.suffix in (".sh", ".bash") or is_shell_script(path):
             if has_old_commands(text):
                 return True
         if path.suffix == ".yml" or path.suffix == ".yaml":
@@ -782,7 +789,8 @@ def extract_event_paths(text, event_name):
 
 
 def extract_with_block(text):
-    lines = text.splitlines(keepends=True)
+    job = extract_job_block(text, "pr-gate")
+    lines = job.splitlines(keepends=True)
     start = None
     for index, line in enumerate(lines):
         if re.match(r"^    with:\s*$", line):
@@ -949,18 +957,18 @@ def transform_workflows(sha):
     old = workflows / "playbook-pr.yml"
     new = workflows / "kiwari-pr.yml"
     if old.exists():
-        text = old.read_text()
-        recognized = recognized_workflow(text)
-        if recognized is not None:
-            result = render_workflow(sha, recognized)
-        else:
-            result = fallback_workflow(text, sha)
-            note(new, 1, "workflow differs from a generated caller; only names and addresses were replaced")
         if new.exists():
-            old.unlink()
+            note(old, 1, "both .github/workflows/playbook-pr.yml and kiwari-pr.yml exist; merge them by hand")
         else:
+            text = old.read_text()
+            recognized = recognized_workflow(text)
+            if recognized is not None:
+                result = render_workflow(sha, recognized)
+            else:
+                result = fallback_workflow(text, sha)
+                note(new, 1, "workflow differs from a generated caller; only names and addresses were replaced")
             run(["git", "mv", str(old), str(new)])
-        write_text(new, result)
+            write_text(new, result)
     if workflows.is_dir():
         for path in sorted(workflows.glob("*.yml")) + sorted(workflows.glob("*.yaml")):
             text = read_text(path)
@@ -990,7 +998,7 @@ def scan_remaining_mentions():
         if not text:
             continue
         for number, line in enumerate(text.splitlines(), 1):
-            if re.search(r"playbook", line, re.IGNORECASE):
+            if OLD_SLUG in line or re.search(r"playbook", line, re.IGNORECASE):
                 items.append((str(path), number, line.strip()))
     return items
 
@@ -1096,7 +1104,10 @@ def main():
     elif (root / ".github/workflows/playbook-pr.yml").exists():
         note(root / ".github/workflows/playbook-pr.yml", 1, "no locked kiwari revision found; update workflow pins by hand")
 
-    run([SKILLS], check=False)
+    result = run([SKILLS], check=False)
+    if result.returncode != 0:
+        note(root, 1, "skills relink failed; relink skills by hand")
+        sys.stderr.write(result.stderr or result.stdout)
     run(["git", "add", "-A"])
 
     print("Migrated the mechanical Kiwari rename. Changes are left staged in the working tree.")
