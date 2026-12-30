@@ -40,6 +40,12 @@ input_drvs() {
   nix derivation show "$1" 2>/dev/null | jq -r '.derivations[].inputs.drvs | keys[]' 2>/dev/null || true
 }
 
+has_drv() {
+  local escaped
+  escaped=$(printf '%s' "$2" | sed 's/[^A-Za-z0-9_-]/\\&/g')
+  grep -Eq -- "(^|/)[0-9a-z]{32}-$escaped(-[0-9][^/]*)?\.drv$" <<<"$1"
+}
+
 if ! root=$(git rev-parse --show-toplevel 2>/dev/null); then
   echo "kiwari doctor: run it inside the project's Git repository; the playbook only works on projects kept in Git." >&2
   exit 2
@@ -131,7 +137,7 @@ if ! $floating; then
   check_names=$(nix eval --json ".#checks.$system" --apply builtins.attrNames 2>/dev/null | jq -r '.[]' || true)
   lint_check=""
   for name in $check_names; do
-    if input_drvs ".#checks.$system.$name" | grep -q -- '-kiwari-lint\.drv$'; then
+    if has_drv "$(input_drvs ".#checks.$system.$name")" lint; then
       lint_check=$name
       break
     fi
@@ -155,7 +161,7 @@ fi
 shell_inputs=$(input_drvs ".#devShells.$system.default")
 if $floating; then
   :
-elif grep -q -- '-tools\.drv$' <<<"$shell_inputs"; then
+elif has_drv "$shell_inputs" tools; then
   pass "dev shell: tools carries kiwari and the playbook tools"
 else
   fail "dev shell" "Put inputs.playbook.packages.\${system}.tools on the default dev shell in place of the separate playbook packages, and run kiwari open with the project's languages from its hook, so a tool the playbook adds or changes arrives with the lock."
@@ -292,8 +298,7 @@ while IFS= read -r file; do
   id=$(integration_field "$file" id)
   status=$(integration_field "$file" status)
   package=$(integration_field "$file" package)
-  escaped=$(printf '%s' "$package" | sed 's/[^A-Za-z0-9_-]/\\&/g')
-  if grep -Eq -- "-$escaped-[0-9][^/]*\.drv$" <<<"$shell_inputs"; then
+  if has_drv "$shell_inputs" "$package"; then
     pass "integration $id ($status): $package is on the dev shell"
     ready=$(integration_field "$file" ready)
     if [ -n "$ready" ] && [ ! -e "$ready" ]; then
