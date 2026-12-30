@@ -33,7 +33,7 @@ kiwari_legacy_project() {
   [ -f "$root/$legacy_baseline" ] && return 0
   [ -f "$root/AGENTS.md" ] && grep -qix '## Playbook' "$root/AGENTS.md" && return 0
   [ -f "$root/flake.lock" ] && jq -e '.nodes.root.inputs.playbook' "$root/flake.lock" >/dev/null 2>&1 && return 0
-  [ -f "$root/flake.nix" ] && grep -Eq '^[[:space:]]*playbook[[:space:]]*=' "$root/flake.nix" && return 0
+  [ -f "$root/flake.nix" ] && grep -Eq '^[[:space:]]*(inputs\.)?"?playbook"?[[:space:]]*(=|\.(url|flake|type|ref|rev|dir|inputs)([[:space:]]*(\.|=)))' "$root/flake.nix" && return 0
   return 1
 }
 

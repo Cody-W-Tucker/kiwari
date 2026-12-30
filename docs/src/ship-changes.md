@@ -72,7 +72,7 @@ The gate proves a pull request went through the pipeline, and Verify proves the 
 Protection makes the gate and Verify unavoidable, and `kiwari protect --passed` proves they passed on a given head.
 
 - **What goes in:** the heads to check, and the solo or team mode a project asks for.
-- **What comes out:** live required checks and rules, or a refusal naming what is missing on those heads.
+- **What comes out:** live required checks and rules, or a refusal naming what is missing on those heads. Either complete check set, old or new, counts; a mix never does.
 - **Who uses it:** Kata, which checks the reviewed head before landing; the daily audit reports drift.
 - **What it relies on:** GitHub reach and the exceptions recorded in `checks/protection.yml`.
 - **What you can change:** solo or team protection and the recorded exceptions.

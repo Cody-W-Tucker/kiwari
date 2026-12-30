@@ -6,8 +6,8 @@ Each template copies a Nix flake dev shell, the Kiwari tools from the lock and a
 flowchart LR
   you(["You"]) -->|"pick a template identifier"| reg["Template registry<br/>12 templates"]
   reg -->|"copies a directory verbatim"| proj["New project<br/>flake, agent file, pipeline"]
-  proj -->|"first dev shell runs kiwari open"| open["kiwari open<br/>links skills, names languages, writes baseline"]
-  open -->|"writes checks/kiwari.yml"| proj
+  proj -->|"first dev shell runs its open hook"| open["Open hook<br/>links skills, names languages, writes baseline"]
+  open -->|"writes its baseline declaration"| proj
   proj -->|"nix flake check"| checks["kiwari lint<br/>formatting check"]
   proj -->|"agent turn ends"| turn["turn-check<br/>formats, evaluates Nix"]
   reg -->|"Astro and Next.js only"| init["astro-init / nextjs-init<br/>scaffold site, install skills"]
