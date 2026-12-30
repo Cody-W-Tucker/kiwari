@@ -14,7 +14,7 @@ Offer when the playbook, not the project, caused the friction:
 
 - A check fired on code that was right, or missed code that was wrong.
 - A check's message led you to a workaround instead of the fix.
-- `playbook-doctor`, `playbook-lint`, the turn check or a playbook skill failed, or said something untrue about this project.
+- `kiwari doctor`, `kiwari lint`, the turn check or a playbook skill failed, or said something untrue about this project.
 - Wiring the playbook in needed a step no guide covered.
 
 Do not offer for the project's own bugs, or for a check doing its job on code that needed changing.

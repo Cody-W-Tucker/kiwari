@@ -6,9 +6,9 @@ Each template copies a Nix flake dev shell, the playbook tools from the lock and
 flowchart LR
   you(["You"]) -->|"pick a template identifier"| reg["Template registry<br/>12 templates"]
   reg -->|"copies a directory verbatim"| proj["New project<br/>flake, agent file, pipeline"]
-  proj -->|"first dev shell runs playbook-open"| open["playbook-open<br/>links skills, names languages, writes baseline"]
+  proj -->|"first dev shell runs kiwari open"| open["kiwari open<br/>links skills, names languages, writes baseline"]
   open -->|"writes checks/playbook.yml"| proj
-  proj -->|"nix flake check"| checks["playbook-lint<br/>formatting check"]
+  proj -->|"nix flake check"| checks["kiwari lint<br/>formatting check"]
   proj -->|"agent turn ends"| turn["turn-check<br/>formats, evaluates Nix"]
   reg -->|"Astro and Next.js only"| init["astro-init / nextjs-init<br/>scaffold site, install skills"]
   init -->|"fills the new project"| proj
@@ -18,7 +18,7 @@ flowchart LR
 | --- | --- | --- |
 | Template registry | One table maps each identifier to a directory and names the set `nix flake init` can copy. | [Template registry](../../nix/templates.nix) |
 | Starter templates | Each directory holds a flake, starter agent file, pipeline config and `.envrc`; ten also hold a pinned lock. Astro and NixOS VPS hold none, so their projects start on current versions. | [Starter templates](../../src/) |
-| Dev-shell baseline | The shell carries the playbook tools; its first run links skills and writes the language baseline. | [Playbook tools](../../tools/playbook-tools/) · [Open hook](../../tools/playbook-open/) · [Playbook lint](../../tools/playbook-lint/) |
+| Dev-shell baseline | The shell carries the playbook tools; its first run links skills and writes the language baseline. | [Tools package](../../tools/tools/) · [Open hook](../../tools/open/) · [Lint runner](../../tools/lint/) |
 | Site initializers | Astro and Next.js add an init command that scaffolds the site and installs extra skills without overwriting existing files. | [Astro template](../../src/astro/) · [Next.js template](../../src/nextjs/) |
 | Markdown formatter | Every dev shell carries Prettier from the playbook lock for on-demand Markdown formatting; nothing invokes it automatically. | [Prettier](../../vendor/prettier/default.nix) |
 
@@ -28,7 +28,7 @@ Choosing an identifier copies one directory verbatim; every template starts with
 
 - **What goes in:** a template identifier, or no identifier for the default `empty` template.
 - **What comes out:** a project with a language toolchain, a flake check for playbook lint and formatting, an end-of-turn check package and a pipeline config.
-- **Who uses it:** `nix flake init` and `nix flake new`, plus `project init` and `project new` from the dev shell.
+- **Who uses it:** `nix flake init` and `nix flake new`, plus `kiwari init` and `kiwari new` from the dev shell.
 - **What you can change:** the registry entry and directory contents; existing template agent files are project instructions and stay as they are.
 
 ## Language-specific setup
