@@ -15,10 +15,11 @@ script {
       bash
       jq
       nib
-      lsp
-      turn-check
       util-linux
     ]);
-  inherit (astGrep) env;
+  env = astGrep.env // {
+    KIWARI_TOOL_LSP = pkgs.lib.getExe lsp;
+    KIWARI_TOOL_TURN_CHECK = pkgs.lib.getExe turn-check;
+  };
   files = astGrep.files ++ [ ./harness.sh ];
 }

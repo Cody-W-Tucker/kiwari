@@ -60,9 +60,6 @@ Available templates:
 EOF
 }
 
-PATH="$(dirname "$(readlink -f "$0")"):$PATH"
-export PATH
-
 if [ $# -lt 1 ]; then
   show_help
   exit 1
@@ -103,11 +100,25 @@ case "$1" in
       *) "kiwari_${command_name//-/_}" "$@" ;;
     esac
     ;;
-  agent-ready | agents | comments | docs | doctor | fit | integrations | inventory | lessons | lint | lsp | open | roots | rules | skills | turn-check)
-    command_name=$1
+  agent-ready) shift; exec "$KIWARI_TOOL_AGENT_READY" "$@" ;;
+  agents) shift; exec "$KIWARI_TOOL_AGENTS" "$@" ;;
+  comments) shift; exec "$KIWARI_TOOL_COMMENTS" "$@" ;;
+  docs) shift; exec "$KIWARI_TOOL_DOCS" "$@" ;;
+  doctor)
     shift
-    exec "$command_name" "$@"
+    KIWARI_SELF=$(readlink -f "$0") exec "$KIWARI_TOOL_DOCTOR" "$@"
     ;;
+  fit) shift; exec "$KIWARI_TOOL_FIT" "$@" ;;
+  integrations) shift; exec "$KIWARI_TOOL_INTEGRATIONS" "$@" ;;
+  inventory) shift; exec "$KIWARI_TOOL_INVENTORY" "$@" ;;
+  lessons) shift; exec "$KIWARI_TOOL_LESSONS" "$@" ;;
+  lint) shift; exec "$KIWARI_TOOL_LINT" "$@" ;;
+  lsp) shift; exec "$KIWARI_TOOL_LSP" "$@" ;;
+  open) shift; exec "$KIWARI_TOOL_OPEN" "$@" ;;
+  roots) shift; exec "$KIWARI_TOOL_ROOTS" "$@" ;;
+  rules) shift; exec "$KIWARI_TOOL_RULES" "$@" ;;
+  skills) shift; exec "$KIWARI_TOOL_SKILLS" "$@" ;;
+  turn-check) shift; exec "$KIWARI_TOOL_TURN_CHECK" "$@" ;;
   help | --help | -h)
     show_help
     ;;

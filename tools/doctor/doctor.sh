@@ -232,11 +232,11 @@ if [[ "$origin" =~ ^(https://github\.com/|git@github\.com:|ssh://git@github\.com
   github_repo=${BASH_REMATCH[2]%.git}
 fi
 if [ -n "$github_repo" ]; then
-  if ! command -v kiwari >/dev/null 2>&1; then
+  if [ -z "${KIWARI_SELF-}" ] || [ ! -x "$KIWARI_SELF" ]; then
     note "protection: not verified" "The kiwari command is not available here, so GitHub repository protection on $github_repo was not checked. Run kiwari protect --status once kiwari is available."
   else
     protect_status=0
-    protect_output=$(timeout 60 kiwari protect --status 2>&1) || protect_status=$?
+    protect_output=$(timeout 60 "$KIWARI_SELF" protect --status 2>&1) || protect_status=$?
     if [ "$protect_status" -eq 0 ]; then
       pass "protection: $(tail -n 1 <<<"$protect_output")"
     elif grep -qE '^kiwari: Could not read repository settings|^kiwari: Could not read the default branch|^Protection blocker: .*inaccessible or unsupported' <<<"$protect_output"; then
@@ -268,7 +268,7 @@ fi
 
 if [ -f checks/playbook.yml ]; then
   pass "rules: checks/playbook.yml names the playbook baseline this project takes"
-  rules_status=$(rules status --tsv)
+  rules_status=$("$KIWARI_TOOL_RULES" status --tsv)
   while IFS=$'\t' read -r state id _ detail; do
     case "$state" in
       copy) fail "rule $id" "$detail." ;;

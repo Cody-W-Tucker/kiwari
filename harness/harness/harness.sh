@@ -341,7 +341,7 @@ turn() {
     if [ -n "$cache_formatter" ]; then
       (
         cd "$root"
-        PLAYBOOK_TURN_NIX_CHANGED=0 PLAYBOOK_TURN_FORMATTER="$cache_formatter" bounded "$(remaining_time)" turn-check
+        PLAYBOOK_TURN_NIX_CHANGED=0 PLAYBOOK_TURN_FORMATTER="$cache_formatter" bounded "$(remaining_time)" "$KIWARI_TOOL_TURN_CHECK"
       ) >"$work/fmt.out" 2>"$work/fmt.err" </dev/null || fmt_status=$?
       if [ "$nix_changed" -eq 1 ]; then
         manifest_all=$(files_manifest "$root")
@@ -484,7 +484,7 @@ lsp() {
   root=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
   cd "$root"
   if [ -f checks/playbook.yml ] || [ -f checks/sgconfig.yml ] || [ -d checks/rules ]; then
-    exec lsp
+    exec "$KIWARI_TOOL_LSP"
   elif [ -f sgconfig.yml ]; then
     exec ast-grep lsp
   fi
