@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   audit:
-    uses: Cody-W-Tucker/dev-templates/.github/workflows/protection.yml@__SHA__
+    uses: Cody-W-Tucker/kiwari/.github/workflows/protection.yml@__SHA__
     with:
       revision: __SHA__
       team: false

@@ -11,7 +11,7 @@ jobs:
   pr-gate:
     name: Playbook PR gate
     if: github.event_name == 'pull_request'
-    uses: Cody-W-Tucker/dev-templates/.github/workflows/pr-gate.yml@__SHA__
+    uses: Cody-W-Tucker/kiwari/.github/workflows/pr-gate.yml@__SHA__
   verify:
     name: Playbook CI
     if: >-
@@ -22,4 +22,4 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     permissions:
       contents: read
-    uses: Cody-W-Tucker/dev-templates/.github/workflows/verify.yml@__SHA__
+    uses: Cody-W-Tucker/kiwari/.github/workflows/verify.yml@__SHA__

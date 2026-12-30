@@ -50,7 +50,7 @@ system=$(nix eval --impure --raw --expr builtins.currentSystem)
 
 alias=""
 if [ -f flake.lock ]; then
-  alias=$(jq -r '.nodes as $n | $n.root.inputs | to_entries[] | select(.key != "playbook" and (.value | type) == "string" and $n[.value].original.repo == "dev-templates") | .key' flake.lock | head -n 1)
+  alias=$(jq -r '.nodes as $n | $n.root.inputs | to_entries[] | select(.key != "playbook" and (.value | type) == "string" and ($n[.value].original.repo | IN("dev-templates", "kiwari"))) | .key' flake.lock | head -n 1)
 fi
 playbook_section=""
 if [ -f AGENTS.md ]; then
@@ -65,7 +65,7 @@ if [ -f flake.lock ] && [ "$(jq -r '.nodes.root.inputs.playbook // empty' flake.
   input_name=playbook
   stuck=$(jq -r '.nodes as $n | $n.root.inputs.playbook | select(type == "string") | $n[.].original
     | if .rev then "pinned to revision \(.rev)"
-      elif .type == "github" and .repo != "dev-templates" then "read from \(.owner)/\(.repo)"
+      elif .type == "github" and .repo != "kiwari" then "read from \(.owner)/\(.repo)"
       else empty end' flake.lock)
   if [ -n "$stuck" ]; then
     fail "flake input" "The playbook input is $stuck, so nix flake update playbook cannot bring in a newer playbook. Set its url to $PLAYBOOK_URL in flake.nix and lock it again."

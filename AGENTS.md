@@ -1,4 +1,4 @@
-# dev-templates
+# kiwari
 
 Before editing, read [the shared instructions](starter/agents/AGENTS.md) for checks, delivery and reporting. This repository owns that file. Run its tools as `nix run .#<tool>` and use `nix develop . --command <command>` without loading `.envrc`. The Document step is the only writer of documentation: `docs/src/`, `README.md` files and skill text that a change makes false. Edit a skill yourself only when the request is about that skill. Document and Review run `nix run .#playbook-docs -- rules`.
 

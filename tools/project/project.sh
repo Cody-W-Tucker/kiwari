@@ -1,4 +1,4 @@
-TEMPLATE_BASE="github:Cody-W-Tucker/dev-templates"
+TEMPLATE_BASE="github:Cody-W-Tucker/kiwari"
 
 show_help() {
   echo "Usage: project <command> [arguments]"

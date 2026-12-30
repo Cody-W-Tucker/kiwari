@@ -34,7 +34,7 @@ jobs:
           REVISION: ${{ inputs.revision || github.sha }}
         run: |
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
-          nix build "github:Cody-W-Tucker/dev-templates/$REVISION#project"
+          nix build "github:Cody-W-Tucker/kiwari/$REVISION#project"
       - name: Check effective GitHub policy
         env:
           GH_TOKEN: ${{ secrets.PROTECTION_READ_TOKEN }}
