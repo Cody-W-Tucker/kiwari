@@ -140,7 +140,7 @@ project_protect_remote_workflows() {
     if ! project_protect_workflow_pinned "$decoded"; then
       pinned=false
     fi
-    if printf '%s\n' "$decoded" | grep -q 'dev-templates/\.github/workflows/protection\.yml@' &&
+    if printf '%s\n' "$decoded" | grep -q '\(dev-templates\|kiwari\)/\.github/workflows/protection\.yml@' &&
       printf '%s\n' "$decoded" | grep -qE '^[[:space:]]*team:[[:space:]]*true[[:space:]]*$'; then
       team=true
     fi

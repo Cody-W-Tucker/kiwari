@@ -6,23 +6,23 @@ This directory holds the playbook's starter flake templates. `nix flake init -t`
 
 | Template | Purpose | Initialize in the current directory |
 | --- | --- | --- |
-| `api` | HTTP API from an OpenAPI contract, with a Go server and a systemd service | `nix flake init -t github:Cody-W-Tucker/dev-templates#api` |
-| `astro` | Astro development environment | `nix flake init -t github:Cody-W-Tucker/dev-templates#astro` |
-| `bun` | Bun development environment | `nix flake init -t github:Cody-W-Tucker/dev-templates#bun` |
-| `elixir` | Elixir development environment | `nix flake init -t github:Cody-W-Tucker/dev-templates#elixir` |
-| `empty` | Empty template to customize | `nix flake init -t github:Cody-W-Tucker/dev-templates#empty` |
-| `go` | Go development environment | `nix flake init -t github:Cody-W-Tucker/dev-templates#go` |
-| `nix` | Nix development environment | `nix flake init -t github:Cody-W-Tucker/dev-templates#nix` |
-| `nextjs` | Next.js development environment | `nix flake init -t github:Cody-W-Tucker/dev-templates#nextjs` |
-| `nixos-vps` | NixOS VPS configuration with deploy and secrets | `nix flake init -t github:Cody-W-Tucker/dev-templates#nixos-vps` |
-| `node` | Node.js development environment | `nix flake init -t github:Cody-W-Tucker/dev-templates#node` |
-| `python` | Python development environment | `nix flake init -t github:Cody-W-Tucker/dev-templates#python` |
-| `shell` | Shell script development environment | `nix flake init -t github:Cody-W-Tucker/dev-templates#shell` |
+| `api` | HTTP API from an OpenAPI contract, with a Go server and a systemd service | `nix flake init -t github:Cody-W-Tucker/kiwari#api` |
+| `astro` | Astro development environment | `nix flake init -t github:Cody-W-Tucker/kiwari#astro` |
+| `bun` | Bun development environment | `nix flake init -t github:Cody-W-Tucker/kiwari#bun` |
+| `elixir` | Elixir development environment | `nix flake init -t github:Cody-W-Tucker/kiwari#elixir` |
+| `empty` | Empty template to customize | `nix flake init -t github:Cody-W-Tucker/kiwari#empty` |
+| `go` | Go development environment | `nix flake init -t github:Cody-W-Tucker/kiwari#go` |
+| `nix` | Nix development environment | `nix flake init -t github:Cody-W-Tucker/kiwari#nix` |
+| `nextjs` | Next.js development environment | `nix flake init -t github:Cody-W-Tucker/kiwari#nextjs` |
+| `nixos-vps` | NixOS VPS configuration with deploy and secrets | `nix flake init -t github:Cody-W-Tucker/kiwari#nixos-vps` |
+| `node` | Node.js development environment | `nix flake init -t github:Cody-W-Tucker/kiwari#node` |
+| `python` | Python development environment | `nix flake init -t github:Cody-W-Tucker/kiwari#python` |
+| `shell` | Shell script development environment | `nix flake init -t github:Cody-W-Tucker/kiwari#shell` |
 
 Create a new project directory instead:
 
 ```sh
-nix flake new -t github:Cody-W-Tucker/dev-templates#python my-project
+nix flake new -t github:Cody-W-Tucker/kiwari#python my-project
 ```
 
 Swap `python` for any identifier in the table.

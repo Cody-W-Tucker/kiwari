@@ -67,7 +67,7 @@ in
     (lib.concatMap (record: map (skill: "${skill}:${record.program}") (lib.toList record.skill)))
     (lib.concatStringsSep " ")
   ];
-  url = "github:Cody-W-Tucker/dev-templates";
+  url = "github:Cody-W-Tucker/kiwari";
   rules = ../checks/rules;
   tests = ../checks/tests;
   lessons = "${

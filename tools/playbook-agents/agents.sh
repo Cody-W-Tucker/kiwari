@@ -30,7 +30,7 @@ agents_root() {
 agents_text() {
   local alias=""
   if [ -f "$1/flake.lock" ]; then
-    alias=$(jq -r '.nodes as $n | $n.root.inputs | to_entries[] | select(.key != "playbook" and (.value | type) == "string" and $n[.value].original.repo == "dev-templates") | .key' "$1/flake.lock" 2>/dev/null | head -n 1 || true)
+    alias=$(jq -r '.nodes as $n | $n.root.inputs | to_entries[] | select(.key != "playbook" and (.value | type) == "string" and ($n[.value].original.repo | IN("dev-templates", "kiwari"))) | .key' "$1/flake.lock" 2>/dev/null | head -n 1 || true)
   fi
   if [ -f "$1/flake.lock" ] && jq -e '.nodes.root.inputs.playbook' "$1/flake.lock" >/dev/null 2>&1; then
     cat "$2"

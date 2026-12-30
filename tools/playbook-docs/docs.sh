@@ -87,7 +87,7 @@ Add a flake check, so nix flake check fails on a dead link or a manual lint viol
     touch \$out
   '';
 
-Publish it with the caller that project docs-workflow <dev-templates-commit-SHA> prints.
+Publish it with the caller that project docs-workflow <kiwari-commit-SHA> prints.
 EOF
 }
 
