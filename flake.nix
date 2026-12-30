@@ -9,7 +9,10 @@
     };
     # nixperf: ignore[PERF078]
     llm-agents.url = "github:numtide/llm-agents.nix";
-    iets.url = "github:numtide/iets";
+    iets = {
+      url = "github:numtide/iets";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nib = {
       url = "github:manic-systems/nib";
       inputs = {
