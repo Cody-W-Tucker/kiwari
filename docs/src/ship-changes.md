@@ -83,6 +83,6 @@ Callers pin a project to one Kiwari commit, so a lock update moves the gate, aud
 
 - **What goes in:** a full Kiwari commit SHA, passed to the kiwari CLI.
 - **What comes out:** a caller workflow for the PR gate and Verify, the protection audit, the input update or the docs book.
-- **Who uses it:** projects adopting the playbook, through the caller the CLI prints for each.
+- **Who uses it:** projects adopting Kiwari, through the caller the CLI prints for each.
 - **What it relies on:** the reusable workflows in this repository at that commit.
 - **What you can change:** the pinned commit, by updating the lock and reprinting the caller.

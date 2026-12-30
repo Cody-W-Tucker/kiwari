@@ -1,17 +1,17 @@
 ---
 name: kiwari-request-feature
-description: Use when work in this project turned up something other projects would benefit from, such as a lesson that proved itself, a check or skill that stopped a repeated mistake, or a practice that made the work easier. Offer the person to share it with the playbook as a feature request; send nothing until they agree.
+description: Use when work in this project turned up something other projects would benefit from, such as a lesson that proved itself, a check or skill that stopped a repeated mistake, or a practice that made the work easier. Offer the person to share it with Kiwari as a feature request; send nothing until they agree.
 disable-model-invocation: false
 ---
 
 # Request a feature
 
-A playbook bug is different; that goes through `playbook-report-issue`.
+A Kiwari bug is different; that goes through `kiwari-report-issue`.
 
 ## When to offer
 
 - A lesson in this project's `lessons` directory reached `extracted`, or `proven` with a clear mechanism.
-- This project switched off one of the playbook's rules, or needs one changed; a project never carries its own version of a playbook rule, so this is how a rule changes.
+- This project switched off one of Kiwari's rules, or needs one changed; a project never carries its own version of a Kiwari rule, so this is how a rule changes.
 - A check, skill or script written here stopped a mistake that would happen in other projects too.
 - The work turned up a practice that made it noticeably easier, and nothing in it is specific to this project.
 

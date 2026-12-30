@@ -1,10 +1,10 @@
 # Wire your coding harnesses
 
-Enabling the playbook once in Home Manager puts the project's rules in front of each coding harness while it works. The harnesses receive different parts of that feedback, depending on what each accepts.
+Enabling Kiwari once in Home Manager puts the project's rules in front of each coding harness while it works. The harnesses receive different parts of that feedback, depending on what each accepts.
 
 ```mermaid
 flowchart LR
-  you(["You"]) -->|"enable programs.playbook"| hm["Home Manager module"]
+  you(["You"]) -->|"enable programs.kiwari"| hm["Home Manager module"]
   hm -->|"writes hooks and plugins into"| harnesses["Claude Code, Codex, OpenCode,<br/>Pi and Antigravity"]
   hm -->|"adds language server when enabled"| grok["Grok"]
   harnesses -->|"Claude Code and Pi read"| lsp["kiwari lsp<br/>project rules"]
@@ -56,4 +56,4 @@ A turn check runs only in a flake project whose files or Nix state changed; the 
 
 ## Shared skills and daemon
 
-The module exposes the playbook and No Mistakes skills for the system configuration to install; it does not write them into a harness by itself. On Linux it runs the No Mistakes daemon as a user service, and a switch to a newer No Mistakes version restarts the daemon, interrupting any pipeline run in flight.
+The module exposes Kiwari's skills and the No Mistakes skill for the system configuration to install; it does not write them into a harness by itself. On Linux it runs the No Mistakes daemon as a user service, and a switch to a newer No Mistakes version restarts the daemon, interrupting any pipeline run in flight.

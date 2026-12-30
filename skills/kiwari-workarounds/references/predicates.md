@@ -15,7 +15,7 @@ When a patch uses `--replace-fail`, the build already fails once the patched tex
 The consumer runs unstable because of this workaround, so the predicate reads the stable package it replaces.
 
 ```nix
-playbook.workarounds.example-unstable = {
+kiwari.workarounds.example-unstable = {
   reason = "Stable ships example ${pkgs.example.version}, but its data was migrated by 2.0, so services.example.package tracks unstable.";
   upstream = "https://github.com/NixOS/nixpkgs/issues/<n>";
   reviewBy = "2027-02-27";
@@ -26,7 +26,7 @@ playbook.workarounds.example-unstable = {
 ## The upstream derivation
 
 ```nix
-playbook.workarounds.example-tool-sqlite = {
+kiwari.workarounds.example-tool-sqlite = {
   reason = "example-tool's package omits SQLite, so the override adds it to buildInputs.";
   upstream = "https://github.com/<owner>/example-tool/issues/<n>";
   reviewBy = "2027-02-27";
@@ -37,7 +37,7 @@ playbook.workarounds.example-tool-sqlite = {
 ## An insecure-package exception
 
 ```nix
-playbook.workarounds.example-pnpm = {
+kiwari.workarounds.example-pnpm = {
   reason = "example builds with pnpm-9.15.9, so it is in permittedInsecurePackages.";
   upstream = "https://github.com/<owner>/example/issues/<n>";
   reviewBy = "2027-01-15";
