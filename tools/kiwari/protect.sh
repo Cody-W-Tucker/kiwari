@@ -3,6 +3,7 @@ PROTECT_HTTP_BODY=''
 PROTECT_SETS=$(cat "$KIWARI_PROTECT_SETS")
 PROTECT_NAME=$(jq -r '.[0].ruleset' <<<"$PROTECT_SETS")
 PROTECT_REQUIRED='[]'
+PROTECT_MATCHED=''
 PROTECT_RULESETS_WAIVED=false
 PROTECT_EVALUATION=''
 
@@ -34,8 +35,8 @@ kiwari_protect_required() {
     [$set.gate] + (if $exceptions | has("verify") then [] else [$set.verify] end)'
 }
 
-kiwari_protect_head_passed() {
-  local repo=$1 sha=$2 required=${3:-$PROTECT_REQUIRED} runs='[]' page=1 page_runs count
+kiwari_protect_check_runs() {
+  local repo=$1 sha=$2 runs='[]' page=1 page_runs count
   while :; do
     page_runs=$(gh api --hostname github.com "repos/$repo/commits/$sha/check-runs?per_page=100&page=$page" 2>/dev/null) ||
       kiwari_error "Could not read the checks on $sha, so nothing was merged."
@@ -45,17 +46,44 @@ kiwari_protect_head_passed() {
     [ "$count" -eq 100 ] || break
     page=$((page + 1))
   done
-  jq -e --argjson required "$required" '
+  printf '%s' "$runs"
+}
+
+kiwari_protect_matching_set() {
+  local runs=$1 sets=$2
+  jq -c --argjson sets "$sets" '
     . as $runs |
-    all($required[]; . as $context |
-      [$runs[] | select(.name == $context and .app.id == 15368)] | sort_by(.id) | last |
-      . != null and .status == "completed" and .conclusion == "success")
-  ' <<<"$runs" >/dev/null ||
+    first($sets[] | select(length > 0) | . as $required |
+      select(all($required[]; . as $context |
+        [$runs[] | select(.name == $context and .app.id == 15368)] | sort_by(.id) | last |
+        . != null and .status == "completed" and .conclusion == "success")))
+  ' <<<"$runs" 2>/dev/null || true
+}
+
+kiwari_protect_head_passed() {
+  local repo=$1 sha=$2 required=${3:-$PROTECT_REQUIRED} runs sets matched
+  [ "$(jq 'length' <<<"$required")" -gt 0 ] ||
+    kiwari_error "No required check is defined for $sha, so nothing can count as passed."
+  runs=$(kiwari_protect_check_runs "$repo" "$sha")
+  sets=$(jq -cn --argjson required "$required" '[$required]')
+  matched=$(kiwari_protect_matching_set "$runs" "$sets")
+  [ -n "$matched" ] ||
     kiwari_error "The latest run of each required check must have passed on $sha first: $(jq -r 'join(", ")' <<<"$required")."
 }
 
+kiwari_protect_head_passed_any_set() {
+  local repo=$1 sha=$2 gate_only=$3 runs sets matched
+  sets=$(jq -cn --argjson sets "$PROTECT_SETS" --argjson exceptions "$(jq -c .exceptions <<<"$PROTECT_EVALUATION")" --argjson gate "$gate_only" '
+    $sets | map(if $gate then [.gate] else [.gate] + (if $exceptions | has("verify") then [] else [.verify] end) end)')
+  runs=$(kiwari_protect_check_runs "$repo" "$sha")
+  matched=$(kiwari_protect_matching_set "$runs" "$sets")
+  [ -n "$matched" ] ||
+    kiwari_error "The latest run of every required check in one check set must have passed on $sha first: $(jq -r 'map(join(", ")) | join(" or ")' <<<"$sets")."
+  PROTECT_MATCHED=$matched
+}
+
 kiwari_protect_passed() {
-  local gate_only=false repo required sha
+  local gate_only=false repo required sha live_sets
   if [ "${1-}" = --gate ]; then
     gate_only=true
     shift
@@ -66,6 +94,15 @@ kiwari_protect_passed() {
   done
   repo=$(kiwari_repo)
   kiwari_protect --status
+  live_sets=$(jq -c '.summary.effective.live_sets // []' <<<"$PROTECT_EVALUATION")
+  if [ "$PROTECT_RULESETS_WAIVED" = true ] && [ "$live_sets" = '[]' ]; then
+    for sha in "$@"; do
+      PROTECT_MATCHED=''
+      kiwari_protect_head_passed_any_set "$repo" "$sha" "$gate_only"
+      printf 'Passed on %s: %s\n' "$sha" "$(jq -r 'join(", ")' <<<"$PROTECT_MATCHED")"
+    done
+    return
+  fi
   if [ "$gate_only" = true ]; then
     required=$(jq -c '.summary.effective.required_gate | if . == null then [] else [.] end' <<<"$PROTECT_EVALUATION")
   else
