@@ -8,6 +8,6 @@ permissions:
 jobs:
   update:
     name: Update flake inputs
-    uses: Cody-W-Tucker/dev-templates/.github/workflows/update-inputs.yml@__SHA__
+    uses: Cody-W-Tucker/kiwari/.github/workflows/update-inputs.yml@__SHA__
     secrets:
       UPDATE_PR_TOKEN: ${{ secrets.UPDATE_PR_TOKEN }}

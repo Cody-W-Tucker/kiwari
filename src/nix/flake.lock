@@ -167,13 +167,13 @@
         "lastModified": 1797713465,
         "narHash": "sha256-0zHTUM77OpuNpH37EuWm+JTRY4Vp9jqxMiMKQ3Yv9DQ=",
         "owner": "Cody-W-Tucker",
-        "repo": "dev-templates",
+        "repo": "kiwari",
         "rev": "42c230aceb6043426552865bb8e7725a9b4619e4",
         "type": "github"
       },
       "original": {
         "owner": "Cody-W-Tucker",
-        "repo": "dev-templates",
+        "repo": "kiwari",
         "type": "github"
       }
     },

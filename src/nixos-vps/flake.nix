@@ -13,7 +13,7 @@
     };
     # nixperf: ignore[PERF078]
     playbook = {
-      url = "github:Cody-W-Tucker/dev-templates";
+      url = "github:Cody-W-Tucker/kiwari";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

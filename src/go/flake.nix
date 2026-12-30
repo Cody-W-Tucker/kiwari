@@ -5,7 +5,7 @@
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
     # nixperf: ignore[PERF078]
     playbook = {
-      url = "github:Cody-W-Tucker/dev-templates";
+      url = "github:Cody-W-Tucker/kiwari";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

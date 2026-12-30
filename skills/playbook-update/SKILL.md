@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Move the lock, then fix what the new version reports.
 For most versions the lock is the whole update, and `nix flake update playbook` with passing checks needs no session like this one; use this skill when the checks or the doctor report something.
-A project without a playbook input always runs the newest version, so it has no lock to move: start at the doctor, with `nix run github:Cody-W-Tucker/dev-templates#playbook-doctor`.
+A project without a playbook input always runs the newest version, so it has no lock to move: start at the doctor, with `nix run github:Cody-W-Tucker/kiwari#playbook-doctor`.
 
 ## Before you start
 

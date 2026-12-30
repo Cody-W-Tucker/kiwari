@@ -1,5 +1,5 @@
 [book]
-title = "Dev templates and the playbook"
+title = "Kiwari and the playbook"
 language = "en"
 src = "src"
 
@@ -11,8 +11,8 @@ command = "bash source-links.sh"
 branch = "main"
 
 [output.html]
-site-url = "/dev-templates/"
-git-repository-url = "https://github.com/Cody-W-Tucker/dev-templates"
-edit-url-template = "https://github.com/Cody-W-Tucker/dev-templates/edit/main/docs/{path}"
+site-url = "/kiwari/"
+git-repository-url = "https://github.com/Cody-W-Tucker/kiwari"
+edit-url-template = "https://github.com/Cody-W-Tucker/kiwari/edit/main/docs/{path}"
 additional-js = ["mermaid-init.js"]
 additional-css = ["diagrams.css"]

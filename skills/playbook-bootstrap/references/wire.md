@@ -9,7 +9,7 @@ Every command in this skill reaches the tools as `playbook#<tool>`, which only r
 Find the input that locks the playbook before running anything:
 
 ```sh
-jq -r '.nodes as $n | $n.root.inputs | to_entries[] | select((.value | type) == "string" and $n[.value].original.repo == "dev-templates") | .key' flake.lock
+jq -r '.nodes as $n | $n.root.inputs | to_entries[] | select((.value | type) == "string" and ($n[.value].original.repo | IN("dev-templates", "kiwari"))) | .key' flake.lock
 ```
 
 No output means the project has no playbook input yet; add one as below.
@@ -26,10 +26,10 @@ nix flake lock
 ## Without an input
 
 A project that should not carry the input, such as one with no flake, runs the newest published version instead.
-`--inputs-from .` fails there, so every command is `nix run github:Cody-W-Tucker/dev-templates#<tool>`:
+`--inputs-from .` fails there, so every command is `nix run github:Cody-W-Tucker/kiwari#<tool>`:
 
 1. `playbook-rules -- add` names the languages, and `playbook-agents -- adopt` points `AGENTS.md` at the shared instructions, written with commands that work without an input.
-2. The `lint` command in `.no-mistakes.yaml` runs `nix run github:Cody-W-Tucker/dev-templates#playbook-lint`.
+2. The `lint` command in `.no-mistakes.yaml` runs `nix run github:Cody-W-Tucker/kiwari#playbook-lint`.
 3. `playbook-doctor` then checks this shape, and asks for no dev shell, flake check or turn check.
 
 Nothing is pinned: Nix reuses a fetched version for up to an hour unless given `--refresh`, and a new rule can fail a change that has nothing to do with it.
@@ -73,9 +73,9 @@ When `origin` points at github.com, the doctor runs `project protect --status` a
 
 For a GitHub repository:
 
-1. Run `project pr-workflow <full-dev-templates-commit-SHA>` and save it as `.github/workflows/playbook-pr.yml`. It runs both the shared PR gate (**Playbook PR gate / No Mistakes**) and independent CI (**Playbook CI / Verify**), so a test pull request reports those two required checks.
-2. Run `project audit-workflow <full-dev-templates-commit-SHA>` and save it as `.github/workflows/protection.yml`; add `--team` for a team repository. The scheduled run calls `project protect --status` with `PROTECTION_READ_TOKEN`, a repository secret with read-only repository administration, checks, actions, contents and pull request access.
-3. Run `project update-workflow <full-dev-templates-commit-SHA>` and save it as `.github/workflows/update-inputs.yml`. Set `UPDATE_PR_TOKEN` to a dedicated narrow token that can write this repository's contents and pull requests, with no admin access, used only to publish update pull requests; never pass it to pull request checks. That token's identity has no No Mistakes attestation, so route its update pull request through the pipeline or add an exemption to the `pr-gate` job only, scoped to the same repository, the exact update branch and that dedicated bot login; never exempt Verify instead of declaring the exception below.
+1. Run `project pr-workflow <full-kiwari-commit-SHA>` and save it as `.github/workflows/playbook-pr.yml`. It runs both the shared PR gate (**Playbook PR gate / No Mistakes**) and independent CI (**Playbook CI / Verify**), so a test pull request reports those two required checks.
+2. Run `project audit-workflow <full-kiwari-commit-SHA>` and save it as `.github/workflows/protection.yml`; add `--team` for a team repository. The scheduled run calls `project protect --status` with `PROTECTION_READ_TOKEN`, a repository secret with read-only repository administration, checks, actions, contents and pull request access.
+3. Run `project update-workflow <full-kiwari-commit-SHA>` and save it as `.github/workflows/update-inputs.yml`. Set `UPDATE_PR_TOKEN` to a dedicated narrow token that can write this repository's contents and pull requests, with no admin access, used only to publish update pull requests; never pass it to pull request checks. That token's identity has no No Mistakes attestation, so route its update pull request through the pipeline or add an exemption to the `pr-gate` job only, scoped to the same repository, the exact update branch and that dedicated bot login; never exempt Verify instead of declaring the exception below.
 4. Prove both checks on a test pull request before requiring them; `project protect --apply` refuses until each required check has succeeded on the same recent pull request head. Preview with `project protect`; then a repository admin runs `project protect --apply` (or `--apply --team`). It creates or extends its own repository ruleset, turns on deletion of merged branches, tightens Actions and workflow permissions, and leaves other rulesets alone. Verify with `project protect --status` (or `--status --team`).
 5. Choose solo (the default, no approving review required) or `--team` (one approving review, dismissing stale reviews and approving the last push), and keep that choice consistent in `project protect` and the audit caller. In a GitHub organization on Team or Enterprise, an owner can require the shared workflows or their checks for repositories with an organization ruleset, including its required-workflow rule where available; organization rulesets add to repository rulesets and only organization owners can edit them. `project protect --status` reads effective rules from organization rulesets and classic branch protection too, while `--apply` manages only the repository's own ruleset and settings.
 

@@ -18,10 +18,10 @@ project_usage() {
     status) echo "Usage: project status [PR number] | project status --all [dirs...]" ;;
     finish) echo "Usage: project finish <PR number> <full reviewed head SHA> [<PR number> <full reviewed head SHA>...] (stack layers bottom to top, or a part PR into its sprint branch)" ;;
     remove) echo "Usage: project remove <branch> <full merged head SHA>" ;;
-    pr-workflow) echo "Usage: project pr-workflow <full dev-templates commit SHA>" ;;
-    audit-workflow) echo "Usage: project audit-workflow <full dev-templates commit SHA> [--team]" ;;
-    update-workflow) echo "Usage: project update-workflow <full dev-templates commit SHA>" ;;
-    docs-workflow) echo "Usage: project docs-workflow <full dev-templates commit SHA>" ;;
+    pr-workflow) echo "Usage: project pr-workflow <full kiwari commit SHA>" ;;
+    audit-workflow) echo "Usage: project audit-workflow <full kiwari commit SHA> [--team]" ;;
+    update-workflow) echo "Usage: project update-workflow <full kiwari commit SHA>" ;;
+    docs-workflow) echo "Usage: project docs-workflow <full kiwari commit SHA>" ;;
     protect) echo "Usage: project protect [--status|--apply] [--team] [--repo owner/name (status only)] | project protect --passed [--gate] <full head SHA>..." ;;
   esac
 }
@@ -230,7 +230,7 @@ project_protect_team_requested() {
   root=$(git rev-parse --show-toplevel 2>/dev/null) || return 1
   for workflow in "$root"/.github/workflows/*; do
     [ -f "$workflow" ] || continue
-    if grep -q 'dev-templates/\.github/workflows/protection\.yml@' "$workflow" &&
+    if grep -q '\(dev-templates\|kiwari\)/\.github/workflows/protection\.yml@' "$workflow" &&
       grep -qE '^[[:space:]]*team:[[:space:]]*true[[:space:]]*$' "$workflow"; then
       return 0
     fi
