@@ -14,7 +14,6 @@ The root `flake.nix` wires outputs and loads recipes from `tools/`, `harness/`, 
 | `ast-grep.nix` | Shared environment and helpers for rule tools. |
 | `templates.nix` | Registry of template directories and descriptions exposed as `templates`. |
 | `turn-check.nix` | Builds a project's `turn-check` package, with optional extra steps. |
-| `workarounds.nix` | Home Manager and NixOS module for dated workarounds and probes. |
 | `dev-shell.nix`, `dev-shell.sh` | Kiwari development shell tools and commands. |
 | `checks/` | Flake checks evaluated by `nix flake check`. See `checks/README.md`. |
 | `home-manager/` | Home Manager module that wires coding harnesses and the No Mistakes daemon. See `home-manager/README.md`. |
