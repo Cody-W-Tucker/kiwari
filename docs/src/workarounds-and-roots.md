@@ -7,7 +7,10 @@ flowchart TB
   you(["You"]) -->|"pin, patch or force beside the code"| fix["Workaround beside the code"]
   fix -->|"declares a kintsugi.workarounds entry"| entry["Kintsugi workaround entry"]
   entry -->|"evaluated on every build"| build["Every build"]
-  build -->|"past date, obsolete or probe no longer reproduces"| warning["Build warning"]
+  build -->|"past date or obsolete"| warning["Build warning"]
+  entry -->|"probe run each night by"| nightly["Kintsugi's nightly check"]
+  nightly -->|"gives due or unneeded entries to"| agent["Repair agent"]
+  agent -->|"asks when it cannot tell"| you
   warning -->|"prints files and removal steps"| you
   you -->|"declares why an entry point exists"| need["Need entry"]
   kintsugi["Kintsugi"] -->|"defines kintsugi.needs entries"| need
@@ -24,7 +27,7 @@ flowchart TB
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Workarounds | Kintsugi owns dated entries, so a build warns once the review date passes, the predicate turns true or the probe stops reproducing the breakage. | [Workarounds in Kintsugi](https://github.com/Cody-W-Tucker/kintsugi) |
+| Workarounds | Kintsugi owns dated entries, so a build warns once the review date passes or the predicate turns true. Builds never run probes; `kin workarounds --test` does, and an optional nightly check gives an agent what it finds. | [Workarounds in Kintsugi](https://github.com/Cody-W-Tucker/kintsugi) |
 | Needs | Each entry states an experience someone outside the project relies on and the components or locations that serve it. Kintsugi owns the schema, declared as `kintsugi.needs`. | [Needs module](https://github.com/Cody-W-Tucker/kintsugi) |
 | Coverage report | Reads evaluated NixOS hosts, including `systemd-nix` units, then lists uncovered components, a needs tree and newly added components. | [Coverage in Kintsugi](https://github.com/Cody-W-Tucker/kintsugi) |
 | Unused code | Lists Python, Go and JavaScript code nothing in the project calls, minus the `servedBy` names needs declare. | [Unused tool](../../tools/unused/) |
