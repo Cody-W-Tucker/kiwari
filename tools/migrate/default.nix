@@ -8,11 +8,7 @@
 script {
   name = "migrate";
   runtimeInputs = with pkgs; [
-    coreutils
     git
-    gnugrep
-    gnused
-    jq
     nix
     python3
     yq-go

@@ -305,7 +305,7 @@ def transform_flake(text, path):
         for b in kiwari_bindings for i in b["indices"]
     )
     if playbook_bindings and kiwari_bindings:
-        state = "foreign"
+        state = "both"
         note(path, tokens[playbook_bindings[0]["name_index"]]["line"], "flake declares both playbook and kiwari inputs; remove one input and rerun migrate")
     elif playbook_bindings:
         if any(repo_url_edits(b) for b in playbook_bindings):
@@ -607,6 +607,8 @@ def report(outcome):
     migrated = outcome == "migrated"
     if outcome == "foreign":
         print("Left unchanged: the playbook input is not from Kiwari.")
+    elif outcome == "both":
+        print("Left unchanged: the flake declares both playbook and kiwari inputs; remove one input and rerun migrate.")
     elif migrated:
         print("Migrated the mechanical Kiwari rename. Changes are left staged in the working tree.")
     elif manual:
@@ -672,8 +674,8 @@ def main():
     flake_text = read_text(flake) if flake.is_file() else None
     if flake_text is not None:
         flake_text, input_changed, input_state = transform_flake(flake_text, flake)
-    if input_state == "foreign":
-        report("foreign")
+    if input_state in ("foreign", "both"):
+        report(input_state)
         return 0
     for path in git_files("*.nix"):
         if path.is_symlink() or not path.is_file():
