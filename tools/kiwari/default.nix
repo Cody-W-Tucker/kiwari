@@ -17,10 +17,10 @@
   lsp,
   migrate,
   open,
-  roots,
   rules,
   skills,
   turn-check,
+  unused,
   ...
 }:
 script {
@@ -58,10 +58,10 @@ script {
     KIWARI_TOOL_LSP = pkgs.lib.getExe lsp;
     KIWARI_TOOL_MIGRATE = pkgs.lib.getExe migrate;
     KIWARI_TOOL_OPEN = pkgs.lib.getExe open;
-    KIWARI_TOOL_ROOTS = pkgs.lib.getExe roots;
     KIWARI_TOOL_RULES = pkgs.lib.getExe rules;
     KIWARI_TOOL_SKILLS = pkgs.lib.getExe skills;
     KIWARI_TOOL_TURN_CHECK = pkgs.lib.getExe turn-check;
+    KIWARI_TOOL_UNUSED = pkgs.lib.getExe unused;
   };
   files = [
     ./protect.sh

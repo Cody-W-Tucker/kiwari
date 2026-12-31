@@ -42,8 +42,8 @@ Checks:
   doctor                Check the project's Kiwari wiring
   fit                   Match lessons to the project's languages
   lessons [list|json|window|check]  List and validate lesson records
-  roots [needs|added]   Report roots no need explains and newly added roots
   rules <command>       Manage baseline languages and switched-off rules
+  unused                Report code nothing in the project calls
 
 Instructions and docs:
   agents <command>      Print shared instructions or point AGENTS.md at them
@@ -124,10 +124,11 @@ case "$1" in
     esac
     ;;
   open) shift; exec "$KIWARI_TOOL_OPEN" "$@" ;;
-  roots) shift; exec "$KIWARI_TOOL_ROOTS" "$@" ;;
+  roots) kiwari_error "roots was split. For NixOS hosts use kin coverage, kin coverage --changed or kin needs, from github:Cody-W-Tucker/kintsugi. For code nothing calls use kiwari unused." ;;
   rules) shift; exec "$KIWARI_TOOL_RULES" "$@" ;;
   skills) shift; exec "$KIWARI_TOOL_SKILLS" "$@" ;;
   turn-check) shift; exec "$KIWARI_TOOL_TURN_CHECK" "$@" ;;
+  unused) shift; exec "$KIWARI_TOOL_UNUSED" "$@" ;;
   help | --help | -h)
     show_help
     ;;

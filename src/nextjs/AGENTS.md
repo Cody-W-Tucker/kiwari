@@ -24,7 +24,7 @@ When a rule disagrees with this design, tune or switch it off in `.oxlintrc.json
 
 ## Map and needs
 
-The code is the map: `npx knip` lists files, exports and dependencies nothing uses; add it to `devDependencies` so `kiwari roots` runs it.
+The code is the map: `npx knip` lists files, exports and dependencies nothing uses; add it to `devDependencies` so `kiwari unused` runs it.
 
 ## Done
 

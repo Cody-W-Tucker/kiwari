@@ -5,7 +5,7 @@ This project started from the Kiwari `nix` template.
 ## Map and needs
 
 The code is the map: `deadnix` lists unused bindings, and `nix why-depends` and `nix-tree` show why one package pulls in another.
-Run these tools by hand: `kiwari roots` reports code only for Python, Go and JavaScript, and NixOS hosts from evaluation.
+Run these tools by hand: `kiwari unused` reports only Python, Go and JavaScript.
 
 ## Done
 
