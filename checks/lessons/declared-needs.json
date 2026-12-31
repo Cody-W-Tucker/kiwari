@@ -10,9 +10,7 @@
   "signals": 1,
   "reviewed": "2026-12-06",
   "mechanism": [
-    "nix/workarounds.nix",
     "tools/unused/unused.sh",
-    "skills/kiwari-verify/SKILL.md",
-    "skills/kiwari-workarounds/SKILL.md"
+    "skills/kiwari-verify/SKILL.md"
   ]
 }

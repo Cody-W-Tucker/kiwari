@@ -56,7 +56,6 @@ in
     "kiwari-invariants"
     "kiwari-report-issue"
     "kiwari-request-feature"
-    "kiwari-workarounds"
   ];
   integrations = source [ ../integrations ] + "/integrations";
 

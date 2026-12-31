@@ -40,8 +40,7 @@ Upgrades run through `nix flake update kiwari` and `kiwari-update`, which reconc
 Agents work freely and hear from a rule only when their code triggers it, with a message that explains why the pattern is wrong here so the agent fixes the cause instead of working around the check.
 - `kiwari lint` and `kiwari lsp` enforce ast-grep baseline rules per language (`checks/rules/<language>/`), refuse `ast-grep-ignore`, and block local rules that shadow Kiwari rule IDs; language- and framework-specific diagnostics stay with each language's own linter in the pipeline.
 - `kiwari turn-check` and `homeManagerModules.default` (`harness`, plus `agent-shell`) format every file changed in a turn with the flake's `formatter`, evaluate Nix expressions and `nixosConfigurations` when `.nix` files or `flake.lock` changed, and list untracked `.nix` files. Formatting at turn end means formatting never costs a No Mistakes lint fix round.
-- `nix/workarounds.nix` tracks dated NixOS, Home Manager, and flake workarounds with removal steps, affected files, and optional `probe` checks so obsolete workarounds warn on every build and are removed once upstream fixes land.
-- `kiwari unused` lists code nothing in the project calls, so it is deleted or its outside caller is named. What hosts run and which need explains it is Kintsugi's `kin coverage`.
+- `kiwari unused` lists code nothing in the project calls, so it is deleted or its outside caller is named. What hosts run, which need explains it and which workarounds have run out is Kintsugi's `kin`.
 
 ### Verification (`no-mistakes`)
 
@@ -52,11 +51,10 @@ The agent that writes a change never verifies it: the `no-mistakes` pipeline doe
 
 ### Project-level skills
 
-Working agents can load four model-invocable project skills whenever a task calls for them:
+Working agents can load three model-invocable project skills whenever a task calls for them:
 - `kiwari-invariants`: names the states, allowed moves and rules only the project knows, then protects each with the smallest type, guard or check. Lint covers the mistakes visible in any code.
 - `kiwari-report-issue`: offers to file a bug report when a Kiwari check, skill, or tool behaves incorrectly, sending only after the person agrees.
 - `kiwari-request-feature`: proposes upstreaming a new cross-project rule, check improvement, or lesson discovered in a project back to Kiwari once the person approves.
-- `kiwari-workarounds`: guides declaring dated workarounds in `nix/workarounds.nix` and resolving warnings when a workaround becomes obsolete or past review.
 
 Operator-invoked skills (`kiwari-bootstrap`, `kiwari-update`, `kiwari-verify`) handle onboarding, upgrades, and verification setup.
 

@@ -15,7 +15,6 @@ This directory holds Kiwari's own flake checks. Each check is loaded by `nix/imp
 | `lint` | Runs `nib` and `kiwari lint` over repository scripts, rules, skills, workflows, and config. |
 | `rules` | Runs `ast-grep test` and checks every rule has `metadata.lesson` and no `metadata.kiwari`. |
 | `skills` | Checks every skill has `SKILL.md` frontmatter and the right model-invocation flag. |
-| `workarounds` | Tests workaround warnings, probe checks, and the probe wrapper. |
 
 ## Commands
 
@@ -25,4 +24,3 @@ This directory holds Kiwari's own flake checks. Each check is loaded by `nix/imp
 | `nix build --no-link .#checks.x86_64-linux.all` | Build every check, as the pipeline's lint step does. |
 | `nix flake check` | Evaluate and build every flake check, plus every template, package, dev shell and module. |
 
-Read [Track workarounds and components](../../docs/src/workarounds-and-roots.md) for the experience behind the `workarounds` check.

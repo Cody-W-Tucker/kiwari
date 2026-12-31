@@ -20,9 +20,6 @@
         "aarch64-linux"
       ];
       scriptDir = ./scripts;
-      loadWorkarounds =
-        if builtins.pathExists ./workarounds.nix then import ./workarounds.nix else _: { };
-      needs = if builtins.pathExists ./needs.nix then import ./needs.nix else { };
       perSystem = lib.genAttrs supportedSystems (
         system:
         let
@@ -98,11 +95,6 @@
               touch $out
             '';
             formatting = formatter.check self;
-          }
-          // inputs.kiwari.lib.workaroundChecks {
-            inherit pkgs needs;
-            today = self.lastModifiedDate;
-            workarounds = loadWorkarounds { inherit pkgs; };
           };
 
           devShells = {

@@ -352,7 +352,10 @@ def transform_flake(text, path):
         new_text = re.sub(r'(\bfollows\s*=\s*)"playbook((?:/[^"]*)?)"', r'\1"kiwari\2"', new_text)
 
         def flake_strings(raw):
+            raw = re.sub(r"(^|[^\w.])((?:self\.)?inputs)\.(?:playbook|kiwari)\.(nixosModules|homeManagerModules)\.(workarounds|needs)\b", r"\1\2.kintsugi.\3.\4", raw)
             raw = re.sub(r"(^|[^\w.])((?:self\.)?inputs)\.playbook\b", r"\1\2.kiwari", raw)
+            raw = re.sub(r"(?<![\w.'])((?:config|options)\.)?(?:playbook|kiwari)\.(nixosModules|homeManagerModules)\.(workarounds|needs)\b", r"\1kintsugi.\2.\3", raw)
+            raw = re.sub(r"(?<![\w.'])((?:config|options)\.)?(?:playbook|kiwari)\.(needs|workarounds|today)\b", r"\1kintsugi.\2", raw)
             return re.sub(rf"{OWN_PLAYBOOK}\.(packages|lib|nixosModules|homeManagerModules|turnCheck|workaround[A-Za-z]*)\b", r"\1kiwari.\2", raw)
 
         new_text = replace_strings(new_text, flake_strings)
@@ -392,9 +395,10 @@ def rewrite_with_lists(text):
 
 def transform_nix(text, is_flake):
     text = re.sub(r"\bprograms\.playbook\b", "programs.kiwari", text)
-    text = re.sub(rf"{OWN_PLAYBOOK}\.needs\b", r"\1kintsugi.needs", text)
-    for option in ("workarounds", "interactiveContext"):
-        text = re.sub(rf"{OWN_PLAYBOOK}\.{option}\b", rf"\1kiwari.{option}", text)
+    text = re.sub(r"(^|[^\w.])((?:self\.)?inputs)\.(?:playbook|kiwari)\.(nixosModules|homeManagerModules)\.(workarounds|needs)\b", r"\1\2.kintsugi.\3.\4", text)
+    text = re.sub(r"(?<![\w.'])((?:config|options)\.)?(?:playbook|kiwari)\.(nixosModules|homeManagerModules)\.(workarounds|needs)\b", r"\1kintsugi.\2.\3", text)
+    text = re.sub(r"(?<![\w.'])((?:config|options)\.)?(?:playbook|kiwari)\.(needs|workarounds|today)\b", r"\1kintsugi.\2", text)
+    text = re.sub(rf"{OWN_PLAYBOOK}\.interactiveContext\b", r"\1kiwari.interactiveContext", text)
     if not is_flake:
         text = re.sub(r"(^|[^\w.])((?:self\.)?inputs)\.playbook\b", r"\1\2.kiwari", text)
     text = text.replace("home.packages.project", "home.packages.kiwari")
