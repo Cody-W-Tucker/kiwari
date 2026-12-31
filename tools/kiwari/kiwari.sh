@@ -11,6 +11,7 @@ kiwari_usage() {
     update-workflow) echo "Usage: kiwari update-workflow <full kiwari commit SHA>" ;;
     docs-workflow) echo "Usage: kiwari docs-workflow <full kiwari commit SHA>" ;;
     protect) echo "Usage: kiwari protect [--status|--apply] [--team] [--repo owner/name (status only)] | kiwari protect --passed [--gate] <full head SHA>..." ;;
+    migrate) echo "Usage: kiwari migrate" ;;
   esac
 }
 
@@ -32,6 +33,7 @@ Project:
   docs-workflow <sha>   Print a caller that builds and publishes the docs book
   protect [--status|--apply] [--team]  Preview, check or install GitHub protection
   protect --passed [--gate] <sha>...  Check protection and that the required checks, or only the PR gate, passed on each head
+  migrate               Move an old playbook-named project to Kiwari
 
 Checks:
   lint                  Lint the repository with its resolved rules
@@ -114,6 +116,13 @@ case "$1" in
   lessons) shift; exec "$KIWARI_TOOL_LESSONS" "$@" ;;
   lint) shift; exec "$KIWARI_TOOL_LINT" "$@" ;;
   lsp) shift; exec "$KIWARI_TOOL_LSP" "$@" ;;
+  migrate)
+    shift
+    case "${1-}" in
+      --help | -h) kiwari_usage migrate ;;
+      *) exec "$KIWARI_TOOL_MIGRATE" "$@" ;;
+    esac
+    ;;
   open) shift; exec "$KIWARI_TOOL_OPEN" "$@" ;;
   roots) shift; exec "$KIWARI_TOOL_ROOTS" "$@" ;;
   rules) shift; exec "$KIWARI_TOOL_RULES" "$@" ;;

@@ -73,6 +73,7 @@ Protection makes the gate and Verify unavoidable, and `kiwari protect --passed` 
 
 - **What goes in:** the heads to check, and the solo or team mode a project asks for.
 - **What comes out:** live required checks and rules, or a refusal naming what is missing on those heads. Either complete check set, old or new, counts; a mix never does.
+- **Rulesets waived:** when a `rulesets` exception leaves no live set, a head passing every required check of one complete set counts, old or new names; `--gate` accepts one complete set. Live rules still decide when present, and an empty requirement never counts.
 - **Who uses it:** Kata, which checks the reviewed head before landing; the daily audit reports drift.
 - **What it relies on:** GitHub reach and the exceptions recorded in `checks/protection.yml`.
 - **What you can change:** solo or team protection and the recorded exceptions.

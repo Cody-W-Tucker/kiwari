@@ -189,6 +189,7 @@ def blockers:
       threads_resolved: threads_resolved,
       strict_checks: strict_checks,
       checks: checks_ok,
+      live_sets: (present_sets | map(.ruleset)),
       required_set: chosen_set.ruleset,
       required_checks: set_required(chosen_set),
       required_gate: chosen_set.gate,
