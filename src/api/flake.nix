@@ -12,7 +12,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # nixperf: ignore[PERF078]
-    playbook = {
+    kiwari = {
       url = "github:Cody-W-Tucker/kiwari";
       inputs.nixpkgs.follows = "nixpkgs";
     };
@@ -159,14 +159,14 @@
               lint
               ;
             default = package;
-            turn-check = inputs.playbook.packages.${system}.playbook-turn-check;
-            skills = inputs.playbook.packages.${system}.playbook-skills;
+            turn-check = inputs.kiwari.packages.${system}.turn-check;
+            skills = inputs.kiwari.packages.${system}.kiwari;
           };
 
           checks = {
-            playbook = pkgs.runCommandLocal "playbook-lint" { } ''
+            kiwari = pkgs.runCommandLocal "kiwari-lint" { } ''
               cd ${self}
-              ${inputs.playbook.packages.${system}.playbook-lint}/bin/playbook-lint
+              ${inputs.kiwari.packages.${system}.lint}/bin/lint
               touch $out
             '';
             formatting = formatter.check self;
@@ -184,7 +184,7 @@
               '';
             };
           }
-          // inputs.playbook.lib.workaroundChecks {
+          // inputs.kiwari.lib.workaroundChecks {
             inherit pkgs needs;
             today = self.lastModifiedDate;
             workarounds = loadWorkarounds { inherit pkgs; };
@@ -194,11 +194,11 @@
             env.CGO_ENABLED = 0;
 
             shellHook = ''
-              ${inputs.playbook.packages.${system}.playbook-tools}/bin/playbook-open bash go nix
+              ${inputs.kiwari.packages.${system}.tools}/bin/kiwari open bash go nix
             '';
 
             packages = [
-              inputs.playbook.packages.${system}.playbook-tools
+              inputs.kiwari.packages.${system}.tools
               pkgs.go
               pkgs.gotools
               pkgs.golangci-lint

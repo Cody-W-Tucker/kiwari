@@ -8,7 +8,7 @@ Before any Next.js work, find and read the relevant doc in `node_modules/next/di
 
 ## Checks
 
-- The turn check reports untracked `.nix` files when an agent turn ends; `playbook-lint` and `npm run lint` run in the No Mistakes lint. When either reports something, follow its message instead of working around it.
+- The turn check reports untracked `.nix` files when an agent turn ends; `kiwari lint` and `npm run lint` run in the No Mistakes lint. When either reports something, follow its message instead of working around it.
 - From a clean worktree, run `sh scripts/with-check-tools.sh setup` to install from `package-lock.json`. This does not need an approved `.envrc`. No Mistakes runs setup before Test and reuses those dependencies for lint and format.
 - Run `sh scripts/with-check-tools.sh npm run lint`, `sh scripts/with-check-tools.sh npm run typecheck`, and `sh scripts/with-check-tools.sh npm run build` from the project root. A `Setup failed` message means the toolchain or dependencies failed before the check ran.
 
@@ -24,15 +24,15 @@ When a rule disagrees with this design, tune or switch it off in `.oxlintrc.json
 
 ## Map and needs
 
-The code is the map: `npx knip` lists files, exports and dependencies nothing uses; add it to `devDependencies` so `playbook-roots` runs it.
+The code is the map: `npx knip` lists files, exports and dependencies nothing uses; add it to `devDependencies` so `kiwari roots` runs it.
 
 ## Done
 
 A change to a page is done when it has been used in a real browser at desktop (1440) and mobile (390) widths, with keyboard focus and reduced motion.
 
-## Playbook
+## Kiwari
 
-Before your first edit in a session, run `nix run --inputs-from . playbook#playbook-agents -- show` and follow its output as part of this file.
+Before your first edit in a session, run `nix run --inputs-from . kiwari -- agents show` and follow its output as part of this file.
 It says how a change is delivered, what the checks expect, where decisions go and how work is reported.
-Do not copy its text here: it comes from the playbook version this project runs, so an update brings the new text with it.
+Do not copy its text here: it comes from the Kiwari version this project runs, so an update brings the new text with it.
 Where this file says something different about this project, this file wins.
