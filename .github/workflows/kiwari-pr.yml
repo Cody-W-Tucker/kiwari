@@ -1,21 +1,21 @@
-name: Playbook PR
+name: Kiwari PR
 on:
   pull_request:
-    types: [opened, reopened, synchronize, ready_for_review]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
 permissions:
   contents: read
   pull-requests: read
 jobs:
   verify:
-    name: Playbook CI
+    name: Kiwari CI
     concurrency:
-      group: playbook-verify-${{ github.event.pull_request.number }}
+      group: kiwari-verify-${{ github.event.pull_request.number }}
       cancel-in-progress: true
     permissions:
       contents: read
     uses: ./.github/workflows/verify.yml
   pr-gate:
-    name: Playbook PR gate
+    name: Kiwari PR gate
     permissions:
       contents: read
       pull-requests: read
