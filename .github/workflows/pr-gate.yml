@@ -1,4 +1,4 @@
-name: Playbook PR gate
+name: Kiwari PR gate
 on:
   workflow_call:
     inputs:

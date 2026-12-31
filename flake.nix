@@ -24,7 +24,7 @@
       url = "github:Cody-W-Tucker/kintsugi";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-        playbook.follows = "";
+        kiwari.follows = "";
       };
     };
   };
