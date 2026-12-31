@@ -5,7 +5,7 @@
 # Getting started
 
 - [Start a project from a template](start-template.md)
-- [Adopt and update Kiwari](adopt-playbook.md)
+- [Adopt and update Kiwari](adopt-kiwari.md)
 - [Wire your coding harnesses](harness-feedback.md)
 
 # Day-to-day workflow

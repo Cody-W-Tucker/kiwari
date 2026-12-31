@@ -6,7 +6,7 @@ Write for a developer working with coding agents in Nix flake repositories.
 
 - `index.md`: Why does Kiwari exist? How does the feedback loop work, and what principles hold it together?
 - `start-template.md`: What do I get when I pick a template? What makes templates like Python or Astro different?
-- `adopt-playbook.md`: What changes when I adopt or upgrade Kiwari in an existing repository? What happens to comments and disabled rules?
+- `adopt-kiwari.md`: What changes when I adopt or upgrade Kiwari in an existing repository? What happens to comments and disabled rules?
 - `harness-feedback.md`: What changes across my coding harnesses once I enable Kiwari in Home Manager?
 - `ship-changes.md`: How do changes move from worktree to merge, what pauses for my answer, and what runs automatically?
 - `verify-changes.md`: How does Kiwari prove changes right without accumulating unit-test suites?
