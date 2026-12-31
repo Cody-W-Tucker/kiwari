@@ -2,8 +2,22 @@
 
 ## Vision
 
-`kiwari` is a standalone set of starter Nix flake templates, deterministic checks, PR/CI verification pipelines, and agent skills that any project can adopt directly.
+Kiwari answers one question about a change: is it good?
+It is a standalone set of deterministic checks, starter Nix flake templates, PR/CI verification, and agent skills, run through one `kiwari` command that any project can adopt directly.
 It gives developers and coding agents a shared baseline so rules are enforced by tools instead of piled-up prose, and every project receives improvements through its `kiwari` flake lock.
+
+### Boundary with Kata
+
+Kata answers the other question: what happens next?
+
+| Kiwari owns | Kata owns |
+| --- | --- |
+| Rules, lint, language server diagnostics, end-of-turn checks | Worktrees, branches, stacks and epics |
+| Templates, the doctor and `kiwari migrate` | Submitting a change and following its run |
+| Pipeline configuration and the reusable GitHub workflows | When to ask the person and when to merge |
+| Repository protection, and whether a head passed its required checks | Landing the reviewed head and cleaning up |
+
+Kata calls Kiwari through its commands. Kiwari may name Kata in instructions and messages, but never runs it, so a project can use Kiwari without Kata.
 
 ### What every project runs
 
@@ -29,10 +43,10 @@ Agents work freely and hear from a rule only when their code triggers it, with a
 - `nix/workarounds.nix` tracks dated NixOS, Home Manager, and flake workarounds with removal steps, affected files, and optional `probe` checks so obsolete workarounds warn on every build and are removed once upstream fixes land.
 - `kiwari roots` and Kintsugi's needs identify external entry points (`roots`) not yet explained by a user-facing need so unverified entry points surface in review.
 
-### Verification and shipping (`no-mistakes`)
+### Verification (`no-mistakes`)
 
-Changes travel in a dedicated worktree through the `no-mistakes` PR/CI pipeline (`kata start`, `kata submit`, `kata status`, `kata land`, `kiwari protect`, `.no-mistakes.yaml`, and reusable GitHub workflows).
-Automated checks, language linters, and review gate every pull request; the exact reviewed head then squash-merges, by the person or by an agent the person has authorized to merge.
+Every change goes through the `no-mistakes` PR/CI pipeline, which Kiwari configures with `.no-mistakes.yaml`, the reusable GitHub workflows, and `kiwari protect`.
+Automated checks, language linters, and review gate every pull request, and `kiwari protect --passed` proves that the exact reviewed head passed them. Kata decides when that head lands.
 When a change touches behavior a user meets directly, `kiwari-verify` pairs deterministic flake checks with scenario verification driven the way a user or caller experiences it—a throwaway VM for system configurations, a real browser for websites, sample runs for automations, or stateful model runs—rather than accumulating redundant unit tests.
 The agent that writes a change never verifies it: the `no-mistakes` pipeline does, with its own review and test agents in its own worktree. Public copy, spending, and sending always wait for a person.
 
@@ -53,4 +67,4 @@ Optional integrations in `integrations/<name>/` (such as `langfuse` for querying
 Kiwari holds itself to its own checks: its templates, rules, scripts, skills, and documentation pass its own lint and flake checks.
 
 A change aligns when it turns a recurring lesson into a deterministic check or template improvement, delivers updates cleanly through the flake lock, verifies changes against real user scenarios and `no-mistakes` gates, or keeps agent instructions concise and mechanism-backed.
-A change should be resisted when it adds a rule without clear fault and origin, duplicates what a language linter already checks, copies Kiwari rules or shared instructions into downstream repositories, or lets the agent that wrote a change verify it in place of the pipeline.
+A change should be resisted when it decides how work is planned, submitted or merged (that belongs in Kata), adds a rule without clear fault and origin, duplicates what a language linter already checks, copies Kiwari rules or shared instructions into downstream repositories, or lets the agent that wrote a change verify it in place of the pipeline.
