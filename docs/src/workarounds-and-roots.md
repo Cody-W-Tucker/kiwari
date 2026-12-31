@@ -27,7 +27,7 @@ flowchart TB
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Workarounds | Kintsugi owns dated entries, so a build warns once the review date passes or the predicate turns true. Builds never run probes; `kin workarounds --test` does, and an optional nightly check gives an agent what it finds. | [Workarounds in Kintsugi](https://github.com/Cody-W-Tucker/kintsugi) |
+| Workarounds | Kintsugi owns dated entries, so a build warns once the review date passes or the predicate turns true. Builds never run probes; `kin workarounds --test` does, and with `services.kintsugi.workarounds.enable` a nightly check runs it and gives an agent the due, unneeded or unclear entries. | [Workarounds in Kintsugi](https://github.com/Cody-W-Tucker/kintsugi) |
 | Needs | Each entry states an experience someone outside the project relies on and the components or locations that serve it. Kintsugi owns the schema, declared as `kintsugi.needs`. | [Needs module](https://github.com/Cody-W-Tucker/kintsugi) |
 | Coverage report | Reads evaluated NixOS hosts, including `systemd-nix` units, then lists uncovered components, a needs tree and newly added components. | [Coverage in Kintsugi](https://github.com/Cody-W-Tucker/kintsugi) |
 | Unused code | Lists Python, Go and JavaScript code nothing in the project calls, minus the `servedBy` names needs declare. | [Unused tool](../../tools/unused/) |
