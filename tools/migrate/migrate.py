@@ -281,13 +281,19 @@ def transform_flake(text, path):
         add_bindings(inputs_block[0] + 1, inputs_block[1] - 1, 2, False)
     add_bindings(top_open + 1, len(tokens) - 1, 1, True)
 
-    def old_url_edits(binding):
+    def repo_url_edits(binding):
+        recognized = False
         for index in binding["indices"]:
             token = tokens[index]
-            if token["kind"] == "string" and is_repo_url(string_value(token["text"]), "dev-templates"):
-                edits.append((token["start"], token["end"], '"' + replace_repo_url(string_value(token["text"])) + '"'))
+            if token["kind"] != "string":
+                continue
+            value = string_value(token["text"])
+            if is_repo_url(value, "dev-templates"):
+                edits.append((token["start"], token["end"], '"' + replace_repo_url(value) + '"'))
                 return True
-        return False
+            if is_repo_url(value, "kiwari"):
+                recognized = True
+        return recognized
 
     edits = []
     changed = False
@@ -302,7 +308,7 @@ def transform_flake(text, path):
         state = "foreign"
         note(path, tokens[playbook_bindings[0]["name_index"]]["line"], "flake declares both playbook and kiwari inputs; remove one input and rerun migrate")
     elif playbook_bindings:
-        if any(old_url_edits(b) for b in playbook_bindings):
+        if any(repo_url_edits(b) for b in playbook_bindings):
             changed = True
             state = "kiwari"
             for b in playbook_bindings:
@@ -310,7 +316,7 @@ def transform_flake(text, path):
                 edits.append((token["start"], token["end"], "kiwari"))
         else:
             state = "foreign"
-            note(path, tokens[playbook_bindings[0]["name_index"]]["line"], "input playbook is not from dev-templates; left unchanged")
+            note(path, tokens[playbook_bindings[0]["name_index"]]["line"], "input playbook is not from Kiwari; left unchanged")
     elif already_kiwari:
         state = "kiwari"
     rename_bare = changed or (already_kiwari and not playbook_bindings)
