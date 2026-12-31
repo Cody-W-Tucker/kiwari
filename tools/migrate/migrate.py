@@ -237,7 +237,7 @@ def replace_nix_string_commands(raw):
 def replace_host_roots(text):
     commands = {"added": "kin coverage --changed", "needs": "kin needs"}
     return re.sub(
-        r"(?:nix run (?:--inputs-from \. )?)?(?:(?:github:Cody-W-Tucker/dev-templates|playbook)#)?"
+        r"(?:nix run (?:--inputs-from \. )?)?(?:[^\s#\"'`<>()\[\]{}]+#)?"
         r"\bplaybook-roots(?: --)? (added|needs)\b",
         lambda match: commands[match.group(1)],
         text,
