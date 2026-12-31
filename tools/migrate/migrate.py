@@ -241,6 +241,10 @@ def replace_commands(text):
     return replace_project_commands(text)
 
 
+OWN_PREFIXES = ("config", "options")
+OWN_PLAYBOOK = r"(?<![\w.'])((?:" + "|".join(OWN_PREFIXES) + r")\.)?playbook"
+
+
 def transform_flake(text, path):
     tokens = [token for token in lex_nix(text) if token["kind"] != "comment"]
     top_open = next((i for i, t in enumerate(tokens) if t["kind"] == "symbol" and t["text"] == "{" and t["depth"] == 0), None)
@@ -338,7 +342,7 @@ def transform_flake(text, path):
 
         def flake_strings(raw):
             raw = re.sub(r"(^|[^\w.])((?:self\.)?inputs)\.playbook\b", r"\1\2.kiwari", raw)
-            return re.sub(r"(?<![\w.'])playbook\.(packages|lib|nixosModules|homeManagerModules|turnCheck|workaround[A-Za-z]*)\b", r"kiwari.\1", raw)
+            return re.sub(rf"{OWN_PLAYBOOK}\.(packages|lib|nixosModules|homeManagerModules|turnCheck|workaround[A-Za-z]*)\b", r"\1kiwari.\2", raw)
 
         new_text = replace_strings(new_text, flake_strings)
     return new_text, changed, state
@@ -377,14 +381,15 @@ def rewrite_with_lists(text):
 
 def transform_nix(text, is_flake):
     text = re.sub(r"\bprograms\.playbook\b", "programs.kiwari", text)
-    text = re.sub(r"(?<![\w.'])playbook\.needs\b", "kintsugi.needs", text)
+    text = re.sub(rf"{OWN_PLAYBOOK}\.needs\b", r"\1kintsugi.needs", text)
     for option in ("workarounds", "interactiveContext"):
-        text = re.sub(rf"(?<![\w.'])playbook\.{option}\b", f"kiwari.{option}", text)
-    text = re.sub(r"(^|[^\w.])((?:self\.)?inputs)\.playbook\b", r"\1\2.kiwari", text)
+        text = re.sub(rf"{OWN_PLAYBOOK}\.{option}\b", rf"\1kiwari.{option}", text)
+    if not is_flake:
+        text = re.sub(r"(^|[^\w.])((?:self\.)?inputs)\.playbook\b", r"\1\2.kiwari", text)
     text = text.replace("home.packages.project", "home.packages.kiwari")
     if not is_flake:
         text = re.sub(r"(?m)^(\s*)playbook\s*=\s*\{", r"\1kiwari = {", text)
-        text = re.sub(r"(?<![\w.'])playbook\.", "kiwari.", text)
+        text = re.sub(rf"{OWN_PLAYBOOK}\.", r"\1kiwari.", text)
     for old, new in BINARY_MAP.items():
         text = text.replace(old, new)
     if is_flake:
@@ -397,10 +402,16 @@ def transform_nix(text, is_flake):
     text = replace_code_tokens(text, code_map)
     if not is_flake:
         tokens = lex_nix(text)
+
+        def own_playbook(index):
+            if index == 0 or tokens[index - 1]["text"] != ".":
+                return True
+            return index >= 3 and tokens[index - 2]["text"] in OWN_PREFIXES and tokens[index - 3]["text"] != "."
+
         edits = [
             (token["start"], token["end"], "kiwari")
             for index, token in enumerate(tokens)
-            if token["kind"] == "ident" and token["text"] == "playbook" and (index == 0 or tokens[index - 1]["text"] != ".")
+            if token["kind"] == "ident" and token["text"] == "playbook" and own_playbook(index)
         ]
         text = apply_edits(text, edits)
     return replace_strings(text, replace_nix_string_commands)
