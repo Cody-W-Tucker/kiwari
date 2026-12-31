@@ -343,20 +343,23 @@ OLD_PACKAGE_NAMES = set(RENAMES) | {"project"}
 
 def rewrite_with_lists(text):
     names = "|".join(re.escape(name) for name in sorted(OLD_PACKAGE_NAMES, key=len, reverse=True))
-    name_re = re.compile(rf"(?<![A-Za-z0-9_'-])(?:{names})(?![A-Za-z0-9_'-])")
+    name_re = re.compile(rf"(?<![A-Za-z0-9_'.-])(?:{names})(?![A-Za-z0-9_'-])")
 
     def replace(match):
         scope, body = match.group(1), match.group(2)
         if not name_re.search(body):
             return match.group(0)
-        replacement = f"{scope}.kiwari"
-        inserted = replacement in body
+        seen = set()
 
-        def token(_match):
-            nonlocal inserted
-            if inserted:
+        def token(match):
+            old = match.group(0)
+            new = RENAMES[old][0] if old in RENAMES else "kiwari"
+            if new in seen:
                 return ""
-            inserted = True
+            seen.add(new)
+            replacement = f"{scope}.{new}"
+            if re.search(rf"(?<![A-Za-z0-9_'.-]){re.escape(replacement)}(?![A-Za-z0-9_'-])", body):
+                return ""
             return replacement
 
         body = name_re.sub(token, body)
