@@ -46,7 +46,7 @@ Only the project's choices live in the repository; everything else runs from the
 - **What goes in:** declared languages, off rules, a newer lock and dated update notes.
 - **What comes out:** rule rows such as off-behind, off-retired, copy and missing; notes tell the update skill when callers need re-pinning or pipeline instructions need merging by hand.
 - **Who uses it:** `kiwari lint`, the language server, turn check and comment ledger load the same baseline.
-- **What it relies on:** the `kiwari` input name and `checks/kiwari.yml`; callers pin a commit SHA separately. A project still carrying an old playbook name stops every Kiwari tool with a migration message instead of running.
+- **What it relies on:** the `kiwari` input name and `checks/kiwari.yml`; callers pin a commit SHA separately. A project still carrying an old playbook name stops the rule-reading tools — lint, lsp, rules, open, doctor, fit, comments, roots, agents, turn-check and the harness — with a migration message instead of running.
 - **What you can change:** switch a rule off with a reason, turn one on, add a language or migrate copies. Review questions the reason only where the pipeline carries the manual's instructions.
 
 ## Renaming an old playbook project

@@ -20,6 +20,7 @@ Run a tool from this repository as `nix run . -- <command> <args>`. The default 
 | `lessons` | Lists and validates lesson records in `checks/lessons/` (`list`, `json`, `window`, `check`). |
 | `lint` | Runs rule, skill, guidance, workflow, `nixperf`, and ast-grep checks and rejects `ast-grep-ignore`. |
 | `lsp` | Starts the ast-grep language server with the project's resolved rule config. |
+| `migrate` | Renames an old playbook-named project to Kiwari in a clean tree, stages it, and lists the manual work left. |
 | `open` | Shell hook entry: links skills, points `AGENTS.md`, and writes `checks/kiwari.yml` once. |
 | `roots` | Reports roots no need explains, needs trees, and newly added roots (`needs`, `added`). |
 | `rules` | Manages baseline languages and switched-off rules in `checks/kiwari.yml` (`status`, `init`, `add`, `off`, `on`, `migrate`). |
