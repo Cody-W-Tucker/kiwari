@@ -337,8 +337,8 @@ def transform_flake(text, path):
         new_text = re.sub(r'(\bfollows\s*=\s*)"playbook((?:/[^"]*)?)"', r'\1"kiwari\2"', new_text)
 
         def flake_strings(raw):
-            raw = re.sub(r"\binputs\.playbook\b", "inputs.kiwari", raw)
-            return re.sub(r"\bplaybook\.(packages|lib|nixosModules|homeManagerModules|turnCheck|workaround[A-Za-z]*)\b", r"kiwari.\1", raw)
+            raw = re.sub(r"(^|[^\w.])((?:self\.)?inputs)\.playbook\b", r"\1\2.kiwari", raw)
+            return re.sub(r"(?<![\w.'])playbook\.(packages|lib|nixosModules|homeManagerModules|turnCheck|workaround[A-Za-z]*)\b", r"kiwari.\1", raw)
 
         new_text = replace_strings(new_text, flake_strings)
     return new_text, changed, state
@@ -377,14 +377,14 @@ def rewrite_with_lists(text):
 
 def transform_nix(text, is_flake):
     text = re.sub(r"\bprograms\.playbook\b", "programs.kiwari", text)
-    text = re.sub(r"\bplaybook\.needs\b", "kintsugi.needs", text)
+    text = re.sub(r"(?<![\w.'])playbook\.needs\b", "kintsugi.needs", text)
     for option in ("workarounds", "interactiveContext"):
-        text = re.sub(rf"\bplaybook\.{option}\b", f"kiwari.{option}", text)
-    text = re.sub(r"\binputs\.playbook\b", "inputs.kiwari", text)
+        text = re.sub(rf"(?<![\w.'])playbook\.{option}\b", f"kiwari.{option}", text)
+    text = re.sub(r"(^|[^\w.])((?:self\.)?inputs)\.playbook\b", r"\1\2.kiwari", text)
     text = text.replace("home.packages.project", "home.packages.kiwari")
     if not is_flake:
         text = re.sub(r"(?m)^(\s*)playbook\s*=\s*\{", r"\1kiwari = {", text)
-        text = re.sub(r"\bplaybook\.", "kiwari.", text)
+        text = re.sub(r"(?<![\w.'])playbook\.", "kiwari.", text)
     for old, new in BINARY_MAP.items():
         text = text.replace(old, new)
     if is_flake:
@@ -394,9 +394,15 @@ def transform_nix(text, is_flake):
     text = re.sub(r"(packages\.(?:\$\{[^}]+\}|[A-Za-z0-9_-]+)\.)project\b", r"\1kiwari", text)
     text = rewrite_with_lists(text)
     code_map = {old: cols[0] for old, cols in RENAMES.items()}
-    if not is_flake:
-        code_map["playbook"] = "kiwari"
     text = replace_code_tokens(text, code_map)
+    if not is_flake:
+        tokens = lex_nix(text)
+        edits = [
+            (token["start"], token["end"], "kiwari")
+            for index, token in enumerate(tokens)
+            if token["kind"] == "ident" and token["text"] == "playbook" and (index == 0 or tokens[index - 1]["text"] != ".")
+        ]
+        text = apply_edits(text, edits)
     return replace_strings(text, replace_nix_string_commands)
 
 
