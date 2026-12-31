@@ -14,10 +14,7 @@
     # nixperf: ignore[PERF078]
     kiwari = {
       url = "github:Cody-W-Tucker/kiwari";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        kintsugi.follows = "kintsugi";
-      };
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     kintsugi = {
       url = "github:Cody-W-Tucker/kintsugi";
@@ -41,12 +38,12 @@
 
       serverModules = [
         inputs.sops-nix.nixosModules.sops
-        inputs.kiwari.nixosModules.workarounds
+        inputs.kintsugi.nixosModules.workarounds
         {
           key = "systemd-nix";
           imports = [ inputs.systemd-nix.nixosModules.default ];
         }
-        { kiwari.today = self.lastModifiedDate; }
+        { kintsugi.today = self.lastModifiedDate; }
         ./modules
       ];
 
@@ -154,7 +151,6 @@
             '';
             formatting = formatter.check self;
           }
-          // inputs.kiwari.lib.workaroundProbes self.nixosConfigurations
           // lib.mapAttrs' (name: host: lib.nameValuePair "host-${name}" host.config.system.build.toplevel) (
             lib.filterAttrs (_: host: host.pkgs.stdenv.hostPlatform.system == system) self.nixosConfigurations
           );

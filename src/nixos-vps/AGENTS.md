@@ -16,7 +16,7 @@ This project started from the Kiwari `nixos-vps` template: NixOS servers on a pr
 ## Checks
 
 - `nix flake check` also builds every host, so a module's assertions refuse a server that would lock its admin out.
-- Declare a temporary workaround, such as a version pin, a patch awaiting upstream, a permitted insecure package or a temporary `mkForce`, with the `kiwari-workarounds` skill; every build then warns when it is due or no longer needed.
+- Declare a temporary workaround, such as a version pin, a patch awaiting upstream, a permitted insecure package or a temporary `mkForce`, as `kintsugi.workarounds.<name>`, following `skills/kintsugi-workarounds/SKILL.md` in the `kintsugi` input. Every build then warns when it is due or no longer needed, and `kin workarounds` lists them all.
 
 ## Map and needs
 

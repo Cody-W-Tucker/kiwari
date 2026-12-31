@@ -86,27 +86,6 @@
         "type": "github"
       }
     },
-    "kintsugi": {
-      "inputs": {
-        "kiwari": [],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798681197,
-        "narHash": "sha256-XBY5F4C+dexxqOcwblZbUZj3riEo2IMvas93NlJAeWk=",
-        "owner": "Cody-W-Tucker",
-        "repo": "kintsugi",
-        "rev": "a0785298c941a0bac2d9233fef98f7c4758157c4",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Cody-W-Tucker",
-        "repo": "kintsugi",
-        "type": "github"
-      }
-    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -202,7 +181,6 @@
     "root": {
       "inputs": {
         "iets": "iets",
-        "kintsugi": "kintsugi",
         "llm-agents": "llm-agents",
         "nib": "nib",
         "nixperf": "nixperf",

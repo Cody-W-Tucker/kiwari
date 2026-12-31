@@ -24,7 +24,7 @@ Keep `README.md`, `index.md` and `SUMMARY.md` aligned with these questions. Leav
 - Check harness wiring against `nix/home-manager/default.nix`, `harness/harness/` and `harness/agent-shell/`.
 - Check delivery, protection and scheduled updates against `starter/agents/AGENTS.md` and `.github/workflows/`.
 - Check verification against `skills/kiwari-verify/SKILL.md`.
-- Check workarounds and roots against `nix/workarounds.nix`, Kintsugi's needs module and `kin`, and `tools/unused/unused.sh`.
+- Check unused code against `tools/unused/unused.sh`. Needs, coverage and workarounds are Kintsugi's; name them and link there.
 - Check integrations against `integrations/*/integration.json`.
 - Check upstream feedback against `skills/kiwari-report-issue/SKILL.md`, `skills/kiwari-request-feature/SKILL.md` and `tools/lessons/`.
 - Check manuals against `tools/docs/docs.sh`, `tools/docs/lint.py` and `.github/workflows/docs.yml`.

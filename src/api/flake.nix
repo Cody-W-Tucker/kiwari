@@ -31,9 +31,6 @@
         "aarch64-linux"
       ];
       scriptDir = ./scripts;
-      loadWorkarounds =
-        if builtins.pathExists ./workarounds.nix then import ./workarounds.nix else _: { };
-      needs = if builtins.pathExists ./needs.nix then import ./needs.nix else { };
       perSystem = lib.genAttrs supportedSystems (
         system:
         let
@@ -183,11 +180,6 @@
                 machine.wait_until_succeeds("curl --fail --silent http://127.0.0.1:8080/health")
               '';
             };
-          }
-          // inputs.kiwari.lib.workaroundChecks {
-            inherit pkgs needs;
-            today = self.lastModifiedDate;
-            workarounds = loadWorkarounds { inherit pkgs; };
           };
 
           devShells.default = pkgs.mkShellNoCC {

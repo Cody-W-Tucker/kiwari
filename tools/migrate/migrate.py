@@ -392,9 +392,9 @@ def rewrite_with_lists(text):
 
 def transform_nix(text, is_flake):
     text = re.sub(r"\bprograms\.playbook\b", "programs.kiwari", text)
-    text = re.sub(rf"{OWN_PLAYBOOK}\.needs\b", r"\1kintsugi.needs", text)
-    for option in ("workarounds", "interactiveContext"):
-        text = re.sub(rf"{OWN_PLAYBOOK}\.{option}\b", rf"\1kiwari.{option}", text)
+    for option in ("needs", "workarounds"):
+        text = re.sub(rf"{OWN_PLAYBOOK}\.{option}\b", rf"\1kintsugi.{option}", text)
+    text = re.sub(rf"{OWN_PLAYBOOK}\.interactiveContext\b", r"\1kiwari.interactiveContext", text)
     if not is_flake:
         text = re.sub(r"(^|[^\w.])((?:self\.)?inputs)\.playbook\b", r"\1\2.kiwari", text)
     text = text.replace("home.packages.project", "home.packages.kiwari")

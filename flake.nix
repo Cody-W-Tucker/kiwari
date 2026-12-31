@@ -20,13 +20,6 @@
         fenix.follows = "";
       };
     };
-    kintsugi = {
-      url = "github:Cody-W-Tucker/kintsugi";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        kiwari.follows = "";
-      };
-    };
   };
 
   outputs =
@@ -36,7 +29,6 @@
       iets,
       nib,
       nixperf,
-      kintsugi,
       ...
     }:
     let
@@ -47,8 +39,9 @@
       inherit (nixpkgs) lib;
       kiwariMeta = import ./nix/kiwari.nix { inherit lib; };
       templates = import ./nix/templates.nix;
-      workarounds = import ./nix/workarounds.nix { inherit needsModule; };
-      needsModule = kintsugi.nixosModules.needs;
+      movedWorkarounds =
+        name:
+        throw "kiwari.lib.${name} is gone: workarounds moved to Kintsugi. Without nixosConfigurations, delete this call and the unused workarounds.nix and needs loading around it. With them, declare kintsugi.workarounds; updates/2026-12-31-workarounds-to-kintsugi.md in Kiwari has the steps.";
       mkScript = import ./nix/script.nix;
       mkAstGrep = import ./nix/ast-grep.nix;
       mkLoad = import ./nix/import-dir.nix;
@@ -58,7 +51,6 @@
           pkgs = nixpkgs.legacyPackages.${system};
           scope = {
             inherit
-              needsModule
               pkgs
               kiwariMeta
               templates
@@ -125,15 +117,11 @@
           packages = output "packages";
           llmAgents = llm-agents.packages;
         };
-        workarounds = workarounds.module;
-        needs = needsModule;
-      };
-      nixosModules = {
-        workarounds = workarounds.module;
-        needs = needsModule;
       };
       lib = {
-        inherit (workarounds) workaround workaroundChecks workaroundProbes;
+        workaround = movedWorkarounds "workaround";
+        workaroundChecks = movedWorkarounds "workaroundChecks";
+        workaroundProbes = movedWorkarounds "workaroundProbes";
         turnCheck = import ./nix/turn-check.nix { packages = output "packages"; };
       };
     };
