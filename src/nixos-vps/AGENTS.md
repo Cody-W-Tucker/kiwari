@@ -21,7 +21,7 @@ This project started from the Kiwari `nixos-vps` template: NixOS servers on a pr
 ## Map and needs
 
 The code is the map: evaluation shows what each host turns on, `nix why-depends` and `nix-tree` show why one package pulls in another, and `deadnix` lists unused bindings.
-`kiwari roots` lists every host's roots that no `kintsugi.needs` entry explains, and `kiwari roots added` the ones a change adds, which the pipeline's review raises as questions for the person.
+A component is something a host has because someone outside the project uses it. `kin coverage` lists every host's components that no `kintsugi.needs` entry explains, and `kin coverage --changed` the ones a change adds, which the pipeline's review raises as questions for the person.
 Declare `kintsugi.needs.<name> = { experience = "What its user sees, hears or does."; servedBy = [ "services.nginx" ]; };` beside the module that serves it, only where someone relies on it and the reason is not obvious.
 
 ## Secrets

@@ -12,7 +12,7 @@
 
 - [Check and ship a change](ship-changes.md)
 - [Verify real user workflows](verify-changes.md)
-- [Track workarounds and roots](workarounds-and-roots.md)
+- [Track workarounds and components](workarounds-and-roots.md)
 - [Opt into a manual](add-manual.md)
 
 # Growing the system

@@ -28,4 +28,4 @@ The root `flake.nix` wires outputs and loads recipes from `tools/`, `harness/`, 
 | `nix develop . --command check` | Run `nix flake check --no-build` in every template under `src/`. |
 | `nix develop . --command build` | Build each template's default dev shell. |
 
-Read [Wire your coding harnesses](../docs/src/harness-feedback.md) and [Track workarounds and roots](../docs/src/workarounds-and-roots.md) for the experience.
+Read [Wire your coding harnesses](../docs/src/harness-feedback.md) and [Track workarounds and components](../docs/src/workarounds-and-roots.md) for the experience.

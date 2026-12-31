@@ -13,12 +13,9 @@ This directory holds Kiwari's own flake checks. Each check is loaded by `nix/imp
 | `formatting` | Checks `.nix` files in the Kiwari source with `nixfmt`. |
 | `lessons` | Runs `kiwari lessons check` over lesson records and mechanism paths. |
 | `lint` | Runs `nib` and `kiwari lint` over repository scripts, rules, skills, workflows, and config. |
-| `roots` | Tests root and need evaluation plus `needs-tree.jq` rendering. |
 | `rules` | Runs `ast-grep test` and checks every rule has `metadata.lesson` and no `metadata.kiwari`. |
 | `skills` | Checks every skill has `SKILL.md` frontmatter and the right model-invocation flag. |
 | `workarounds` | Tests workaround warnings, probe checks, and the probe wrapper. |
-
-`needs-tree.json` and `needs-tree.txt` are fixtures for the `roots` check.
 
 ## Commands
 
@@ -28,4 +25,4 @@ This directory holds Kiwari's own flake checks. Each check is loaded by `nix/imp
 | `nix build --no-link .#checks.x86_64-linux.all` | Build every check, as the pipeline's lint step does. |
 | `nix flake check` | Evaluate and build every flake check, plus every template, package, dev shell and module. |
 
-Read [Track workarounds and roots](../../docs/src/workarounds-and-roots.md) for the experience behind the `workarounds` and `roots` checks.
+Read [Track workarounds and components](../../docs/src/workarounds-and-roots.md) for the experience behind the `workarounds` check.

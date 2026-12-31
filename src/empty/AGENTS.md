@@ -5,7 +5,7 @@ This project started from the Kiwari `empty` template.
 ## Map and needs
 
 The code is the map: each language's own dead-code and dependency tools; add them to the dev shell as the project takes on a language.
-Run these tools by hand: `kiwari roots` reports code only for Python, Go and JavaScript, and NixOS hosts from evaluation.
+Run these tools by hand: `kiwari unused` reports only Python, Go and JavaScript.
 
 ## Done
 

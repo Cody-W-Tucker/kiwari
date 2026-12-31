@@ -24,7 +24,7 @@ RENAMES = {
     "playbook-rules": ("kiwari", "kiwari rules", "kiwari rules"),
     "playbook-skills": ("kiwari", "kiwari skills", "kiwari skills"),
     "playbook-docs": ("kiwari", "kiwari docs", "kiwari docs"),
-    "playbook-roots": ("kiwari", "kiwari roots", "kiwari roots"),
+    "playbook-roots": ("kiwari", "kiwari unused", "kiwari unused"),
     "playbook-lsp": ("kiwari", "kiwari lsp", "kiwari lsp"),
 }
 BINARY_MAP = {f"/bin/{old}": f"/bin/{cols[2]}" for old, cols in RENAMES.items()}
@@ -234,7 +234,18 @@ def replace_nix_string_commands(raw):
     return replace_commands(raw)
 
 
+def replace_host_roots(text):
+    commands = {"added": "kin coverage --changed", "needs": "kin needs"}
+    return re.sub(
+        r"(?:nix run (?:--inputs-from \. )?)?(?:[^\s#\"'`<>()\[\]{}]+#)?"
+        r"\bplaybook-roots(?: --)? (added|needs)\b",
+        lambda match: commands[match.group(1)],
+        text,
+    )
+
+
 def replace_commands(text):
+    text = replace_host_roots(text)
     text = replace_hash_commands(text)
     for old, cols in RENAMES.items():
         text = re.sub(rf"(?<![#<])\b{re.escape(old)}\b", cols[1], text)

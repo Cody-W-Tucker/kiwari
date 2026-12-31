@@ -5,7 +5,7 @@ This project started from the Kiwari `shell` template.
 ## Map and needs
 
 The code is the map: `git grep` and the language server's references show what calls what.
-Run these tools by hand: `kiwari roots` reports code only for Python, Go and JavaScript, and NixOS hosts from evaluation.
+Run these tools by hand: `kiwari unused` reports only Python, Go and JavaScript.
 
 ## Done
 

@@ -14,7 +14,17 @@
     # nixperf: ignore[PERF078]
     kiwari = {
       url = "github:Cody-W-Tucker/kiwari";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        kintsugi.follows = "kintsugi";
+      };
+    };
+    kintsugi = {
+      url = "github:Cody-W-Tucker/kintsugi";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        kiwari.follows = "";
+      };
     };
   };
 
@@ -162,6 +172,7 @@
               vps-tailscale
               vps-tunnel
               inputs.kiwari.packages.${system}.tools
+              inputs.kintsugi.packages.${system}.kin
               pkgs.deadnix
               pkgs.nix-tree
             ];

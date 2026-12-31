@@ -22,7 +22,7 @@ Run a tool from this repository as `nix run . -- <command> <args>`. The default 
 | `lsp` | Starts the ast-grep language server with the project's resolved rule config. |
 | `migrate` | Renames an old playbook-named project to Kiwari in a clean tree, stages it, and lists the manual work left. |
 | `open` | Shell hook entry: links skills, points `AGENTS.md`, and writes `checks/kiwari.yml` once. |
-| `roots` | Reports roots no need explains, needs trees, and newly added roots (`needs`, `added`). |
+| `unused` | Lists Python, Go and JavaScript code nothing in the project calls, minus needs' `servedBy` names. |
 | `rules` | Manages baseline languages and switched-off rules in `checks/kiwari.yml` (`status`, `init`, `add`, `off`, `on`, `migrate`). |
 | `skills` | Links Kiwari and integration skills into `.agents/skills` and `.claude/skills`. |
 | `tools` | Symlink join of `kiwari`, `nixperf` and `prettier`, the tools a project dev shell carries. |
@@ -32,6 +32,6 @@ Run a tool from this repository as `nix run . -- <command> <args>`. The default 
 
 ## Shared helpers
 
-`tools/lib/` holds helpers for rules, languages, integrations, roots, sgconfig resolution, skill frontmatter, and shared prose and delivery-line detection. Tools include only the helpers they list in their recipe's `files`.
+`tools/lib/` holds helpers for rules, languages, integrations, sgconfig resolution, skill frontmatter, and shared prose and delivery-line detection. Tools include only the helpers they list in their recipe's `files`.
 
-Read [Check and ship a change](../docs/src/ship-changes.md), [Opt into a manual](../docs/src/add-manual.md), and [Track workarounds and roots](../docs/src/workarounds-and-roots.md) for the experience.
+Read [Check and ship a change](../docs/src/ship-changes.md), [Opt into a manual](../docs/src/add-manual.md), and [Track workarounds and components](../docs/src/workarounds-and-roots.md) for the experience.

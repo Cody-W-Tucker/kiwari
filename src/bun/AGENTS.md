@@ -4,7 +4,7 @@ This project started from the Kiwari `bun` template.
 
 ## Map and needs
 
-The code is the map: `bunx knip` lists files, exports and dependencies nothing uses; add it to `devDependencies` so `kiwari roots` runs it.
+The code is the map: `bunx knip` lists files, exports and dependencies nothing uses; add it to `devDependencies` so `kiwari unused` runs it.
 
 ## Done
 
