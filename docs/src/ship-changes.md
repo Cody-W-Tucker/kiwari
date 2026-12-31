@@ -41,7 +41,7 @@ flowchart TB
 Kata carries a change from a worktree to landing, so Kiwari holds no delivery commands of its own.
 
 - **What goes in:** a committed branch and the intent for the change.
-- **What comes out:** a pipeline run and, once you authorize landing, the merged pull request.
+- **What comes out:** a pipeline run and, by default once checks pass, the merged pull request. Kata waits when you asked to review, a question for you is open, or the project forbids it.
 - **Who uses it:** you and your agent, through Kata rather than through Kiwari.
 - **What it relies on:** the pipeline config and protection below; Kiwari supplies neither submission nor landing.
 - **What you can change:** which route Kata takes; Kiwari's own choices are the pipeline, gate and protection settings.

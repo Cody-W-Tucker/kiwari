@@ -19,7 +19,7 @@ Projects take the baseline by language in their own `checks/kiwari.yml`. The loc
 
 `kiwari lessons check` validates lesson records and their mechanism paths. `kiwari rules` manages baseline languages and switched-off rules in a project.
 
-Read [Adopt and update Kiwari](../docs/src/adopt-playbook.md) and [Feed lessons back upstream](../docs/src/feedback-loop.md) for the experience.
+Read [Adopt and update Kiwari](../docs/src/adopt-kiwari.md) and [Feed lessons back upstream](../docs/src/feedback-loop.md) for the experience.
 
 ## Commands
 

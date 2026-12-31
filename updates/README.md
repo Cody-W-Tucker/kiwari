@@ -8,4 +8,4 @@ A lock update delivers rules, shared instructions, and tools together. A note ap
 
 The `playbook-update` skill tells the agent to apply every note dated after the project's previous playbook revision, in order.
 
-Read [Adopt and update the playbook](../docs/src/adopt-playbook.md) for the update experience.
+Read [Adopt and update Kiwari](../docs/src/adopt-kiwari.md) for the update experience.
