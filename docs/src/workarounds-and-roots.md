@@ -8,8 +8,8 @@ flowchart TB
   fix -->|"declares a kintsugi.workarounds entry"| entry["Kintsugi workaround entry"]
   entry -->|"evaluated on every build"| build["Every build"]
   build -->|"past date or obsolete"| warning["Build warning"]
-  entry -->|"probe run each night by"| nightly["Kintsugi's nightly check"]
-  nightly -->|"gives due or unneeded entries to"| agent["Repair agent"]
+  entry -->|"optional nightly probe run by"| nightly["Kintsugi's nightly check"]
+  nightly -->|"gives due, unneeded or unclear-test entries to"| agent["Repair agent"]
   agent -->|"asks when it cannot tell"| you
   warning -->|"prints files and removal steps"| you
   you -->|"declares why an entry point exists"| need["Need entry"]
