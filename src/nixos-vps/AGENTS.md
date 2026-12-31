@@ -1,6 +1,6 @@
 # Agent instructions
 
-This project started from the playbook `nixos-vps` template: NixOS servers on a provider's NixOS image, deployed over SSH.
+This project started from the Kiwari `nixos-vps` template: NixOS servers on a provider's NixOS image, deployed over SSH.
 
 ## Layout
 
@@ -10,19 +10,19 @@ This project started from the playbook `nixos-vps` template: NixOS servers on a 
 - Every `.nix` file in `hosts/<name>/` is part of that server; `vps-tunnel` writes `cloudflared.nix` there.
 - Add an application as a module under `modules/` with its own `vps.*` enable option, or in a host's `default.nix` when only that server runs it.
 - Write a service of your own as `systemd-nix.units."<name>.service"`, with systemd's own section and setting names; a misspelled or invalid setting then fails evaluation instead of being ignored on the server. Keep using NixOS's `services.*` for software it already packages.
-- Run an API made from the playbook `api` template by adding its flake as an input and its `nixosModules.default` to `serverModules`, then setting `services.<name>.enable` in the host.
+- Run an API made from the Kiwari `api` template by adding its flake as an input and its `nixosModules.default` to `serverModules`, then setting `services.<name>.enable` in the host.
 - Publish a site by adding its hostname to `vps.cloudflared.ingress` and asking the person to run `vps-tunnel <name>`, which needs their Cloudflare login; serve it from nginx through `vps.web.sites` only when it must not go through Cloudflare.
 
 ## Checks
 
 - `nix flake check` also builds every host, so a module's assertions refuse a server that would lock its admin out.
-- Declare a temporary workaround, such as a version pin, a patch awaiting upstream, a permitted insecure package or a temporary `mkForce`, with the `playbook-workarounds` skill; every build then warns when it is due or no longer needed.
+- Declare a temporary workaround, such as a version pin, a patch awaiting upstream, a permitted insecure package or a temporary `mkForce`, with the `kiwari-workarounds` skill; every build then warns when it is due or no longer needed.
 
 ## Map and needs
 
 The code is the map: evaluation shows what each host turns on, `nix why-depends` and `nix-tree` show why one package pulls in another, and `deadnix` lists unused bindings.
-`playbook-roots` lists every host's roots that no `playbook.needs` entry explains, and `playbook-roots added` the ones a change adds, which the pipeline's review raises as questions for the person.
-Declare `playbook.needs.<name> = { experience = "What its user sees, hears or does."; servedBy = [ "services.nginx" ]; };` beside the module that serves it, only where someone relies on it and the reason is not obvious.
+`kiwari roots` lists every host's roots that no `kintsugi.needs` entry explains, and `kiwari roots added` the ones a change adds, which the pipeline's review raises as questions for the person.
+Declare `kintsugi.needs.<name> = { experience = "What its user sees, hears or does."; servedBy = [ "services.nginx" ]; };` beside the module that serves it, only where someone relies on it and the reason is not obvious.
 
 ## Secrets
 
@@ -37,9 +37,9 @@ Do not evaluate or build hosts yourself to check your work: when your turn ends,
 The project keeps no test suite; a change is tried once on the real server after the person deploys it.
 Deploying with `vps-deploy` changes a live server, so it waits for the person.
 
-## Playbook
+## Kiwari
 
-Before your first edit in a session, run `nix run --inputs-from . playbook#playbook-agents -- show` and follow its output as part of this file.
+Before your first edit in a session, run `nix run --inputs-from . kiwari -- agents show` and follow its output as part of this file.
 It says how a change is delivered, what the checks expect, where decisions go and how work is reported.
-Do not copy its text here: it comes from the playbook version this project runs, so an update brings the new text with it.
+Do not copy its text here: it comes from the Kiwari version this project runs, so an update brings the new text with it.
 Where this file says something different about this project, this file wins.

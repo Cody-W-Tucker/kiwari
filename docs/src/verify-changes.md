@@ -17,9 +17,9 @@ flowchart LR
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Deterministic checks | End-of-turn evaluation, flake checks, nib, lint rules, Nix evaluation lint and workflow pipe checks carry what a tool can prove. | [Lint runner](../../tools/playbook-lint/) · [Turn check](../../tools/playbook-turn-check/) · [Root flake](../../flake.nix) |
-| Verify skill | Operator-invoked guide chooses the scenario for the user path and wires it into flake checks or the pipeline test step. | [Verify skill](../../skills/playbook-verify/) |
-| Needs and roots | Declared experiences name the roots and locations a change affects, so verification starts from the person's path. | [Needs module](../../nix/needs.nix) · [Roots tool](../../tools/playbook-roots/) |
+| Deterministic checks | End-of-turn evaluation, flake checks, nib, lint rules, Nix evaluation lint and workflow pipe checks carry what a tool can prove. | [Lint runner](../../tools/lint/) · [Turn check](../../tools/turn-check/) · [Root flake](../../flake.nix) |
+| Verify skill | Operator-invoked guide chooses the scenario for the user path and wires it into flake checks or the pipeline test step. | [Verify skill](../../skills/kiwari-verify/) |
+| Needs and roots | Declared experiences name the roots and locations a change affects, so verification starts from the person's path. | [Needs module](https://github.com/Cody-W-Tucker/kintsugi) · [Roots tool](../../tools/roots/) |
 | No-automated-tests rules | Hint rules discourage new test suites in Python, JavaScript, TypeScript and TSX; a workaround probe is the exception. Go, Elixir and shell have no such rule. | [Shared rules](../../checks/rules/) |
 | Stateful model runs | The Tear integration offers seeded, overlapping action models with replay tokens for stateful roots. Outside calls fail on purpose, and a pass counts which actions ran and succeeded. | [Tear integration](../../integrations/tear/) |
 
@@ -39,5 +39,5 @@ Cheap checks catch faults that a later scenario would hide.
 
 - **What comes out:** Nix evaluation lint fails on slow patterns, with one rule-specific ignore comment accepted; workflow lint fails a piped step without a configured shell or `pipefail`. This repository's lint check runs nib under its `.nib.toml` instead of statix and deadnix. Starter templates keep statix and deadnix.
 - **Who uses it:** every project naming a language with shared rules; projects with other languages keep their own linter and the Nix checks.
-- **What it relies on:** `playbook-lint` in the dev shell and in pipeline lint.
+- **What it relies on:** `kiwari lint` in the dev shell and in pipeline lint.
 - **What you can change:** fix code, tune project rules or record a workaround instead of hiding a failure.

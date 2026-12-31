@@ -34,7 +34,7 @@ jobs:
           REVISION: ${{ inputs.revision || github.sha }}
         run: |
           [[ "$REVISION" =~ ^[0-9a-f]{40}$ ]]
-          nix build "github:Cody-W-Tucker/dev-templates/$REVISION#project"
+          nix build "github:Cody-W-Tucker/kiwari/$REVISION#kiwari"
       - name: Check effective GitHub policy
         env:
           GH_TOKEN: ${{ secrets.PROTECTION_READ_TOKEN }}
@@ -43,4 +43,4 @@ jobs:
           : "${GH_TOKEN:?Set PROTECTION_READ_TOKEN with read-only access to repository administration, checks, actions, contents and pull requests}"
           args=(--status --repo "$GITHUB_REPOSITORY")
           if [[ "$TEAM" == true ]]; then args+=(--team); fi
-          result/bin/project protect "${args[@]}"
+          result/bin/kiwari protect "${args[@]}"

@@ -4,15 +4,15 @@ This directory holds packages that are only useful once Home Manager installs th
 
 | Package | Purpose |
 | --- | --- |
-| `playbook-agent-shell` | Wraps Bash to run agent commands in the baseline runtime plus the project dev shell, never `.envrc`. |
-| `playbook-harness` | Harness bridge for end-of-turn checks (`turn`), post-edit warnings (`edit`), and ast-grep diagnostics (`lsp`). |
+| `agent-shell` | Wraps Bash to run agent commands in the baseline runtime plus the project dev shell, never `.envrc`. |
+| `harness` | Harness bridge for end-of-turn checks (`turn`), post-edit warnings (`edit`), and ast-grep diagnostics (`lsp`). |
 
 ## Also used by Home Manager
 
 These stay where projects also run them:
 
-- `playbook-lsp` in `tools/`
-- `playbook-turn-check` in `tools/`
+- `lsp` in `tools/`
+- `turn-check` in `tools/`
 - `ratchet` in `vendor/`
 
 Read [Wire your coding harnesses](../docs/src/harness-feedback.md) for the experience.

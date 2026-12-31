@@ -1,8 +1,8 @@
 {
   pkgs,
   nib,
-  playbook-lint,
-  playbook,
+  lint,
+  kiwariMeta,
   ...
 }:
 let
@@ -31,17 +31,17 @@ let
     "starter/github"
   ];
 in
-pkgs.runCommandLocal "playbook-lint" { } ''
+pkgs.runCommandLocal "kiwari-lint" { } ''
   cd ${
-    playbook.source [
+    kiwariMeta.source [
       (pkgs.lib.fileset.difference (pkgs.lib.fileset.unions (
-        map (path: playbook.root + "/${path}") linted
-      )) playbook.prose)
-      (pkgs.lib.fileset.fileFilter (file: file.name == "SKILL.md") playbook.root)
-      (playbook.root + "/.nib.toml")
+        map (path: kiwariMeta.root + "/${path}") linted
+      )) kiwariMeta.prose)
+      (pkgs.lib.fileset.fileFilter (file: file.name == "SKILL.md") kiwariMeta.root)
+      (kiwariMeta.root + "/.nib.toml")
     ]
   }
   ${pkgs.lib.getExe nib} check --ignore flake-invisible-path .
-  ${pkgs.lib.getExe playbook-lint} ${toString linted}
+  ${pkgs.lib.getExe lint} ${toString linted}
   touch $out
 ''

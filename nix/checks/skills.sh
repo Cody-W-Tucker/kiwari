@@ -1,4 +1,4 @@
-read -ra skills <<<"$PLAYBOOK_SKILLS"
+read -ra skills <<<"$KIWARI_SKILLS"
 for dir in "${skills[@]}"; do
   name=$(basename "$dir")
   file="$dir/SKILL.md"
@@ -6,7 +6,7 @@ for dir in "${skills[@]}"; do
     echo "skills/$name has no SKILL.md, so no harness can load it." >&2
     exit 1
   fi
-  parsed=$(playbook_skill_frontmatter "$file") || exit 1
+  parsed=$(kiwari_skill_frontmatter "$file") || exit 1
   if ! jq -e --arg name "$name" '.name == $name' <<<"$parsed" >/dev/null; then
     echo "skills/$name/SKILL.md must open with frontmatter whose name is $name, or harnesses load it under the wrong name." >&2
     exit 1

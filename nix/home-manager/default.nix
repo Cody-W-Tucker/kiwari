@@ -1,7 +1,7 @@
 {
   packages,
   llmAgents,
-  playbook,
+  kiwariMeta,
 }:
 {
   config,
@@ -11,12 +11,12 @@
   ...
 }:
 let
-  cfg = config.programs.playbook;
+  cfg = config.programs.kiwari;
   inherit (pkgs.stdenv.hostPlatform) system;
   agents = llmAgents.${system};
-  harness = packages.${system}.playbook-harness;
+  harness = packages.${system}.harness;
   bin = lib.getExe harness;
-  agentShell = lib.getExe packages.${system}.playbook-agent-shell;
+  agentShell = lib.getExe packages.${system}.agent-shell;
   ratchet = packages.${system}.ratchet;
   ratchetBin = lib.getExe ratchet;
   noMistakesRoot = "${config.home.homeDirectory}/.no-mistakes";
@@ -78,29 +78,29 @@ let
   };
   has = name: options.programs ? ${name};
   enabled = name: has name && config.programs.${name}.enable;
-  claudePlugin = pkgs.linkFarm "playbook-claude-plugin" {
+  claudePlugin = pkgs.linkFarm "kiwari-claude-plugin" {
     ".claude-plugin/plugin.json" = pkgs.writers.writeJSON "plugin.json" {
-      name = "playbook";
+      name = "kiwari";
       version = "1.0.0";
       description = "Reports the project's ast-grep rules as diagnostics while the agent edits.";
-      author.name = "playbook";
+      author.name = "kiwari";
     };
     ".lsp.json" = pkgs.writers.writeJSON "lsp.json" {
-      playbook = server // {
+      kiwari = server // {
         inherit extensionToLanguage;
       };
     };
   };
 in
 {
-  options.programs.playbook = {
-    enable = lib.mkEnableOption "the playbook in every coding agent harness: the project's end-of-turn check and its ast-grep rules as language server diagnostics";
+  options.programs.kiwari = {
+    enable = lib.mkEnableOption "Kiwari in every coding agent harness: the project's end-of-turn check and its ast-grep rules as language server diagnostics";
     grok = lib.mkEnableOption "the language server in Grok, which Home Manager has no module to detect";
     skills = lib.mkOption {
       type = lib.types.attrsOf lib.types.path;
       readOnly = true;
-      description = "Every skill the playbook loop runs on, by skill directory name: the playbook's own and `no-mistakes` for the pipeline `project ship` submits to. The harness configuration installs them.";
-      default = playbook.skills // {
+      description = "Every skill the Kiwari loop runs on, by skill directory name: Kiwari's own and `no-mistakes` for the pipeline `kata submit` submits to. The harness configuration installs them.";
+      default = kiwariMeta.skills // {
         no-mistakes = "${agents.no-mistakes.src}/skills/no-mistakes";
       };
     };
@@ -109,7 +109,7 @@ in
       default = "";
       description = "Instructions Pi receives only when No Mistakes did not start it, such as a standing permission to merge. Other harnesses take such text in their own context, because No Mistakes runs its steps with Pi.";
     };
-    shell = lib.mkEnableOption "the agent shell in Claude Code, OpenCode and Pi: each command runs in the playbook's baseline runtime with the project flake's default dev shell, never its .envrc, loaded on top, so the dev shell carries only what the project adds";
+    shell = lib.mkEnableOption "the agent shell in Claude Code, OpenCode and Pi: each command runs in Kiwari's baseline runtime with the project flake's default dev shell, never its .envrc, loaded on top, so the dev shell carries only what the project adds";
   };
 
   config = lib.mkIf cfg.enable (
@@ -180,7 +180,7 @@ in
             };
             env = lib.mkIf cfg.shell { CLAUDE_CODE_SHELL = agentShell; };
           };
-          plugins.playbook = claudePlugin;
+          plugins.kiwari = claudePlugin;
         };
       })
       (lib.optionalAttrs (has "codex") {
@@ -191,7 +191,7 @@ in
       (lib.optionalAttrs (has "opencode") (
         lib.mkIf (enabled "opencode") {
           programs.opencode.settings.shell = lib.mkIf cfg.shell agentShell;
-          xdg.configFile."opencode/plugins/playbook.js".source = pkgs.replaceVars ./opencode.js {
+          xdg.configFile."opencode/plugins/kiwari.js".source = pkgs.replaceVars ./opencode.js {
             harness = bin;
             ratchet = ratchetBin;
           };
@@ -204,17 +204,17 @@ in
             shellPath = lib.mkIf cfg.shell agentShell;
           };
           home.file = {
-            "${config.programs.pi-coding-agent.configDir}/extensions/playbook.js".source =
+            "${config.programs.pi-coding-agent.configDir}/extensions/kiwari.js".source =
               pkgs.replaceVars ./pi.js
                 {
                   harness = bin;
-                  interactiveContext = pkgs.writeText "playbook-interactive-context.md" cfg.interactiveContext;
+                  interactiveContext = pkgs.writeText "kiwari-interactive-context.md" cfg.interactiveContext;
                 };
             "${config.programs.pi-coding-agent.configDir}/lsp.json".text = builtins.toJSON {
               version = 1;
               servers = [
                 {
-                  id = "playbook";
+                  id = "kiwari";
                   enabled = true;
                   include = map (ext: "**/*.${ext}") (lib.attrNames languages);
                   rootMarkers = [ ".git" ];
@@ -231,7 +231,7 @@ in
       (lib.optionalAttrs (has "antigravity-cli") (
         lib.mkIf (enabled "antigravity-cli") {
           home.file.".gemini/config/hooks.json".text = builtins.toJSON {
-            playbook = hooksFor "antigravity" "antigravity" // {
+            kiwari = hooksFor "antigravity" "antigravity" // {
               PostToolUse = [
                 {
                   matcher = "edit_file|write_file";
@@ -250,7 +250,7 @@ in
       ))
       (lib.mkIf cfg.grok {
         home.file.".grok/lsp.json".text = builtins.toJSON {
-          playbook = server // {
+          kiwari = server // {
             inherit extensionToLanguage;
           };
         };

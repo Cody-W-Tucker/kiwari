@@ -10,12 +10,12 @@
   "signals": 1,
   "reviewed": "2026-12-10",
   "mechanism": [
-    "skills/playbook-bootstrap/references/tests.md",
-    "skills/playbook-verify/SKILL.md",
-    "skills/playbook-workarounds/SKILL.md",
-    "skills/playbook-workarounds/references/probes.md",
+    "skills/kiwari-bootstrap/references/tests.md",
+    "skills/kiwari-verify/SKILL.md",
+    "skills/kiwari-workarounds/SKILL.md",
+    "skills/kiwari-workarounds/references/probes.md",
     "nix/workarounds.nix",
-    "skills/playbook-verify/references/models.md",
+    "skills/kiwari-verify/references/models.md",
     "checks/rules/javascript/no-frozen-tear-tests-javascript.yml",
     "checks/rules/tsx/no-frozen-tear-tests-tsx.yml",
     "checks/rules/typescript/no-frozen-tear-tests-typescript.yml"

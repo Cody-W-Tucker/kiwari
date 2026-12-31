@@ -1,6 +1,6 @@
 {
   pkgs,
-  playbook,
+  kiwariMeta,
   script,
   ...
 }:
@@ -15,14 +15,14 @@ let
     files = [ ./budgets.sh ];
   };
   instructions = lib.fileset.difference (lib.fileset.unions [
-    (lib.fileset.fileFilter (file: file.name == "AGENTS.md") playbook.root)
-    (lib.fileset.fileFilter (file: file.hasExt "md") (playbook.root + "/starter/agents"))
-  ]) (playbook.root + "/src");
-  skills = lib.fileset.fileFilter (file: file.name == "SKILL.md") (playbook.root + "/skills");
+    (lib.fileset.fileFilter (file: file.name == "AGENTS.md") kiwariMeta.root)
+    (lib.fileset.fileFilter (file: file.hasExt "md") (kiwariMeta.root + "/starter/agents"))
+  ]) (kiwariMeta.root + "/src");
+  skills = lib.fileset.fileFilter (file: file.name == "SKILL.md") (kiwariMeta.root + "/skills");
 in
-pkgs.runCommandLocal "playbook-budgets" { } ''
+pkgs.runCommandLocal "kiwari-budgets" { } ''
   cd ${
-    playbook.source [
+    kiwariMeta.source [
       instructions
       skills
     ]

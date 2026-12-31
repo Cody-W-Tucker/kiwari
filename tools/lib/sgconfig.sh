@@ -1,17 +1,17 @@
-playbook_project_root() {
+kiwari_project_root() {
   git rev-parse --show-toplevel 2>/dev/null || pwd -P
 }
 
-playbook_cache_dir() {
-  local dir=${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}/playbook/sgconfig
+kiwari_cache_dir() {
+  local dir=${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}/kiwari/sgconfig
   if ! mkdir -p "$dir" 2>/dev/null || [ ! -w "$dir" ]; then
-    dir=${TMPDIR:-/tmp}/playbook-sgconfig-$(id -u)
+    dir=${TMPDIR:-/tmp}/kiwari-sgconfig-$(id -u)
     mkdir -p "$dir"
   fi
   echo "$dir"
 }
 
-playbook_baseline_sgconfig() {
+kiwari_baseline_sgconfig() {
   local root=$1 cache key dir work file
   local -a baseline dirs
   mapfile -t baseline < <(baseline_rule_files)
@@ -22,18 +22,18 @@ playbook_baseline_sgconfig() {
     esac
   done)
   key=$({
-    echo "$PLAYBOOK_RULES"
+    echo "$KIWARI_RULES"
     printf 'baseline %s\n' "${baseline[@]}"
     printf 'local %s\n' "${dirs[@]}"
   } | sha256sum | cut -c1-16)
-  cache=$(playbook_cache_dir)
+  cache=$(kiwari_cache_dir)
   dir=$cache/$key
   if [ ! -f "$dir/sgconfig.yml" ]; then
     work=$(mktemp -d "$cache/.$key.XXXXXX")
     mkdir -p "$work/rules"
     for file in "${baseline[@]}"; do
       [ -n "$file" ] || continue
-      install -Dm644 "$file" "$work/rules/${file#"$PLAYBOOK_RULES"/}"
+      install -Dm644 "$file" "$work/rules/${file#"$KIWARI_RULES"/}"
     done
     {
       echo 'ruleDirs:'
@@ -47,33 +47,33 @@ playbook_baseline_sgconfig() {
   echo "$dir/sgconfig.yml"
 }
 
-playbook_sgconfig() {
+kiwari_sgconfig() {
   local root rules config
-  root=$(playbook_project_root)
+  root=$(kiwari_project_root)
   rules="$root/checks/rules"
-  if [ -f "$root/checks/playbook.yml" ]; then
-    (cd "$root" && playbook_baseline_sgconfig "$root")
+  if [ -f "$root/checks/kiwari.yml" ]; then
+    (cd "$root" && kiwari_baseline_sgconfig "$root")
   elif [ -f "$root/checks/sgconfig.yml" ]; then
     if [ -d "$rules" ]; then
       echo "$root/checks/sgconfig.yml"
     else
-      echo "$PLAYBOOK_EMPTY_SGCONFIG"
+      echo "$KIWARI_EMPTY_SGCONFIG"
     fi
-  elif [ -z "$(rule_files "$rules")" ] || diff -rq "$rules" "$PLAYBOOK_RULES" >/dev/null 2>&1; then
-    echo "$PLAYBOOK_SGCONFIG"
+  elif [ -z "$(rule_files "$rules")" ] || diff -rq "$rules" "$KIWARI_RULES" >/dev/null 2>&1; then
+    echo "$KIWARI_SGCONFIG"
   else
-    config=$(mktemp -t playbook-sgconfig.XXXXXX.yml)
-    printf 'ruleDirs:\n  - %s\n  - %s\n' "$PLAYBOOK_RULES" "$rules" >"$config"
+    config=$(mktemp -t kiwari-sgconfig.XXXXXX.yml)
+    printf 'ruleDirs:\n  - %s\n  - %s\n' "$KIWARI_RULES" "$rules" >"$config"
     echo "$config"
   fi
 }
 
-playbook_check_declaration() {
+kiwari_check_declaration() {
   local root=$1 status=0 file language id reason hash line rest
   local -A upstream_ids upstream_languages upstream_language_of declared_languages_here
-  [ -f "$root/checks/playbook.yml" ] || return 0
-  if ! declaration_readable "$root/checks/playbook.yml"; then
-    echo "checks/playbook.yml: no readable languages list, so no playbook rule would run. Write languages: with one '- name' line per language." >&2
+  [ -f "$root/checks/kiwari.yml" ] || return 0
+  if ! declaration_readable "$root/checks/kiwari.yml"; then
+    echo "checks/kiwari.yml: no readable languages list, so no Kiwari rule would run. Write languages: with one '- name' line per language." >&2
     return 1
   fi
   while read -r file; do
@@ -81,19 +81,19 @@ playbook_check_declaration() {
     upstream_ids[$(rule_id "$file")]=1
     upstream_languages[$(rule_language "$file")]=1
     upstream_language_of[$(rule_id "$file")]=$(rule_language "$file")
-  done < <(rule_files "$PLAYBOOK_RULES")
+  done < <(rule_files "$KIWARI_RULES")
   while read -r file; do
     [ -n "$file" ] || continue
     id=$(rule_id "$file")
     if [ -n "${upstream_ids[$id]:-}" ]; then
-      echo "$file: $id is the playbook's rule, and a copy here stops updates to it reaching this project. Delete the copy with its tests so the playbook's runs, and send what it changes home with playbook-request-feature; a rule only this project needs gets its own id." >&2
+      echo "$file: $id is Kiwari's rule, and a copy here stops updates to it reaching this project. Delete the copy with its tests so Kiwari's runs, and send what it changes home with kiwari-request-feature; a rule only this project needs gets its own id." >&2
       status=1
     fi
   done < <(cd "$root" && local_rule_files)
   while read -r language; do
     [ -n "$language" ] || continue
     if [ -z "${upstream_languages[$language]:-}" ]; then
-      echo "checks/playbook.yml: the locked playbook has no rules for $language, so naming it takes nothing. Remove it, or write this project's own rules for it in checks/rules." >&2
+      echo "checks/kiwari.yml: the locked Kiwari has no rules for $language, so naming it takes nothing. Remove it, or write this project's own rules for it in checks/rules." >&2
       status=1
     fi
   done < <(cd "$root" && declared_languages)
@@ -108,31 +108,31 @@ playbook_check_declaration() {
     reason=${rest%$'\t'*}
     [ -n "$id" ] || continue
     if [ -z "${upstream_ids[$id]:-}" ]; then
-      echo "checks/playbook.yml: $id is switched off, but the locked playbook has no such rule; it was renamed or retired. Remove the line." >&2
+      echo "checks/kiwari.yml: $id is switched off, but the locked Kiwari has no such rule; it was renamed or retired. Remove the line." >&2
       status=1
     elif [ -z "${declared_languages_here[${upstream_language_of[$id]}]:-}" ]; then
-      echo "checks/playbook.yml: $id is switched off, but this project does not take ${upstream_language_of[$id]}; playbook-rules add ${upstream_language_of[$id]} takes it first, or remove the line." >&2
+      echo "checks/kiwari.yml: $id is switched off, but this project does not take ${upstream_language_of[$id]}; kiwari rules add ${upstream_language_of[$id]} takes it first, or remove the line." >&2
       status=1
     elif [ -z "${reason//[[:space:]]/}" ]; then
-      echo "checks/playbook.yml: $id is switched off without saying why. Give the reason this project does not want it, so the next agent and the playbook can read the choice." >&2
+      echo "checks/kiwari.yml: $id is switched off without saying why. Give the reason this project does not want it, so the next agent and Kiwari can read the choice." >&2
       status=1
     fi
   done < <(cd "$root" && declared_off)
   return "$status"
 }
 
-playbook_check_rules() {
+kiwari_check_rules() {
   local root rules tests file severity reason enabled=0 config output snapshotted status=0
-  root=$(playbook_project_root)
+  root=$(kiwari_project_root)
   rules="$root/checks/rules"
   tests="$root/checks/tests"
-  playbook_check_declaration "$root" || status=1
+  kiwari_check_declaration "$root" || status=1
   while read -r file; do
     [ -n "$file" ] || continue
     severity=$(rule_severity "$file")
     reason=$(rule_meta "$file" disabled)
     if [ "$severity" = off ] && [ -z "$reason" ]; then
-      echo "${file#"$root"/}: severity off switches the rule off without saying why. Add metadata.disabled with the reason this project does not want it, so the next agent and the playbook can read the choice." >&2
+      echo "${file#"$root"/}: severity off switches the rule off without saying why. Add metadata.disabled with the reason this project does not want it, so the next agent and Kiwari can read the choice." >&2
       status=1
     elif [ -n "$reason" ] && [ "$severity" != off ]; then
       echo "${file#"$root"/}: metadata.disabled says the rule is off, but its severity is ${severity:-unset}. Set severity: off, or remove disabled to turn it back on." >&2
@@ -142,7 +142,7 @@ playbook_check_rules() {
     fi
   done < <(rule_files "$rules")
   if [ "$enabled" -eq 1 ] && [ -d "$tests" ]; then
-    config=$(mktemp -t playbook-sgtest.XXXXXX.yml)
+    config=$(mktemp -t kiwari-sgtest.XXXXXX.yml)
     printf 'ruleDirs:\n  - %s\ntestConfigs:\n  - testDir: %s\n' "$rules" "$tests" >"$config"
     if ! output=$(ast-grep test --skip-snapshot-tests --config "$config" 2>&1); then
       if ! grep -q 'No test cases were run' <<<"$output" || grep -q 'matched no rule' <<<"$output"; then

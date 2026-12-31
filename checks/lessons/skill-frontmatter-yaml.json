@@ -11,6 +11,6 @@
   "reviewed": "2026-12-14",
   "mechanism": [
     "tools/lib/frontmatter.sh",
-    "tools/playbook-lint/lint.sh"
+    "tools/lint/lint.sh"
   ]
 }

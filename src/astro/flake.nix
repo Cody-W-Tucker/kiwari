@@ -4,8 +4,8 @@
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
     # nixperf: ignore[PERF078]
-    playbook = {
-      url = "github:Cody-W-Tucker/dev-templates";
+    kiwari = {
+      url = "github:Cody-W-Tucker/kiwari";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -88,19 +88,18 @@
           inherit formatter;
 
           packages = {
-            turn-check = inputs.playbook.packages.${system}.playbook-turn-check;
-            skills = inputs.playbook.packages.${system}.playbook-skills;
+            turn-check = inputs.kiwari.packages.${system}.turn-check;
           };
 
           checks = {
-            playbook = pkgs.runCommandLocal "playbook-lint" { } ''
+            kiwari = pkgs.runCommandLocal "kiwari-lint" { } ''
               cd ${self}
-              ${inputs.playbook.packages.${system}.playbook-lint}/bin/playbook-lint
+              ${inputs.kiwari.packages.${system}.lint}/bin/lint
               touch $out
             '';
             formatting = formatter.check self;
           }
-          // inputs.playbook.lib.workaroundChecks {
+          // inputs.kiwari.lib.workaroundChecks {
             inherit pkgs needs;
             today = self.lastModifiedDate;
             workarounds = loadWorkarounds { inherit pkgs; };
@@ -110,7 +109,7 @@
             check = pkgs.mkShellNoCC {
               packages = [
                 pkgs.nodejs
-                inputs.playbook.packages.${system}.playbook-agent-ready
+                inputs.kiwari.packages.${system}.tools
               ];
             };
 
@@ -121,13 +120,11 @@
                 pkgs.yarn
                 pkgs.git
                 astro-init
-                inputs.playbook.packages.${system}.playbook-tools
+                inputs.kiwari.packages.${system}.tools
               ];
 
               shellHook = ''
-                ${
-                  inputs.playbook.packages.${system}.playbook-tools
-                }/bin/playbook-open bash javascript nix tsx typescript
+                ${inputs.kiwari.packages.${system}.tools}/bin/kiwari open bash javascript nix tsx typescript
 
                 if [ -f package.json ] && [ ! -d node_modules ]; then
                   echo "Installing dependencies..."

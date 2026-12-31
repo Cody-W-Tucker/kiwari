@@ -1,12 +1,12 @@
 {
   pkgs,
-  playbook,
+  kiwariMeta,
   ...
 }:
 let
   nixFiles = pkgs.lib.fileset.fileFilter (file: file.hasExt "nix");
 in
-pkgs.runCommandLocal "playbook-formatting"
+pkgs.runCommandLocal "kiwari-formatting"
   {
     nativeBuildInputs = [
       pkgs.findutils
@@ -14,7 +14,7 @@ pkgs.runCommandLocal "playbook-formatting"
     ];
   }
   ''
-    cd ${playbook.source [ (nixFiles playbook.root) ]}
+    cd ${kiwariMeta.source [ (nixFiles kiwariMeta.root) ]}
     find . -type f -name '*.nix' -print0 | xargs -0r nixfmt --check --
     touch $out
   ''

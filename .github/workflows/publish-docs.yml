@@ -1,4 +1,4 @@
-name: Playbook manual
+name: Kiwari manual
 on:
   push:
     branches: [main]

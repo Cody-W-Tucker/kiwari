@@ -1,12 +1,12 @@
-# Submit to the playbook
+# Submit to Kiwari
 
 Find the repository and revision in this project's `flake.lock`:
 
 ```sh
-jq -r '.nodes[.nodes.root.inputs.playbook] | "\(.original.owner)/\(.original.repo) \(.locked.rev)"' flake.lock
+jq -r '.nodes[.nodes.root.inputs.kiwari] | "\(.original.owner)/\(.original.repo) \(.locked.rev)"' flake.lock
 ```
 
-When the project is the playbook's own repository it has no such input; use that repository and `git rev-parse HEAD`.
+When the project is Kiwari's own repository it has no such input; use that repository and `git rev-parse HEAD`.
 
 Write the body from the issue template: keep its headings, replace each comment with the content it asks for, and drop the front matter.
 Show the person the full title and body, and send only after they explicitly agree to that exact text.

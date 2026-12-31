@@ -27,7 +27,7 @@ export default function (pi) {
     return {
       entries: [
         ...event.entries,
-        { type: "custom_message", customType: "playbook", content: result.stdout.trim(), display: true },
+        { type: "custom_message", customType: "kiwari", content: result.stdout.trim(), display: true },
       ],
       continue: true,
     }

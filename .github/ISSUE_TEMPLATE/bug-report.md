@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: The playbook got something wrong, such as a check, message, tool, skill or wiring step.
+about: Kiwari got something wrong, such as a check, message, tool, skill or wiring step.
 title: ""
 labels: bug
 ---
@@ -8,7 +8,7 @@ labels: bug
 <!--
 This issue is public. Describe the problem, not your project.
 Rewrite every example so no project code, names, paths, clients or secrets survive.
-Report what the playbook got wrong. Use the feature request template for something new worth sharing.
+Report what Kiwari got wrong. Use the feature request template for something new worth sharing.
 -->
 
 ## What happened
@@ -21,4 +21,4 @@ Report what the playbook got wrong. Use the feature request template for somethi
 
 ## Version
 
-<!-- The playbook revision the project has locked, from flake.lock. -->
+<!-- The Kiwari revision the project has locked, from flake.lock. -->

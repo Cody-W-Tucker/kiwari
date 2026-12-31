@@ -54,7 +54,7 @@ let
           Unit.Description = "demo user API";
           Service.ExecStart = "true";
         };
-        playbook.needs.remote-shell = {
+        kintsugi.needs.remote-shell = {
           experience = "An admin opens a shell on the host from a laptop.";
           servedBy = [
             "services.openssh"
@@ -69,14 +69,14 @@ let
       {
         _file = "nixos@web/server/{host=demo}";
         services.nginx.enable = true;
-        playbook.needs.web = {
+        kintsugi.needs.web = {
           experience = "A browser reaches the site by name.";
           at = [ "nixos@web" ];
         };
       }
     ];
   };
-  result = import ../../tools/playbook-roots/roots.nix source host;
+  result = import ../../tools/roots/roots.nix source host;
   servedOf = name: (lib.findFirst (n: n.name == name) { roots = null; } result.needs).roots;
   rootNames = map (r: r.root) result.unserved;
 in
@@ -94,10 +94,10 @@ assert lib.assertMsg (result.roots == 8) "roots counted: ${toString result.roots
 assert lib.assertMsg
   (servedOf "web" == [ "services.nginx" ] && servedOf "remote-shell" == [ "services.openssh" ])
   "a need serves the roots declared at its locations and below them: ${builtins.toJSON result.needs}";
-pkgs.runCommandLocal "playbook-roots" { nativeBuildInputs = [ pkgs.jq ]; } ''
-  jq -rs --arg top "" -f ${../../tools/playbook-roots/needs-tree.jq} ${./needs-tree.json} >tree
+pkgs.runCommandLocal "kiwari-roots" { nativeBuildInputs = [ pkgs.jq ]; } ''
+  jq -rs --arg top "" -f ${../../tools/roots/needs-tree.jq} ${./needs-tree.json} >tree
   diff -u ${./needs-tree.txt} tree
-  jq -rs --arg top site -f ${../../tools/playbook-roots/needs-tree.jq} ${./needs-tree.json} >part
+  jq -rs --arg top site -f ${../../tools/roots/needs-tree.jq} ${./needs-tree.json} >part
   tail -n 4 ${./needs-tree.txt} | diff -u - part
   touch $out
 ''

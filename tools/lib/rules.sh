@@ -24,7 +24,27 @@ sgconfig_rule_dirs() {
     inside && /^[[:space:]]*-/ {sub(/^[[:space:]]*-/, ""); emit($0)}' "$1"
 }
 
-baseline_declaration=checks/playbook.yml
+baseline_declaration=checks/kiwari.yml
+legacy_baseline=checks/playbook.yml
+
+kiwari_legacy_project() {
+  local root=${1:-}
+  [ -n "$root" ] || root=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
+  [ -f "$root/$legacy_baseline" ] && return 0
+  [ -f "$root/AGENTS.md" ] && grep -qix '## Playbook' "$root/AGENTS.md" && return 0
+  [ -f "$root/flake.lock" ] && jq -e '.nodes.root.inputs.playbook' "$root/flake.lock" >/dev/null 2>&1 && return 0
+  [ -f "$root/flake.nix" ] && grep -Eq '^[[:space:]]*(inputs\.)?"?playbook"?[[:space:]]*(=|\.(url|flake|type|ref|rev|dir|inputs)([[:space:]]*(\.|=)))' "$root/flake.nix" && return 0
+  return 1
+}
+
+kiwari_require_migrated() {
+  local tool=${1:-kiwari} root=${2:-}
+  [ -n "$root" ] || root=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
+  if kiwari_legacy_project "$root"; then
+    echo "$tool: this project still uses the old playbook names; run kiwari migrate." >&2
+    return 1
+  fi
+}
 
 declared_languages() {
   [ -f "$baseline_declaration" ] || return 0
@@ -121,7 +141,7 @@ declared_off() {
         sub(/^[^:]*:[[:space:]]*/, "", value)
         sub(/[[:space:]]+$/, "", value)
         if (key == "reason") reason = unquote(value)
-        else if (key == "playbook") hash = value
+        else if (key == "kiwari") hash = value
       }
       next
     }
@@ -144,7 +164,7 @@ write_declaration() {
         reason=${reason//\"/\\\"}
         hash=${off_hash_ref[$id]:-}
         if [ -n "$hash" ]; then
-          printf '  %s:\n    reason: "%s"\n    playbook: %s\n' "$id" "$reason" "$hash"
+          printf '  %s:\n    reason: "%s"\n    kiwari: %s\n' "$id" "$reason" "$hash"
         else
           printf '  %s: "%s"\n' "$id" "$reason"
         fi
@@ -183,7 +203,7 @@ baseline_rule_files() {
     local_rule_files | while read -r file; do rule_id "$file"; done
   ) "
   skipped=$(tr '\n' ' ' <<<"$skipped")
-  rule_files "$PLAYBOOK_RULES" | while read -r file; do
+  rule_files "$KIWARI_RULES" | while read -r file; do
     [[ "$languages" == *" $(rule_language "$file") "* ]] || continue
     id=$(rule_id "$file")
     [[ "$skipped" == *" $id "* ]] && continue
@@ -198,7 +218,7 @@ active_rule_files() {
   elif [ -f checks/sgconfig.yml ]; then
     local_rule_files
   else
-    rule_files "$PLAYBOOK_RULES"
+    rule_files "$KIWARI_RULES"
     rule_files checks/rules
   fi
 }

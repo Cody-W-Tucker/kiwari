@@ -12,8 +12,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # nixperf: ignore[PERF078]
-    playbook = {
-      url = "github:Cody-W-Tucker/dev-templates";
+    kiwari = {
+      url = "github:Cody-W-Tucker/kiwari";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -31,12 +31,12 @@
 
       serverModules = [
         inputs.sops-nix.nixosModules.sops
-        inputs.playbook.nixosModules.workarounds
+        inputs.kiwari.nixosModules.workarounds
         {
           key = "systemd-nix";
           imports = [ inputs.systemd-nix.nixosModules.default ];
         }
-        { playbook.today = self.lastModifiedDate; }
+        { kiwari.today = self.lastModifiedDate; }
         ./modules
       ];
 
@@ -133,19 +133,18 @@
           inherit formatter;
 
           packages = {
-            turn-check = inputs.playbook.packages.${system}.playbook-turn-check;
-            skills = inputs.playbook.packages.${system}.playbook-skills;
+            turn-check = inputs.kiwari.packages.${system}.turn-check;
           };
 
           checks = {
-            playbook = pkgs.runCommandLocal "playbook-lint" { } ''
+            kiwari = pkgs.runCommandLocal "kiwari-lint" { } ''
               cd ${self}
-              ${inputs.playbook.packages.${system}.playbook-lint}/bin/playbook-lint
+              ${inputs.kiwari.packages.${system}.lint}/bin/lint
               touch $out
             '';
             formatting = formatter.check self;
           }
-          // inputs.playbook.lib.workaroundProbes self.nixosConfigurations
+          // inputs.kiwari.lib.workaroundProbes self.nixosConfigurations
           // lib.mapAttrs' (name: host: lib.nameValuePair "host-${name}" host.config.system.build.toplevel) (
             lib.filterAttrs (_: host: host.pkgs.stdenv.hostPlatform.system == system) self.nixosConfigurations
           );
@@ -162,13 +161,13 @@
               vps-deploy
               vps-tailscale
               vps-tunnel
-              inputs.playbook.packages.${system}.playbook-tools
+              inputs.kiwari.packages.${system}.tools
               pkgs.deadnix
               pkgs.nix-tree
             ];
 
             shellHook = ''
-              ${inputs.playbook.packages.${system}.playbook-tools}/bin/playbook-open bash nix
+              ${inputs.kiwari.packages.${system}.tools}/bin/kiwari open bash nix
               echo "Add a server: vps-add-host <name> root@<ip>"
               echo "Deploy: vps-deploy <name> <user>@<address> [build-host]"
               echo "Join the tailnet once: vps-tailscale <name> <user>@<address>"

@@ -1,5 +1,5 @@
 status=0
-read -ra skill_dirs <<<"$PLAYBOOK_SKILLS"
+read -ra skill_dirs <<<"$KIWARI_SKILLS"
 mapfile -d '' skill_files < <(find "${skill_dirs[@]}" -name '*.md' -print0)
 
 check_agents_file() {
@@ -13,7 +13,7 @@ check_agents_file() {
     copied=$(shared_prose_matches "$source" "$file")
     if [ "${copied%%$'\t'*}" -gt 0 ]; then
       label=starter/agents/AGENTS.md
-      if [ "$source" != "$PLAYBOOK_AGENTS" ]; then
+      if [ "$source" != "$KIWARI_AGENTS" ]; then
         case "$source" in
           */skills/*) label=skills/${source#*/skills/} ;;
           *) label=$(basename "$source") ;;
@@ -26,7 +26,7 @@ check_agents_file() {
 }
 
 while IFS= read -r -d '' file; do
-  check_agents_file "${file#./}" "$file" "$PLAYBOOK_AGENTS" "${skill_files[@]}"
+  check_agents_file "${file#./}" "$file" "$KIWARI_AGENTS" "${skill_files[@]}"
 done < <(find . -name AGENTS.md -print0)
 
 exit "$status"

@@ -9,7 +9,10 @@
     };
     # nixperf: ignore[PERF078]
     llm-agents.url = "github:numtide/llm-agents.nix";
-    iets.url = "github:numtide/iets";
+    iets = {
+      url = "github:numtide/iets";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nib = {
       url = "github:manic-systems/nib";
       inputs = {
@@ -42,10 +45,10 @@
         "aarch64-linux"
       ];
       inherit (nixpkgs) lib;
-      playbook = import ./nix/playbook.nix { inherit lib; };
+      kiwariMeta = import ./nix/kiwari.nix { inherit lib; };
       templates = import ./nix/templates.nix;
       workarounds = import ./nix/workarounds.nix { inherit needsModule; };
-      needsModule = import ./nix/needs.nix { inherit kintsugi; };
+      needsModule = kintsugi.nixosModules.needs;
       mkScript = import ./nix/script.nix;
       mkAstGrep = import ./nix/ast-grep.nix;
       mkLoad = import ./nix/import-dir.nix;
@@ -57,29 +60,44 @@
             inherit
               needsModule
               pkgs
-              playbook
+              kiwariMeta
               templates
               ;
             iets = iets.packages.${system}.default;
             nib = nib.packages.${system}.default;
             script = mkScript { inherit pkgs; };
-            astGrep = mkAstGrep { inherit pkgs playbook; };
+            astGrep = mkAstGrep { inherit pkgs kiwariMeta; };
           };
-          call = lib.callPackageWith (pkgs // scope // packages);
+          call = lib.callPackageWith (pkgs // scope // allPackages);
           load = mkLoad { inherit lib call; };
-          packages =
-            load ./tools
+          toolPackages = load ./tools;
+          allPackages =
+            toolPackages
             // load ./harness
             // load ./vendor
             // load ./integrations
             // {
               inherit (nixperf.packages.${system}) nixperf;
             };
+          packages = {
+            inherit (allPackages)
+              kiwari
+              lint
+              turn-check
+              tools
+              harness
+              agent-shell
+              ratchet
+              ghost
+              langfuse
+              starsling
+              tear
+              ;
+            default = allPackages.kiwari;
+          };
         in
         {
-          packages = packages // {
-            default = packages.project;
-          };
+          inherit packages;
           checks =
             let
               recipes = builtins.removeAttrs (load ./nix/checks) [ "all" ];
@@ -100,10 +118,10 @@
       formatter = output "formatter";
       packages = output "packages";
       checks = output "checks";
-      inherit (playbook) skills;
+      inherit (kiwariMeta) skills;
       homeManagerModules = {
         default = import ./nix/home-manager {
-          inherit playbook;
+          inherit kiwariMeta;
           packages = output "packages";
           llmAgents = llm-agents.packages;
         };
