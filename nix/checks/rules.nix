@@ -1,5 +1,6 @@
 {
   pkgs,
+  astGrep,
   script,
   ...
 }:
@@ -14,6 +15,7 @@ let
       gnugrep
     ];
     env.KIWARI_CHECKS = "${../../checks}";
+    env.KIWARI_LANGUAGES = astGrep.env.KIWARI_LANGUAGES;
     files = [
       ../../tools/lib/rules.sh
       ./rules.sh

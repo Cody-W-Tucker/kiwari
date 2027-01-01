@@ -1,0 +1,12 @@
+id: no-comments-blood
+language: blood
+severity: error
+rule:
+  any:
+    - kind: line_comment
+    - kind: doc_comment
+message: >-
+  Delete the comment. Use names and structure to express what the code does.
+  Record lasting reasons where AGENTS.md says the project records decisions.
+metadata:
+  lesson: no-comments

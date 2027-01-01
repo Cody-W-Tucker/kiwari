@@ -52,6 +52,20 @@ let
     command = bin;
     args = [ "lsp" ];
   };
+  blood = {
+    command = if cfg.shell then agentShell else "blood";
+    args =
+      if cfg.shell then
+        [
+          "-c"
+          "exec blood lsp"
+        ]
+      else
+        [ "lsp" ];
+    extensionToLanguage = {
+      ".blood" = "blood";
+    };
+  };
   hooksFor = stopFormat: ratchetHarness: {
     PreToolUse = [
       {
@@ -86,6 +100,7 @@ let
       author.name = "kiwari";
     };
     ".lsp.json" = pkgs.writers.writeJSON "lsp.json" {
+      inherit blood;
       kiwari = server // {
         inherit extensionToLanguage;
       };
@@ -191,6 +206,10 @@ in
       (lib.optionalAttrs (has "opencode") (
         lib.mkIf (enabled "opencode") {
           programs.opencode.settings.shell = lib.mkIf cfg.shell agentShell;
+          programs.opencode.settings.lsp.blood = {
+            command = [ blood.command ] ++ blood.args;
+            extensions = [ ".blood" ];
+          };
           xdg.configFile."opencode/plugins/kiwari.js".source = pkgs.replaceVars ./opencode.js {
             harness = bin;
             ratchet = ratchetBin;
@@ -213,6 +232,16 @@ in
             "${config.programs.pi-coding-agent.configDir}/lsp.json".text = builtins.toJSON {
               version = 1;
               servers = [
+                {
+                  id = "blood";
+                  enabled = true;
+                  include = [ "**/*.blood" ];
+                  rootMarkers = [ "package.blood" ];
+                  bin = blood.command;
+                  inherit (blood) args;
+                  cwd = "{root}";
+                  languageIdByExtension = blood.extensionToLanguage;
+                }
                 {
                   id = "kiwari";
                   enabled = true;
@@ -250,6 +279,7 @@ in
       ))
       (lib.mkIf cfg.grok {
         home.file.".grok/lsp.json".text = builtins.toJSON {
+          inherit blood;
           kiwari = server // {
             inherit extensionToLanguage;
           };

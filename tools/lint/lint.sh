@@ -34,7 +34,8 @@ if [ ! -f "$baseline_declaration" ] || declared_languages | grep -qx nix; then
   fi
 fi
 inspect=$(mktemp -t kiwari-inspect.XXXXXX)
-ast-grep scan --inspect entity --config "$(kiwari_sgconfig)" "${fix[@]}" "$@" 2>"$inspect" || status=$?
+kiwari_sgconfig || exit 1
+ast-grep scan --inspect entity "${sg_args[@]}" "${fix[@]}" -- "$@" 2>"$inspect" || status=$?
 grep -v '^sg: ' "$inspect" >&2 || true
 mapfile -t checked < <(sed -n 's/^sg: entity|file|\(.*\): language=[^,]*,appliedRuleCount=[1-9][0-9]*$/\1/p' "$inspect")
 rm -f -- "$inspect"

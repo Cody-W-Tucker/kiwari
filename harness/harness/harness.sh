@@ -395,7 +395,8 @@ diagnose_nix() {
 }
 
 diagnose() {
-  local root config file=$1
+  local root file=$1
+  local -a sg_args
   [ -f "$file" ] || return 0
   file=$(realpath -- "$file")
   root=$(git -C "$(dirname -- "$file")" rev-parse --show-toplevel 2>/dev/null) || return 0
@@ -406,13 +407,13 @@ diagnose() {
       exit 0
     fi
     if [ -f checks/kiwari.yml ] || [ -f checks/sgconfig.yml ] || [ -d checks/rules ]; then
-      config=$(kiwari_sgconfig)
+      kiwari_sgconfig || exit 1
     elif [ -f sgconfig.yml ]; then
-      config=$root/sgconfig.yml
+      sg_args=(--config "$root/sgconfig.yml")
     else
       exit 0
     fi
-    timeout 20 ast-grep scan --config "$config" --json=stream -- "${file#"$root"/}" 2>/dev/null |
+    timeout 20 ast-grep scan "${sg_args[@]}" --json=stream -- "${file#"$root"/}" 2>/dev/null |
       jq -r 'select(.severity != "off") | "\(.file):\(.range.start.line + 1): \(.severity) [\(.ruleId)] \(.message)"' |
       head -n 20
   )

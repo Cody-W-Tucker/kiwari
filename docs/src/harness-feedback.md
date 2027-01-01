@@ -9,6 +9,9 @@ flowchart LR
   hm -->|"adds language server when enabled"| grok["Grok"]
   harnesses -->|"Claude Code and Pi read"| lsp["kiwari lsp<br/>project rules"]
   grok -->|"reads project rules through"| lsp
+  hm -->|"writes native Blood server into Claude Code, OpenCode and Pi, and Grok when enabled"| bloodlsp["blood lsp<br/>native Blood diagnostics"]
+  harnesses -->|"Claude Code, OpenCode and Pi read"| bloodlsp
+  grok -->|"reads native Blood diagnostics through"| bloodlsp
   harnesses -->|"OpenCode and Antigravity append rule and nib warnings after edits"| editwarn["Post-edit warnings<br/>project rules and nib findings"]
   harnesses -->|"Claude Code and Pi append nib findings after edits"| editwarn
   harnesses -->|"Claude Code, Codex, Antigravity and OpenCode run"| ratchet["Ratchet<br/>pre-call guardrails"]
@@ -36,7 +39,7 @@ flowchart LR
 
 The module gives each harness the feedback it can take, so the five wired harnesses differ.
 
-- **Editor diagnostics:** Claude Code, Pi and opted-in Grok; not Codex, OpenCode or Antigravity.
+- **Editor diagnostics:** Claude Code and Pi read project rules and native Blood diagnostics; opted-in Grok reads both too. OpenCode reads only native Blood diagnostics, and Codex and Antigravity read neither. When the agent shell is enabled, it resolves the Blood compiler for every harness.
 - **Post-edit warnings:** OpenCode and Antigravity append broken rules and nib findings to the edit result. Claude Code and Pi append nib findings only, because the language server already shows them the rules. Codex and Grok get neither.
 - **Pre-call guardrails:** Claude Code, Codex and Antigravity check tool calls, OpenCode checks shell commands; Pi and Grok get none.
 - **End-of-turn checks:** Claude Code, Codex, OpenCode, Pi and Antigravity; Grok's stop hook cannot answer its agent.

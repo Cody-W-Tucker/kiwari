@@ -5,7 +5,7 @@
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
     # nixperf: ignore[PERF078]
     kiwari = {
-      url = "github:Cody-W-Tucker/kiwari";
+      url = "github:Cody-W-Tucker/kiwari/main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -108,7 +108,7 @@
             env = { };
 
             shellHook = ''
-              ${inputs.kiwari.packages.${system}.tools}/bin/kiwari open bash nix
+              ${inputs.kiwari.packages.${system}.tools}/bin/kiwari open bash blood nix
               bash ${./link-skills.sh} ${blood}/bin/share/skill
             '';
           };

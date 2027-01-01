@@ -1,2 +1,3 @@
 kiwari_require_migrated "kiwari lsp" || exit 1
-exec ast-grep lsp --config "$(kiwari_sgconfig)"
+kiwari_sgconfig || exit 1
+ast-grep lsp "${sg_args[@]}"

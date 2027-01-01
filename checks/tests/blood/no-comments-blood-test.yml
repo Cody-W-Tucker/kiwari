@@ -1,0 +1,10 @@
+id: no-comments-blood
+valid:
+  - 'fn url() -> str { "https://example.org" }'
+  - 'fn prefix() -> str { "///" }'
+invalid:
+  - '// unfinished'
+  - 'fn count() -> i32 { 1 } // count'
+  - |-
+    /// Return the count.
+    fn count() -> i32 { 1 }
