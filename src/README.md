@@ -8,6 +8,7 @@ This directory holds Kiwari's starter flake templates. `nix flake init -t` and `
 | --- | --- | --- |
 | `api` | HTTP API from an OpenAPI contract, with a Go server and a systemd service | `nix flake init -t github:Cody-W-Tucker/kiwari#api` |
 | `astro` | Astro development environment | `nix flake init -t github:Cody-W-Tucker/kiwari#astro` |
+| `blood` | Native Blood command-line application with a pinned compiler | `nix flake init -t github:Cody-W-Tucker/kiwari#blood` |
 | `bun` | Bun development environment | `nix flake init -t github:Cody-W-Tucker/kiwari#bun` |
 | `elixir` | Elixir development environment | `nix flake init -t github:Cody-W-Tucker/kiwari#elixir` |
 | `empty` | Empty template to customize | `nix flake init -t github:Cody-W-Tucker/kiwari#empty` |
@@ -34,7 +35,7 @@ Each template gives a new project a Nix dev shell for its language with the Kiwa
 - The tools package on the dev shell and its `open` in the shell hook.
 - Lint in the flake checks.
 - `packages.turn-check` for the end-of-turn evaluation.
-- `AGENTS.md` with a pointer to the locked Kiwari instructions.
+- `AGENTS.md` with a pointer to the locked Kiwari instructions, except in `blood`.
 - `.no-mistakes.yaml` for the PR pipeline.
 - `.envrc` with `use flake` and the FlakeHub nixpkgs `0.1` input.
 
