@@ -69,6 +69,7 @@ Use the project's real modules or whole host configuration; add stand-ins only f
 Create the driver's output directory before running it, and provide stdin from `/dev/null`.
 Build the driver and run it as separate steps; do not let a failed build rerun an older driver.
 User-mode networking can reach the host machine, so set `virtualisation.restrictNetwork = true` and assert that the lab is talking to its own service.
+Never bind-mount a mock over a Coreutils executable (even in a private mount namespace): multi-call Coreutils resolves commands such as `sleep`, `rm`, `uname`, and `cat` to the same binary, so a mock can recurse into itself and exhaust host memory. Inspect paths with `readlink -f` and place mocks in a temporary directory first on `PATH` instead.
 Confirm that the VM runs the project's configuration, not defaults, before treating a pass as evidence.
 Keep VMs small and sized only for the changed behavior.
 
