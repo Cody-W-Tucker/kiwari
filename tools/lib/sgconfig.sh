@@ -5,7 +5,8 @@ kiwari_project_root() {
 kiwari_cache_dir() {
   local dir=${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}/kiwari/sgconfig
   if ! mkdir -p "$dir" 2>/dev/null || [ ! -w "$dir" ]; then
-    dir=$(mktemp -d -t kiwari-sgconfig.XXXXXX)
+    echo "kiwari: cannot write sgconfig cache directory: $dir" >&2
+    return 1
   fi
   echo "$dir"
 }
