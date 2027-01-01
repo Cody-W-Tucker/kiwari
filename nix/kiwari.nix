@@ -54,6 +54,7 @@ in
   skillDirs = lib.concatStringsSep " " (lib.attrValues skills);
   modelInvocableSkills = [
     "kiwari-invariants"
+    "kiwari-nix"
     "kiwari-report-issue"
     "kiwari-request-feature"
   ];

@@ -56,4 +56,4 @@ A turn check runs only in a flake project whose files or Nix state changed; the 
 
 ## Shared skills and daemon
 
-The module exposes Kiwari's skills and the No Mistakes skill for the system configuration to install; it does not write them into a harness by itself. On Linux it runs the No Mistakes daemon as a user service, and a switch to a newer No Mistakes version restarts the daemon, interrupting any pipeline run in flight.
+The module exposes Kiwari's skills and the No Mistakes skill for the system configuration to install; it does not write them into a harness by itself. The bundle includes the model-invocable kiwari-nix skill, so a working agent can load Nix guidance without an operator invoking a skill. On Linux it runs the No Mistakes daemon as a user service, and a switch to a newer No Mistakes version restarts the daemon, interrupting any pipeline run in flight.

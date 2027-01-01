@@ -7,6 +7,7 @@ flowchart LR
   change["Changed paths"] -->|"compiled, linted and evaluated by"| static["Deterministic checks<br/>turn check, flake checks, lint"]
   change -->|"touches a declared experience"| needs["Recorded needs<br/>experience and components"]
   needs -->|"names what to drive"| verify["Verify skill<br/>choose scenario"]
+  verify -->|"loads for NixOS evaluation, closure audit and packaging"| nixskill["kiwari-nix skill<br/>model-invocable, same bundle"]
   verify -->|"drives the real VM, browser, client or model"| surface["User path<br/>server, site, automation, library"]
   surface -->|"output recorded in the change"| evidence["Evidence<br/>what ran, observed and missed"]
   pipeline["Pipeline test step"] -->|"runs changed-path scenarios"| verify
@@ -19,6 +20,7 @@ flowchart LR
 | --- | --- | --- |
 | Deterministic checks | End-of-turn evaluation, flake checks, nib, lint rules, Nix evaluation lint and workflow pipe checks carry what a tool can prove. | [Lint runner](../../tools/lint/) · [Turn check](../../tools/turn-check/) · [Root flake](../../flake.nix) |
 | Verify skill | Operator-invoked guide chooses the scenario for the user path and wires it into flake checks or the pipeline test step. | [Verify skill](../../skills/kiwari-verify/) |
+| Nix guidance skill | Model-invocable skill for NixOS evaluation, derivation and closure audits, packaging and evaluation profiling. The verify skill loads it for NixOS changes instead of carrying its own copies. | [Nix skill](../../skills/kiwari-nix/) |
 | Needs and coverage | Declared experiences name the components and locations a change affects, so verification starts from the person's path. | [Needs module](https://github.com/Cody-W-Tucker/kintsugi) · [Unused tool](../../tools/unused/) |
 | No-automated-tests rules | Hint rules discourage new test suites in Python, JavaScript, TypeScript and TSX; a Kintsugi workaround probe is the exception. Go, Elixir and shell have no such rule. | [Shared rules](../../checks/rules/) |
 | Stateful model runs | The Tear integration offers seeded, overlapping action models with replay tokens for stateful roots. Outside calls fail on purpose, and a pass counts which actions ran and succeeded. | [Tear integration](../../integrations/tear/) |
@@ -29,7 +31,7 @@ Deterministic checks handle what a tool can prove; a user-facing change is drive
 
 - **What goes in:** changed paths, declared needs and Kintsugi workarounds, and pipeline test instructions.
 - **What comes out:** one scenario per affected path (VM, browser, sample run, caller program or Tear model), with evidence in the change.
-- **Who uses it:** agent chooses and wires it, pipeline runs it, writing agent never verifies its change.
+- **Who uses it:** agent chooses and wires it, pipeline runs it, writing agent never verifies its change. Working agents also load kiwari-nix directly for day-to-day Nix work, outside a verify session.
 - **What it relies on:** `nix flake check`, declared experience, Tear package for stateful roots, and a stand-in that follows the service's documentation; model evidence names what ran only against a stand-in.
 - **What you can change:** scenario and layer; fast checks in flake, slow in pipeline test, redundant tests deleted with it.
 

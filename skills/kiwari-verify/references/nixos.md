@@ -13,42 +13,11 @@ Use this reference when a project declares NixOS or Home Manager systems.
 
 Prefer evaluation for one setting; use a closure audit when wiring, inputs, or services may change host-wide consequences.
 
-## Evaluate the merged configuration
+## Evaluate and audit with kiwari-nix
 
-The module system evaluates modules together. It does not execute imports as sequential assignments.
-Search finds definitions, but only evaluation decides what a host gets.
+Module merge semantics and the derivation and closure audit are single-sourced in the `kiwari-nix` skill, which ships in the same bundle. Load `kiwari-nix` by name: its NixOS modules and review reference covers evaluating merged configuration, and its derivation and closure audit reference covers auditing before changing wiring, inputs, or services. Report the baseline, changed leaves or packages, tool exit status, and unexpected drift.
 
-```bash
-nix eval --json ".#nixosConfigurations.<host>.config.<option>"
-```
-
-Use module-system primitives when merge semantics matter, including `lib.mkIf`, `lib.mkMerge`, `lib.mkBefore`, `lib.mkAfter`, and `lib.mkForce`.
-Remember that lists and attribute sets merge according to their option types; a later-looking definition does not necessarily replace an earlier one.
-Use `lib.mkDefault` for a lower-priority default and `lib.mkForce` only when overriding competing definitions is intended.
-Do not read merged `config` values in top-level `let` bindings unless the evaluation rules are understood; this can create recursion or surprising laziness.
-Distinguish `options` (the declared option schema) from `config` (the merged values).
-Nix evaluation is lazy, so evaluating one path does not establish that unrelated parts evaluate or build.
-Avoid import-from-derivation in checks unless necessary; they can build during evaluation and hide dependencies.
-
-## Audit derivation and closure changes
-
-Before changing wiring, inputs, or services, compare the host derivation against a baseline such as the merge base.
-Use a derivation diff to explain what changed without building, then compare closures when package drift or rebuild size matters.
-Where `nix-diff` and `nvd` are not on the path, run them through `nix shell nixpkgs#nix-diff nixpkgs#nvd --command ...`.
-
-```bash
-host=<host>
-attr="nixosConfigurations.$host.config.system.build.toplevel"
-base="git+file://$PWD?rev=$(git rev-parse <baseline>)#$attr"
-old=$(nix eval --raw "$base.drvPath")
-new=$(nix eval --raw ".#$attr.drvPath")
-out=$(mktemp)
-nix-diff --color never --skip-already-compared --squash-text-diff --context 2 "$old" "$new" > "$out"
-```
-
-Read the diff tree from its root to the leaves and check that each leaf follows from the request.
-For built closure differences, build each output to a temporary path and run `nvd diff <old-path> <new-path>`.
-Report the baseline, changed leaves or packages, tool exit status, and unexpected drift.
+Distinguish `options` (the declared option schema) from `config` (the merged values). Nix evaluation is lazy, so evaluating one path does not establish that unrelated parts evaluate or build. Avoid import-from-derivation in checks unless necessary; they can build during evaluation and hide dependencies.
 
 ## Build a small VM lab
 
@@ -69,6 +38,7 @@ Use the project's real modules or whole host configuration; add stand-ins only f
 Create the driver's output directory before running it, and provide stdin from `/dev/null`.
 Build the driver and run it as separate steps; do not let a failed build rerun an older driver.
 User-mode networking can reach the host machine, so set `virtualisation.restrictNetwork = true` and assert that the lab is talking to its own service.
+Never bind-mount a mock over a Coreutils executable (even in a private mount namespace): multi-call Coreutils resolves commands such as `sleep`, `rm`, `uname`, and `cat` to the same binary, so a mock can recurse into itself and exhaust host memory. Inspect paths with `readlink -f` and place mocks in a temporary directory first on `PATH` instead.
 Confirm that the VM runs the project's configuration, not defaults, before treating a pass as evidence.
 Keep VMs small and sized only for the changed behavior.
 
