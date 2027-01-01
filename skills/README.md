@@ -6,7 +6,9 @@ This directory holds the agent skills Kiwari ships. Projects receive them throug
 
 | Skill | Invoked by | Purpose |
 | --- | --- | --- |
+| `kiwari-start` | Operator | Starts a new project from a Kiwari template in an empty directory and verifies the first dev shell. |
 | `kiwari-bootstrap` | Operator | Wires Kiwari into a project, fits lessons, accounts for comments and tests, and offers integrations. |
+| `kiwari-migrate` | Operator | Moves a legacy Playbook project to Kiwari, reviews the staged rename, and switches required GitHub checks in order. |
 | `kiwari-update` | Operator | Moves a project to a newer Kiwari version and fixes what it reports. |
 | `kiwari-verify` | Operator | Chooses and builds the checks that prove user-facing behavior in a project. |
 | `kiwari-report-issue` | Model | Offers to file a Kiwari bug when Kiwari caused friction. |

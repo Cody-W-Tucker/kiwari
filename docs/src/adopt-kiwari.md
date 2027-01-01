@@ -26,7 +26,7 @@ flowchart LR
 | Baseline declaration | `checks/kiwari.yml` names the languages and records each switched-off rule with a reason. | [Rule manager](../../tools/rules/) |
 | Shared rules and instructions | Rules, shared instructions and tools run from the locked Kiwari; project rules live in `checks/rules/`. | [Shared rules](../../checks/rules/) · [Agent instructions](../../starter/agents/) |
 | Upgrade | Moving the `kiwari` lock delivers changes; the update skill reconciles off rules and new findings. | [Update skill](../../skills/kiwari-update/) |
-| Old-name rename | A clean-tree run renames the input, checks file, workflows, commands and options, stages them, and lists what remains; a foreign input, or a flake declaring both inputs, is left alone. | [Migrate tool](../../tools/migrate/) |
+| Old-name rename | A clean-tree run renames the input, checks file, workflows, commands and options, stages them, and lists what remains; the migrate skill then guides review and the protection switch after CI. A foreign input, or a flake declaring both inputs, is left alone. | [Migrate tool](../../tools/migrate/) · [Migrate skill](../../skills/kiwari-migrate/) |
 | Comments and tests | Bootstrap accounts for each existing comment and test, keeping lasting reasons in decisions or Kintsugi workaround probes. | [Comment ledger](../../tools/comments/) |
 
 ## Bootstrap
