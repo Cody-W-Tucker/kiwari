@@ -80,6 +80,9 @@ case "$1" in
     fi
     echo "Initializing $2 template in current directory..."
     nix flake init --template "${TEMPLATE_BASE}#$2"
+    if [ "$2" = blood ]; then
+      nix flake update kiwari --flake path:.
+    fi
     echo "Initialized $2 project!"
     echo "Run: direnv allow"
     ;;
@@ -91,6 +94,9 @@ case "$1" in
     fi
     echo "Creating new $2 project in $3..."
     nix flake new --template "${TEMPLATE_BASE}#$2" "$3"
+    if [ "$2" = blood ]; then
+      (cd -- "$3" && nix flake update kiwari --flake path:.)
+    fi
     echo "Created $2 project in $3"
     echo "Run: cd $3 && direnv allow"
     ;;

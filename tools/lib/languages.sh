@@ -2,6 +2,7 @@ language_for_extension() {
   case "$1" in
     nix) echo nix ;;
     sh | bash) echo bash ;;
+    blood) echo blood ;;
     ts | mts | cts) echo typescript ;;
     tsx) echo tsx ;;
     js | mjs | cjs | jsx) echo javascript ;;

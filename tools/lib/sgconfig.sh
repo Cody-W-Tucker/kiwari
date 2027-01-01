@@ -5,8 +5,7 @@ kiwari_project_root() {
 kiwari_cache_dir() {
   local dir=${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}/kiwari/sgconfig
   if ! mkdir -p "$dir" 2>/dev/null || [ ! -w "$dir" ]; then
-    dir=${TMPDIR:-/tmp}/kiwari-sgconfig-$(id -u)
-    mkdir -p "$dir"
+    dir=$(mktemp -d -t kiwari-sgconfig.XXXXXX)
   fi
   echo "$dir"
 }
@@ -23,6 +22,7 @@ kiwari_baseline_sgconfig() {
   done)
   key=$({
     echo "$KIWARI_RULES"
+    echo "$KIWARI_LANGUAGES"
     printf 'baseline %s\n' "${baseline[@]}"
     printf 'local %s\n' "${dirs[@]}"
   } | sha256sum | cut -c1-16)
@@ -36,10 +36,11 @@ kiwari_baseline_sgconfig() {
       install -Dm644 "$file" "$work/rules/${file#"$KIWARI_RULES"/}"
     done
     {
+      echo "$KIWARI_LANGUAGES"
       echo 'ruleDirs:'
-      echo "  - $dir/rules"
+      jq -nr --arg path "$dir/rules" '"  - " + ($path | tojson)'
       for file in "${dirs[@]}"; do
-        [ -n "$file" ] && echo "  - $file"
+        [ -n "$file" ] && jq -nr --arg path "$file" '"  - " + ($path | tojson)'
       done
     } >"$work/sgconfig.yml"
     mv -T "$work" "$dir" 2>/dev/null || rm -rf "$work"
@@ -49,23 +50,27 @@ kiwari_baseline_sgconfig() {
 
 kiwari_sgconfig() {
   local root rules config
+  sg_args=(--custom-languages allow --config)
   root=$(kiwari_project_root)
   rules="$root/checks/rules"
-  if [ -f "$root/checks/kiwari.yml" ]; then
-    (cd "$root" && kiwari_baseline_sgconfig "$root")
+  if [ -f "$root/checks/kiwari.yml" ] ||
+    { [ -d "$rules/blood" ] && cmp -s "$root/checks/sgconfig.yml" "$KIWARI_LOCAL_SGCONFIG"; }; then
+    config=$(cd "$root" && kiwari_baseline_sgconfig "$root")
   elif [ -f "$root/checks/sgconfig.yml" ]; then
     if [ -d "$rules" ]; then
-      echo "$root/checks/sgconfig.yml"
+      sg_args=(--config)
+      config=$root/checks/sgconfig.yml
     else
-      echo "$KIWARI_EMPTY_SGCONFIG"
+      config=$KIWARI_EMPTY_SGCONFIG
     fi
   elif [ -z "$(rule_files "$rules")" ] || diff -rq "$rules" "$KIWARI_RULES" >/dev/null 2>&1; then
-    echo "$KIWARI_SGCONFIG"
+    config=$KIWARI_SGCONFIG
   else
     config=$(mktemp -t kiwari-sgconfig.XXXXXX.yml)
-    printf 'ruleDirs:\n  - %s\n  - %s\n' "$KIWARI_RULES" "$rules" >"$config"
-    echo "$config"
+    jq -n --arg base "$KIWARI_RULES" --arg local "$rules" -r '"ruleDirs: " + ([$base, $local] | tojson)' >"$config"
+    echo "$KIWARI_LANGUAGES" >>"$config"
   fi
+  sg_args+=("$config")
 }
 
 kiwari_check_declaration() {
@@ -143,8 +148,9 @@ kiwari_check_rules() {
   done < <(rule_files "$rules")
   if [ "$enabled" -eq 1 ] && [ -d "$tests" ]; then
     config=$(mktemp -t kiwari-sgtest.XXXXXX.yml)
-    printf 'ruleDirs:\n  - %s\ntestConfigs:\n  - testDir: %s\n' "$rules" "$tests" >"$config"
-    if ! output=$(ast-grep test --skip-snapshot-tests --config "$config" 2>&1); then
+    jq -nr --arg rules "$rules" --arg tests "$tests" '"ruleDirs: " + ([$rules] | tojson) + "\ntestConfigs: " + ([{testDir: $tests}] | tojson)' >"$config"
+    echo "$KIWARI_LANGUAGES" >>"$config"
+    if ! output=$(ast-grep test --custom-languages allow --skip-snapshot-tests --config "$config" 2>&1); then
       if ! grep -q 'No test cases were run' <<<"$output" || grep -q 'matched no rule' <<<"$output"; then
         printf '%s\n' "$output" >&2
         echo "A rule in checks/rules no longer passes its tests in checks/tests. Fix the rule or the cases; a test whose rule was deleted goes with it." >&2
@@ -153,7 +159,7 @@ kiwari_check_rules() {
     fi
     snapshotted=$(find "$tests/__snapshots__" -maxdepth 1 -type f -name '*-snapshot.yml' 2>/dev/null |
       sed 's|.*/||; s/-snapshot\.yml$//; s/[][\\.^$*+?(){}|]/\\&/g' | paste -sd '|' -)
-    if [ -n "$snapshotted" ] && ! output=$(ast-grep test --config "$config" --filter "^($snapshotted)$" 2>&1); then
+    if [ -n "$snapshotted" ] && ! output=$(ast-grep test --custom-languages allow --config "$config" --filter "^($snapshotted)$" 2>&1); then
       printf '%s\n' "$output" >&2
       echo "A rule's output no longer matches its snapshot in checks/tests/__snapshots__. Fix the rule, or, when the new output is right, update the snapshot with ast-grep test --config $config --update-all." >&2
       status=1

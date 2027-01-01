@@ -1,5 +1,7 @@
 cd "$KIWARI_CHECKS"
-ast-grep test --skip-snapshot-tests
+config=$(mktemp --suffix=.yml)
+printf 'ruleDirs:\n  - %s/rules\ntestConfigs:\n  - testDir: %s/tests\n%s\n' "$PWD" "$PWD" "$KIWARI_LANGUAGES" >"$config"
+ast-grep test --custom-languages allow --config "$config" --skip-snapshot-tests
 status=0
 while read -r file; do
   if [ -z "$(rule_meta "$file" lesson)" ]; then

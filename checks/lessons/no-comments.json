@@ -11,6 +11,7 @@
   "reviewed": "2026-12-02",
   "mechanism": [
     "checks/rules/bash/no-comments-bash.yml",
+    "checks/rules/blood/no-comments-blood.yml",
     "checks/rules/javascript/no-comments-javascript.yml",
     "checks/rules/nix/no-comments-nix.yml",
     "checks/rules/tsx/no-comments-tsx.yml",

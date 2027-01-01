@@ -15,7 +15,8 @@ case "$command" in
     if [ "$#" -eq 0 ]; then
       set -- .
     fi
-    { ast-grep scan --config "$(kiwari_sgconfig)" --json=stream "$@" 2>/dev/null || true; } |
+    kiwari_sgconfig
+    { ast-grep scan "${sg_args[@]}" --json=stream -- "$@" 2>/dev/null || true; } |
       jq -s '
         sort_by(.file, .range.start.line)
         | to_entries
