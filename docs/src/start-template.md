@@ -4,7 +4,8 @@ Each template copies a Nix flake dev shell, the Kiwari tools from the lock and a
 
 ```mermaid
 flowchart LR
-  you(["You"]) -->|"pick a template identifier"| reg["Template registry<br/>12 templates"]
+  you(["You"]) -->|"starts a new project with the start skill"| start["Start skill<br/>pick, copy, verify first shell"]
+  start -->|"pick a template identifier"| reg["Template registry<br/>12 templates"]
   reg -->|"copies a directory verbatim"| proj["New project<br/>flake, agent file, pipeline"]
   proj -->|"first dev shell runs its open hook"| open["Open hook<br/>links skills, names languages, writes baseline"]
   open -->|"writes its baseline declaration"| proj
@@ -17,6 +18,7 @@ flowchart LR
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
 | Template registry | One table maps each identifier to a directory and names the set `nix flake init` can copy. | [Template registry](../../nix/templates.nix) |
+| Start skill | Operator-invoked guide picks a template for an empty directory, copies or initializes it, and verifies the first shell, doctor and flake check. | [Start skill](../../skills/kiwari-start/) |
 | Starter templates | Each directory holds a flake, starter agent file, pipeline config and `.envrc`; ten also hold a pinned lock. Astro and NixOS VPS hold none, so their projects start on current versions. | [Starter templates](../../src/) |
 | Dev-shell baseline | The shell carries the Kiwari tools; its first run links skills and writes the language baseline. | [Tools package](../../tools/tools/) · [Open hook](../../tools/open/) · [Lint runner](../../tools/lint/) |
 | Site initializers | Astro and Next.js add an init command that scaffolds the site and installs extra skills without overwriting existing files. | [Astro template](../../src/astro/) · [Next.js template](../../src/nextjs/) |
