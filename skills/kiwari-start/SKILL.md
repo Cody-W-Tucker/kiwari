@@ -22,7 +22,7 @@ For an existing empty directory, run `nix run github:Cody-W-Tucker/kiwari -- ini
 
 ## Verify the first shell
 
-1. Work from the new root. Read `AGENTS.md`, `flake.nix` and `.no-mistakes.yaml`. Initialize Git for a standalone project and stage the reviewed template files so Nix sees them. Keep the supplied lock when present.
+1. Work from the new root. Read `AGENTS.md` if present, `flake.nix` and `.no-mistakes.yaml`. Initialize Git for a standalone project and stage the reviewed template files so Nix sees them. Keep the supplied lock when present.
 2. Enter `nix develop` interactively so the shell hook runs. Check that `checks/kiwari.yml` covers the intended languages and inspect the skill links under `.agents/skills` and `.claude/skills`.
 3. For a requested Astro or Next.js site, run `astro-init` or `nextjs-init` respectively in that shell. Follow the template instructions and exercise the generated site.
 4. Run `kiwari doctor`. Review `git status --short` and stage intended source and configuration changes, including a newly generated lock. Keep secrets and local links out of Git. Run `nix flake check`.
