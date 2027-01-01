@@ -1,0 +1,6 @@
+commands:
+  format: nix fmt
+  lint: nix flake check
+
+ci:
+  rebase_behind: true

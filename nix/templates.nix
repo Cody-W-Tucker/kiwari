@@ -8,6 +8,7 @@ let
       {
         api = "HTTP API from an OpenAPI contract, with a Go server and a systemd service";
         astro = "Astro development environment";
+        blood = "Native Blood command-line application with a pinned compiler";
         bun = "Bun development environment";
         elixir = "Elixir development environment";
         empty = "Empty dev template that you can customize at will";
