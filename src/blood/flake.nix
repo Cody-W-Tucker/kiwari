@@ -101,6 +101,7 @@
             packages = [
               blood
               pkgs.clang
+              pkgs.git
               inputs.kiwari.packages.${system}.tools
             ];
 
