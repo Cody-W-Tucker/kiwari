@@ -22,7 +22,7 @@ Keep `README.md`, `index.md` and `SUMMARY.md` aligned with these questions. Leav
 - Check templates against `nix/templates.nix` and `src/*/flake.nix`. Template identifiers are not shell names.
 - Check adoption and upgrades against `skills/kiwari-bootstrap`, `skills/kiwari-update`, `tools/comments/` and `tools/doctor/doctor.sh`.
 - Check harness wiring against `nix/home-manager/default.nix`, `harness/harness/` and `harness/agent-shell/`.
-- Check delivery, protection and scheduled updates against `starter/agents/AGENTS.md` and `.github/workflows/`.
+- Check protection and scheduled updates against `.github/workflows/`.
 - Check verification against `skills/kiwari-verify/SKILL.md`.
 - Check unused code against `tools/unused/unused.sh`. Needs, coverage and workarounds are Kintsugi's; name them and link there.
 - Check integrations against `integrations/*/integration.json`.
