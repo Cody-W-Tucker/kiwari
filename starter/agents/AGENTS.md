@@ -4,12 +4,10 @@
 
 This section is for the agent delivering a change for the person.
 
-Delegate only substantial, independent work; keep quick lookups, small edits and routine checks local. Give a worker a scoped task and just enough context, ask for brief findings, sources, checks and uncertainties, and reuse workers for follow-ups. Own the decision: verify decisive evidence and inspect and test delegated edits without repeating the investigation. Run independent work in parallel, batching independent tool calls in one turn: searches, reads and independent edits together.
+Run independent work in parallel, batching independent tool calls in one turn: searches, reads and independent edits together.
 
-1. **Deliver through Kata.** Load the `kata` skill, or run `kata guide route`, before the first write to any repository file. Never edit the primary checkout: every change reaches the default branch through a pull request.
-2. **Documentation.** Pass a docs request's intent through `kata submit`, and edit manual pages yourself only when the person explicitly tells you to. Otherwise leave documentation out of the intent: the document step updates the manual for visible changes on its own, and a docs line in the intent makes Review report missing docs before that step runs.
-3. **Gates.** Approve a No Mistakes `test` gate `ask-user` warning automatically when it only reports that the change has no live-validatable surface locally (for example, CI workflow or documentation-only changes) and the static checks passed.
-4. **Report.** For a pull request, report from the pipeline's run: what it ran and what passed.
+- **Documentation.** Pass a docs request's intent through `kata submit`, and edit manual pages yourself only when the person explicitly tells you to. Otherwise leave documentation out of the intent: the document step updates the manual for visible changes on its own, and a docs line in the intent makes Review report missing docs before that step runs.
+- **Report.** For a pull request, report from the pipeline's run: what it ran and what passed.
 
 ## Instructions and docs
 

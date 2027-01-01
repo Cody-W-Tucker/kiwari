@@ -1,6 +1,6 @@
 # kiwari
 
-Before editing, read [the shared instructions](starter/agents/AGENTS.md) for checks, delivery and reporting. This repository owns that file. Run its tools as `nix run . -- <command>` and use `nix develop . --command <command>` without loading `.envrc`. The Document step is the only writer of documentation: `docs/src/`, `README.md` files and skill text that a change makes false. Edit a skill yourself only when the request is about that skill. Document and Review run `nix run . -- docs rules`.
+Before editing, read [the shared instructions](starter/agents/AGENTS.md) for checks, documentation and reporting. This repository owns that file. Run its tools as `nix run . -- <command>` and use `nix develop . --command <command>` without loading `.envrc`. The Document step is the only writer of documentation: `docs/src/`, `README.md` files and skill text that a change makes false. Edit a skill yourself only when the request is about that skill. Document and Review run `nix run . -- docs rules`.
 
 A folder's `README.md` tells a person what the folder does. Its `AGENTS.md`, where present, tells an agent only what it needs when editing there: conventions, invariants, verification, and gotchas. Read it first.
 
