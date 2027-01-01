@@ -3,12 +3,29 @@ kiwari_project_root() {
 }
 
 kiwari_cache_dir() {
-  local dir=${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}/kiwari/sgconfig
-  if ! mkdir -p "$dir" 2>/dev/null || [ ! -w "$dir" ]; then
-    echo "kiwari: cannot write sgconfig cache directory: $dir" >&2
-    return 1
+  local dir=${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}/kiwari/sgconfig tmpdir
+  kiwari_cache=
+  if [ -n "${kiwari_cache_dir_fallback:-}" ]; then
+    kiwari_cache=$kiwari_cache_dir_fallback
+    return 0
   fi
-  echo "$dir"
+  if mkdir -p "$dir" 2>/dev/null && [ -w "$dir" ]; then
+    kiwari_cache=$dir
+    return 0
+  fi
+  echo "kiwari: cannot write sgconfig cache directory: $dir; using a temporary cache" >&2
+  kiwari_cache_dir_fallback=
+  for tmpdir in "${TMPDIR:-/tmp}" /tmp; do
+    [ -n "$tmpdir" ] && [ -d "$tmpdir" ] && [ -w "$tmpdir" ] || continue
+    if kiwari_cache_dir_fallback=$(mktemp -d "$tmpdir/kiwari-sgconfig.XXXXXX" 2>/dev/null) &&
+      [ -n "$kiwari_cache_dir_fallback" ] && [ -d "$kiwari_cache_dir_fallback" ] && [ -w "$kiwari_cache_dir_fallback" ]; then
+      break
+    fi
+    kiwari_cache_dir_fallback=
+  done
+  [ -n "$kiwari_cache_dir_fallback" ] || return 1
+  trap '[ -z "${kiwari_cache_dir_fallback:-}" ] || rm -rf -- "$kiwari_cache_dir_fallback"' EXIT
+  kiwari_cache=$kiwari_cache_dir_fallback
 }
 
 kiwari_baseline_sgconfig() {
@@ -27,14 +44,27 @@ kiwari_baseline_sgconfig() {
     printf 'baseline %s\n' "${baseline[@]}"
     printf 'local %s\n' "${dirs[@]}"
   } | sha256sum | cut -c1-16)
-  cache=$(kiwari_cache_dir)
+  kiwari_baseline_config=
+  kiwari_cache_dir || return 1
+  cache=$kiwari_cache
+  [ -n "$cache" ] && [ -d "$cache" ] && [ -w "$cache" ] || return 1
   dir=$cache/$key
   if [ ! -f "$dir/sgconfig.yml" ]; then
-    work=$(mktemp -d "$cache/.$key.XXXXXX")
-    mkdir -p "$work/rules"
+    work=$(mktemp -d "$cache/.$key.XXXXXX") || return 1
+    if [ -z "$work" ] || [ ! -d "$work" ]; then
+      [ -z "$work" ] || rm -rf -- "$work"
+      return 1
+    fi
+    mkdir -p "$work/rules" || {
+      rm -rf -- "$work"
+      return 1
+    }
     for file in "${baseline[@]}"; do
       [ -n "$file" ] || continue
-      install -Dm644 "$file" "$work/rules/${file#"$KIWARI_RULES"/}"
+      install -Dm644 "$file" "$work/rules/${file#"$KIWARI_RULES"/}" || {
+        rm -rf -- "$work"
+        return 1
+      }
     done
     {
       echo "$KIWARI_LANGUAGES"
@@ -43,20 +73,30 @@ kiwari_baseline_sgconfig() {
       for file in "${dirs[@]}"; do
         [ -n "$file" ] && jq -nr --arg path "$file" '"  - " + ($path | tojson)'
       done
-    } >"$work/sgconfig.yml"
-    mv -T "$work" "$dir" 2>/dev/null || rm -rf "$work"
+    } >"$work/sgconfig.yml" || {
+      rm -rf -- "$work"
+      return 1
+    }
+    mv -T "$work" "$dir" 2>/dev/null || rm -rf -- "$work"
   fi
-  echo "$dir/sgconfig.yml"
+  [ -n "$dir" ] && [ -f "$dir/sgconfig.yml" ] || return 1
+  kiwari_baseline_config=$dir/sgconfig.yml
 }
 
 kiwari_sgconfig() {
-  local root rules config
+  local root rules config previous_pwd status=0
   sg_args=(--custom-languages allow --config)
   root=$(kiwari_project_root)
   rules="$root/checks/rules"
   if [ -f "$root/checks/kiwari.yml" ] ||
     { [ -d "$rules/blood" ] && cmp -s "$root/checks/sgconfig.yml" "$KIWARI_LOCAL_SGCONFIG"; }; then
-    config=$(cd "$root" && kiwari_baseline_sgconfig "$root")
+    previous_pwd=$PWD
+    cd "$root" || return 1
+    kiwari_baseline_sgconfig "$root" || status=$?
+    cd "$previous_pwd" || return 1
+    [ "$status" -eq 0 ] || return 1
+    config=$kiwari_baseline_config
+    [ -n "$config" ] && [ -f "$config" ] || return 1
   elif [ -f "$root/checks/sgconfig.yml" ]; then
     if [ -d "$rules" ]; then
       sg_args=(--config)

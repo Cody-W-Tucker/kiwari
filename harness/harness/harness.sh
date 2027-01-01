@@ -407,7 +407,7 @@ diagnose() {
       exit 0
     fi
     if [ -f checks/kiwari.yml ] || [ -f checks/sgconfig.yml ] || [ -d checks/rules ]; then
-      kiwari_sgconfig
+      kiwari_sgconfig || exit 1
     elif [ -f sgconfig.yml ]; then
       sg_args=(--config "$root/sgconfig.yml")
     else
