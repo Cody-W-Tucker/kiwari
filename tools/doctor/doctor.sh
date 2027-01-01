@@ -134,7 +134,7 @@ if [ -f AGENTS.md ]; then
   done
   delivery=$(delivery_lines AGENTS.md | cut -f1 | paste -sd, | sed 's/,/, /g')
   if [ -n "$delivery" ]; then
-    note "instructions delivery" "AGENTS.md gives delivery steps on line(s) $delivery. Delivery belongs to the shared instructions and the kata skill, and a pipeline step reading this file cannot tell those lines are not for it. Delete them, or start the paragraph with \"When you start a change for the person:\" as kiwari agents rules says."
+    note "instructions delivery" "AGENTS.md gives delivery steps on line(s) $delivery. Delivery belongs to the kata skill, and a pipeline step reading this file cannot tell those lines are not for it. Delete them, or start the paragraph with \"When you start a change for the person:\" as kiwari agents rules says."
   fi
 fi
 

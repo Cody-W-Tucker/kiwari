@@ -7,7 +7,7 @@ Usage: kiwari agents show
        kiwari agents layers [--global FILE]... [PATH]
 
 show   Print the shared instructions of the Kiwari version this project runs:
-       checks, decisions, the delivery route and reporting. Inside a No Mistakes
+       checks, documentation, decisions and reporting. Inside a No Mistakes
        pipeline step it leaves out "## Making changes", which is for the agent
        delivering the change.
 init   Point a new project's AGENTS.md at show. Does nothing once "## Kiwari"

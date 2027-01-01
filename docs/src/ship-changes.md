@@ -30,7 +30,7 @@ flowchart TB
 
 | Part | How it's set up now | Lives in |
 | --- | --- | --- |
-| Kata delivery | Kata owns starting work, submitting, monitoring and landing. Kiwari only points agents to it and supplies the protection check Kata calls for the reviewed head. | [Shared agent instructions](../../starter/agents/AGENTS.md) |
+| Kata delivery | Kata owns starting work, submitting, monitoring and landing. Kiwari supplies only the protection check Kata calls for the reviewed head. | Outside Kiwari |
 | Pipeline config | This repository's config runs its flake checks as lint and formatting as format. The starter snippet adds the document and review instructions. | [Pipeline config](../../.no-mistakes.yaml) · [Document snippet](../../starter/no-mistakes-docs.yaml) |
 | PR gate and Verify | The gate requires a No Mistakes run, with named automation authors exempt. The generated caller runs Verify on pull requests into the default branch and on pushes to it. | [PR gate](../../.github/workflows/pr-gate.yml) · [Verify workflow](../../.github/workflows/verify.yml) · [PR caller](../../starter/github/pr-workflow.yml) |
 | Protection | `kiwari protect` previews, checks or installs the required checks and rules, and checks they passed on given heads. The protection workflow audits the same rules. | [Kiwari CLI](../../tools/kiwari/) · [Protection workflow](../../.github/workflows/protection.yml) · [Audit caller](../../starter/github/audit-workflow.yml) |
