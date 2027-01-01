@@ -7,3 +7,5 @@
 *.o
 *.obj
 /hello
+.agents/skills/blood
+.claude/skills/blood

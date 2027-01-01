@@ -108,6 +108,9 @@
 
             shellHook = ''
               ${inputs.kiwari.packages.${system}.tools}/bin/kiwari open bash nix
+              mkdir -p .agents/skills .claude/skills
+              ln -sfnT ${blood}/bin/share/skill .agents/skills/blood
+              ln -sfnT ${blood}/bin/share/skill .claude/skills/blood
             '';
           };
         }
