@@ -10,7 +10,7 @@ Stage new files with `git add` first so the flake sees them.
 
 - **`origin/main`** shows the full branch diff for any host from any machine. Prefer it in a worktree.
 - **`HEAD`** shows only uncommitted changes.
-- **`/run/current-system`** includes commits not yet activated and applies only to the current host.
+- **`/run/current-system`** reflects only the currently activated system, so it lags builds not yet activated, and applies only to the current host.
 
 ```bash
 host=<host>

@@ -14,6 +14,7 @@ This directory holds the agent skills Kiwari ships. Projects receive them throug
 | `kiwari-report-issue` | Model | Offers to file a Kiwari bug when Kiwari caused friction. |
 | `kiwari-request-feature` | Model | Offers to send a proven lesson or improvement back upstream. |
 | `kiwari-invariants` | Model | Names project-only states and rules, then protects each with the smallest type, guard or check. |
+| `kiwari-nix` | Model | Covers NixOS and Home Manager module semantics, derivation and closure diffs, Nix packaging, and evaluation profiling. |
 
 Each skill directory has a `SKILL.md` and optional `references/` guides. `submission.md` holds the shared issue submission procedure for the report and feature-request skills. Those two skills follow the GitHub issue templates in `.github/ISSUE_TEMPLATE/`.
 
