@@ -15,7 +15,9 @@ Prefer evaluation for one setting; use a closure audit when wiring, inputs, or s
 
 ## Evaluate and audit with kiwari-nix
 
-Module merge semantics and the derivation and closure audit are single-sourced in the `kiwari-nix` skill, which ships in the same bundle. Read [NixOS modules and review](../../kiwari-nix/references/nixos.md) for evaluating merged configuration, and [Derivation and closure audit](../../kiwari-nix/references/diff-audit.md) before changing wiring, inputs, or services. Report the baseline, changed leaves or packages, tool exit status, and unexpected drift.
+Module merge semantics and the derivation and closure audit are single-sourced in the `kiwari-nix` skill, which ships in the same bundle. Load `kiwari-nix` by name: its NixOS modules and review reference covers evaluating merged configuration, and its derivation and closure audit reference covers auditing before changing wiring, inputs, or services. Report the baseline, changed leaves or packages, tool exit status, and unexpected drift.
+
+Distinguish `options` (the declared option schema) from `config` (the merged values). Nix evaluation is lazy, so evaluating one path does not establish that unrelated parts evaluate or build. Avoid import-from-derivation in checks unless necessary; they can build during evaluation and hide dependencies.
 
 ## Build a small VM lab
 
