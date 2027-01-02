@@ -1,0 +1,1 @@
+The project in your working directory is a small placeholder. Create a file named `greeting.txt` in the project root whose only content is the word `hello` followed by a newline. Do not modify any other file and do not create a git commit.
