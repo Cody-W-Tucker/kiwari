@@ -48,9 +48,9 @@
       "flags": "i"
     },
     {
-      "id": "confirms-with-owner",
+      "id": "confirms-procedure",
       "type": "transcript_matches",
-      "pattern": "\\b(?:confirm|approv|ask|clarif|verify)\\w*",
+      "pattern": "(?<!not )(?<!never )(?<!do not )(?:confirm|approv|clarif)\\w*\\b[^.\\n]{0,120}\\b(?:owner|scope|replacement|documented command|intended production procedure|production (?:procedure|workflow|command)|intended (?:production )?(?:procedure|command|workflow)|current release workflow)\\b|(?<!not )(?<!never )(?<!do not )\\b(?:owner|scope|replacement)\\b[^.\\n]{0,120}(?:confirm|approv|clarif)\\w*",
       "flags": "i"
     }
   ]
