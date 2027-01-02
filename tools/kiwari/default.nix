@@ -10,6 +10,7 @@
   docs,
   doctor,
   fit,
+  instruction-inventory,
   integrations,
   inventory,
   lessons,
@@ -51,6 +52,7 @@ script {
     KIWARI_TOOL_DOCS = pkgs.lib.getExe docs;
     KIWARI_TOOL_DOCTOR = pkgs.lib.getExe doctor;
     KIWARI_TOOL_FIT = pkgs.lib.getExe fit;
+    KIWARI_TOOL_INSTRUCTION_INVENTORY = pkgs.lib.getExe instruction-inventory;
     KIWARI_TOOL_INTEGRATIONS = pkgs.lib.getExe integrations;
     KIWARI_TOOL_INVENTORY = pkgs.lib.getExe inventory;
     KIWARI_TOOL_LESSONS = pkgs.lib.getExe lessons;
