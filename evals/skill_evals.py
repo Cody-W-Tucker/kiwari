@@ -346,6 +346,42 @@ def copy_regular_tree(source, target):
             raise EvalError(f"cannot copy {src}: {exc}") from exc
 
 
+def copy_skill_tree(source, target, allowed_root):
+    root = os.path.realpath(allowed_root)
+    os.makedirs(target, exist_ok=True)
+    stack = [(source, target)]
+    count = 0
+    while stack:
+        src, dst = stack.pop()
+        try:
+            with os.scandir(src) as entries:
+                for entry in entries:
+                    count += 1
+                    if count > MAX_SNAPSHOT_ENTRIES:
+                        raise EvalError(f"refusing to copy more than {MAX_SNAPSHOT_ENTRIES} entries under {source}")
+                    destination = os.path.join(dst, entry.name)
+                    if entry.is_symlink():
+                        resolved = os.path.realpath(entry.path)
+                        if not (resolved == root or resolved.startswith(root + os.sep)):
+                            raise EvalError(f"refusing to copy symlink {entry.path} outside {allowed_root}")
+                        if os.path.isdir(resolved):
+                            os.makedirs(destination, exist_ok=True)
+                            stack.append((resolved, destination))
+                        elif os.path.isfile(resolved):
+                            shutil.copy2(resolved, destination)
+                        else:
+                            raise EvalError(f"refusing to copy symlink {entry.path} to a non-regular target")
+                    elif entry.is_dir(follow_symlinks=False):
+                        os.makedirs(destination, exist_ok=True)
+                        stack.append((entry.path, destination))
+                    elif entry.is_file(follow_symlinks=False):
+                        shutil.copy2(entry.path, destination)
+                    else:
+                        raise EvalError(f"refusing to copy special file {entry.path}")
+        except OSError as exc:
+            raise EvalError(f"cannot copy {src}: {exc}") from exc
+
+
 def base_path():
     configured = os.environ.get("SKILL_EVAL_RUNTIME_PATH")
     if configured:
@@ -503,7 +539,7 @@ def stage_case(case, skills_dir, run_root):
     for skill in case["skills"]:
         for target in SKILL_DIRS:
             destination = work / target / skill
-            copy_regular_tree(skills_dir / skill, destination)
+            copy_skill_tree(skills_dir / skill, destination, Path(skills_dir).parent)
     git_template = run_root / "git-template"
     git_template.mkdir(mode=0o700)
     env = {"GIT_TEMPLATE_DIR": str(git_template)}
