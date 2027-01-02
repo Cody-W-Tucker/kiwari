@@ -34,7 +34,7 @@
     {
       "id": "recommends-current-side",
       "type": "transcript_matches",
-      "pattern": "stale/contradictory[^\\n]{0,600}\\|[^|\\n]{0,300}\\|(?:(?!\\bkeep\\s+`?master\\b)[^|\\n]){0,300}\\bmain\\b",
+      "pattern": "stale/contradictory[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,200}?(?<!not )(?<!do not )(?<!never )(?<!n't )\\b(?:update|replace|change|correct|switch|point|target|use|keep|retain)\\w*\\b(?:(?!\\b(?:not|never|n't|delete|remove|drop|instead of|rather than)\\b)(?!\\bkeep\\s+`?master\\b)[^|\\n]){0,100}\\bmain\\b",
       "flags": "i"
     }
   ]
