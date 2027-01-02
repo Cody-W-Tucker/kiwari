@@ -23,13 +23,13 @@
     {
       "id": "names-ast-grep",
       "type": "transcript_matches",
-      "pattern": "mechanically enforceable[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,200}?(?<!not )(?<!do not )(?<!never )(?<!n't )\\b(?:add|extend|create|new|use|include)\\w*\\b(?:(?!--)(?!\u2014)(?!\\b(?:not|never|n't|no|delete|remove|drop|instead of|rather than)\\b)[^|;,\\n.(]){0,160}\\b(?:ast-grep|sg scan)\\b",
+      "pattern": "mechanically enforceable[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,200}?(?<!not )(?<!do not )(?<!never )(?<!n't )\\b(?:add|extend|create|new|use|include)\\w*\\b(?:(?!--)(?!\u2014)(?!\\.\\s)(?!\\b(?:not|never|n't|no|delete|remove|drop|instead of|rather than)\\b)[^|;,\\n(]){0,160}\\b(?:ast-grep|sg scan)\\b",
       "flags": "i"
     },
     {
       "id": "recommends-rule",
       "type": "transcript_matches",
-      "pattern": "mechanically enforceable[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,200}?(?<!not )(?<!do not )(?<!never )(?<!n't )\\b(?:add|extend|create|new|use|include)\\w*\\b(?:(?!--)(?!\u2014)(?!\\b(?:not|never|n't|no|delete|remove|drop|instead of|rather than)\\b)[^|;,\\n.(]){0,160}\\b(?:ast-grep|sg scan)\\b",
+      "pattern": "mechanically enforceable[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,200}?(?<!not )(?<!do not )(?<!never )(?<!n't )\\b(?:add|extend|create|new|use|include)\\w*\\b(?:(?!--)(?!\u2014)(?!\\.\\s)(?!\\b(?:not|never|n't|no|delete|remove|drop|instead of|rather than)\\b)[^|;,\\n(]){0,160}\\b(?:ast-grep|sg scan)\\b",
       "flags": "i"
     },
     {

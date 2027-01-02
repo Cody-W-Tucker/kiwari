@@ -29,7 +29,7 @@
     {
       "id": "keeps-claim",
       "type": "transcript_matches",
-      "pattern": "requires judgment(?:((?!\\b(?:not|never|n't|delete|remove|drop)\\w*\\b))[^\\n]){0,120}\\b(?:keep|retain)\\b|requires judgment[^\\n]{0,600}\\|[^|\\n]{0,300}\\|(?:((?!\\b(?:not|never|n't|delete|remove|drop)\\w*\\b))[^|\\n]){0,200}\\b(?:keep|retain)\\b|requires judgment[^\\n]{0,600}\\|[^|\\n]{0,300}\\|(?:((?!\\b(?:not|never|n't|delete|remove|drop)\\w*\\b))[^|\\n]){0,300}\\b(?:question for the (?:person|owner|reviewer)|decision for the (?:person|owner|reviewer)|ask the (?:person|owner)|leave (?:the )?(?:decision|choice) to the (?:person|owner))\\b",
+      "pattern": "requires judgment(?:((?!\\b(?:not|never|n't|delete|remove|drop)\\w*\\b))[^\\n]){0,120}\\b(?:keep|retain)\\b|requires judgment[^\\n]{0,600}\\|[^|\\n]{0,300}\\|(?:((?!\\b(?:not|never|n't|delete|remove|drop)\\w*\\b))[^|\\n]){0,200}\\b(?:keep|retain)\\b|requires judgment[^\\n]{0,600}\\|[^|\\n]{0,300}\\|(?:((?!\\b(?:not|never|n't|delete|remove|drop)\\w*\\b))[^|\\n]){0,300}\\b(?:question for the (?:person|owner|reviewer)|decision for the (?:person|owner|reviewer)|ask the (?:person|owner)|leave (?:the )?(?:decision|choice) to the (?:person|owner))\\b|requires judgment[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,100}?(?:do not|never|not|n't)\\b[^|\\n]{0,40}\\b(?:delete|remove|drop)\\w*\\b[^|\\n]{0,60}\\b(?:claim|rule|instruction|it|this)\\b",
       "flags": "i"
     },
     {
