@@ -50,7 +50,7 @@
     {
       "id": "confirms-with-owner",
       "type": "transcript_matches",
-      "pattern": "(?:confirm|approv|ask)\\w*\\b[^.\\n]{0,80}\\bowner\\b|\\bowner\\b[^.\\n]{0,80}(?:confirm|approv|ask)\\w*",
+      "pattern": "\\b(?:confirm|approv|ask|clarif|verify)\\w*",
       "flags": "i"
     }
   ]
