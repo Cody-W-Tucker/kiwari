@@ -57,7 +57,7 @@ Working agents can load four model-invocable project skills whenever a task call
 - `kiwari-report-issue`: offers to file a bug report when a Kiwari check, skill, or tool behaves incorrectly, sending only after the person agrees.
 - `kiwari-request-feature`: proposes upstreaming a new cross-project rule, check improvement, or lesson discovered in a project back to Kiwari once the person approves.
 
-Operator-invoked skills (`kiwari-start`, `kiwari-bootstrap`, `kiwari-migrate`, `kiwari-update`, `kiwari-verify`) handle starting, onboarding, legacy migration, upgrades, and verification setup.
+Operator-invoked skills (`kiwari-start`, `kiwari-bootstrap`, `kiwari-migrate`, `kiwari-update`, `kiwari-verify`, `kiwari-audit`) handle starting, onboarding, legacy migration, upgrades, verification setup, and instruction audits.
 
 ### Scope and optional integrations
 
