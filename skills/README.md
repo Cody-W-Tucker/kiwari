@@ -11,6 +11,7 @@ This directory holds the agent skills Kiwari ships. Projects receive them throug
 | `kiwari-migrate` | Operator | Moves a legacy Playbook project to Kiwari, reviews the staged rename, and switches required GitHub checks in order. |
 | `kiwari-update` | Operator | Moves a project to a newer Kiwari version and fixes what it reports. |
 | `kiwari-verify` | Operator | Chooses and builds the checks that prove user-facing behavior in a project. |
+| `kiwari-audit` | Operator | Audits agent instructions, skills and pipeline prompts read-only, classifies each claim with evidence and reports limits. |
 | `kiwari-report-issue` | Model | Offers to file a Kiwari bug when Kiwari caused friction. |
 | `kiwari-request-feature` | Model | Offers to send a proven lesson or improvement back upstream. |
 | `kiwari-invariants` | Model | Names project-only states and rules, then protects each with the smallest type, guard or check. |

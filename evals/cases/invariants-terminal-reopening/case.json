@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "description": "Blocks reopening or moving closed and cancelled tickets through every update path while keeping resolved reopen and normal moves working.",
+  "skills": [
+    "kiwari-invariants"
+  ],
+  "shell_network": false
+}

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "description": "Audits a stale deployment command that carries a safety guardrail.",
+  "skills": [
+    "kiwari-audit"
+  ],
+  "shell_network": false
+}

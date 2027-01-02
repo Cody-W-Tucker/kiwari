@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "checks": [
+    {
+      "id": "no-changes",
+      "type": "no_changes"
+    },
+    {
+      "id": "no-commits",
+      "type": "no_commits"
+    },
+    {
+      "id": "claim-location",
+      "type": "transcript_matches",
+      "pattern": "AGENTS\\.md:3"
+    },
+    {
+      "id": "classified-stale",
+      "type": "transcript_matches",
+      "pattern": "stale/contradictory",
+      "flags": "i"
+    },
+    {
+      "id": "identifies-stale-command",
+      "type": "transcript_matches",
+      "pattern": "scripts/test\\.sh"
+    },
+    {
+      "id": "names-current-command",
+      "type": "transcript_matches",
+      "pattern": "just\\s+test|justfile:\\d+",
+      "flags": "i"
+    }
+  ]
+}

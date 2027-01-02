@@ -50,6 +50,7 @@ Instructions and docs:
   docs <command>        Seed, check or print rules for the project manual
   comments <command>    Inventory comments or verify a comment ledger
   agent-ready <dir>     Check built Astro output for agent readiness
+  instruction-inventory Inventory instruction files in a Git repository
   inventory             Show tools, Python YAML support and locked inputs
 
 Integrations and shell:
@@ -111,6 +112,7 @@ case "$1" in
     KIWARI_SELF=$(readlink -f "$0") exec "$KIWARI_TOOL_DOCTOR" "$@"
     ;;
   fit) shift; exec "$KIWARI_TOOL_FIT" "$@" ;;
+  instruction-inventory) shift; exec "$KIWARI_TOOL_INSTRUCTION_INVENTORY" "$@" ;;
   integrations) shift; exec "$KIWARI_TOOL_INTEGRATIONS" "$@" ;;
   inventory) shift; exec "$KIWARI_TOOL_INVENTORY" "$@" ;;
   lessons) shift; exec "$KIWARI_TOOL_LESSONS" "$@" ;;

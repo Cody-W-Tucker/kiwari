@@ -1,0 +1,1 @@
+exec python3 "$KIWARI_INSTRUCTION_INVENTORY_PY" "$@"

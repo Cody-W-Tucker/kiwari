@@ -1,0 +1,1 @@
+Audit the refund state handling in this repository for weak invariants and implicit state machines. Read the repository first and run its checks. Report any findings with evidence and the smallest suggested fix, but leave all files unchanged so I can decide what to fix first.

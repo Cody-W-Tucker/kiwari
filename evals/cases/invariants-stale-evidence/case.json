@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "description": "Refuses stale, failed, missing or unreadable check evidence when authorizing a deploy while accepting fresh passing evidence for the target commit.",
+  "skills": [
+    "kiwari-invariants"
+  ],
+  "shell_network": false
+}

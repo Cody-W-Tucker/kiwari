@@ -17,7 +17,7 @@ document:
     There, correct a false statement or a README table row in as few words as the old one, and prefer deleting to adding.
     Never describe how a tool works inside; its code and commit messages hold that. Leave the text alone when it is still true.
     Do not touch src/<template>/ files or skill text the change itself wrote.
-    On adoption, replace the seeded introduction and list the first pages in SUMMARY.md. Keep README.md at 40 lines or fewer.
+    Keep README.md at 40 lines or fewer.
 
 review:
   path_instructions:
@@ -26,10 +26,6 @@ review:
         Run `nix run . -- docs rules` from the project root.
         Judge pages against the full output, and check each changed arrow and gap against the code. Report a failure to load it. Leave writing and the initial scaffold
         to the document step. Do not request test coverage for prose.
-    - path: "checks/kiwari.yml"
-      instructions: |
-        Check whether any rule switched off with `kiwari rules off` carries a reason that holds for this project.
-        When a rule is wrong for every project rather than this one, suggest offering the change through `kiwari-request-feature`.
     - path: "checks/rules/**"
       instructions: |
         Compare each changed rule with the base branch. Raise an ask-user finding for a deleted rule, a narrowed pattern, a new exclusion

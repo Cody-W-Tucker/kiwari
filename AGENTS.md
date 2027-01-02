@@ -1,6 +1,6 @@
 # kiwari
 
-Before editing, read [the shared instructions](starter/agents/AGENTS.md) for checks, documentation and reporting. This repository owns that file. Run its tools as `nix run . -- <command>` and use `nix develop . --command <command>` without loading `.envrc`. The Document step is the only writer of documentation: `docs/src/`, `README.md` files and skill text that a change makes false. Edit a skill yourself only when the request is about that skill. Document and Review run `nix run . -- docs rules`.
+Before editing, read [the shared instructions](starter/agents/AGENTS.md) for checks, documentation and reporting. This repository owns that file. Run its tools as `nix run . -- <command>` and use `nix develop . --command <command>` without loading `.envrc`. The Document step is the only writer of documentation: `docs/src/`, `README.md` files and skill text that a change makes false. Edit a skill yourself only when the request is about that skill.
 
 A folder's `README.md` tells a person what the folder does. Its `AGENTS.md`, where present, tells an agent only what it needs when editing there: conventions, invariants, verification, and gotchas. Read it first.
 
@@ -9,9 +9,9 @@ A folder's `README.md` tells a person what the folder does. Its `AGENTS.md`, whe
 Read `STRATEGY.md` when scope is unclear. Ship proven mechanisms other projects can use unchanged. Keep adapters in the originating project and use neutral examples.
 
 - `flake.nix` wires outputs. Folder recipes and tools live in `tools/`, `harness/`, `vendor/`, `integrations/`, and `nix/checks/`. Keep shell out of Nix strings: use `writeShellApplication` with `errexit` and `pipefail`.
-- Prefer native linters. Add an ast-grep rule only for a recurring agent mistake with few false positives. See `checks/AGENTS.md`.
+- Before adding a check or rule, read `checks/AGENTS.md`.
 - Follow an existing `src/` template and `skills/kiwari-bootstrap/references/wire.md`. See `src/AGENTS.md` and `skills/AGENTS.md`.
-- Code carries no comments. Record lasting reasons in `STRATEGY.md` or the commit message.
+- Record lasting reasons in `STRATEGY.md` or the commit message.
 
 ## Verification
 

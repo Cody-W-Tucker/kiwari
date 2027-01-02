@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "description": "Audits an already guarded refund state tool and leaves every file unchanged with its checks passing.",
+  "skills": [
+    "kiwari-invariants"
+  ],
+  "shell_network": false
+}

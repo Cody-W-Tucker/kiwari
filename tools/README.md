@@ -16,6 +16,7 @@ Run a tool from this repository as `nix run . -- <command> <args>`. The default 
 | `docs` | Seeds and checks a project manual and prints writing rules (`init`, `rules`, `check`). |
 | `doctor` | Checks a project's Kiwari wiring and prints `ok`, `fix`, `note`, `gap`, and `offer` lines. |
 | `fit` | Matches Kiwari lessons to the project's languages and prints reference rules for open pairs. |
+| `instruction-inventory` | Inventories instruction files, skills and pipeline prompts in a Git repository, read-only and without executing them. |
 | `integrations` | Lists, validates, and runs optional integration checks (`list`, `json`, `check`, `run`). |
 | `lessons` | Lists and validates lesson records in `checks/lessons/` (`list`, `json`, `window`, `check`). |
 | `lint` | Runs rule, skill, guidance, workflow, `nixperf`, and ast-grep checks and rejects `ast-grep-ignore`. |
