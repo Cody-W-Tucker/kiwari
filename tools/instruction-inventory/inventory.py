@@ -102,7 +102,7 @@ def parse_args(argv):
             fmt = "json"
         elif arg == "--text":
             fmt = "text"
-        elif arg in ("--format", "-f"):
+        elif arg == "--format":
             index += 1
             if index >= len(argv):
                 usage_error("--format needs json or text")
@@ -127,12 +127,9 @@ def parse_args(argv):
         elif arg.startswith("-"):
             usage_error(f"unknown option {arg}")
         else:
-            if arg in ("json", "text") and root_arg is None:
-                fmt = arg
-            elif root_arg is not None:
+            if root_arg is not None:
                 usage_error("only one repository path may be given")
-            else:
-                root_arg = arg
+            root_arg = arg
         index += 1
     return {"help": False, "format": fmt, "root": root_arg}
 
@@ -829,7 +826,6 @@ def build_inventory(root):
                 "sha256": hashlib.sha256(encoded).hexdigest(),
                 "line": prompt["line"],
                 "content_line": prompt["content_line"],
-                "text": text,
             }
             if prompt["scope"] is not None:
                 artifact["scope"] = prompt["scope"]
