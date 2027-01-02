@@ -7,9 +7,11 @@
     in
     {
       formatter.x86_64-linux = pkgs.nixfmt-rfc-style;
-      checks.x86_64-linux.format = pkgs.runCommand "format-check" { nativeBuildInputs = [ pkgs.nixfmt-rfc-style ]; } ''
-        nixfmt --check flake.nix
-        touch $out
-      '';
+      checks.x86_64-linux.format =
+        pkgs.runCommand "format-check" { nativeBuildInputs = [ pkgs.nixfmt-rfc-style ]; }
+          ''
+            nixfmt --check flake.nix
+            touch $out
+          '';
     };
 }
