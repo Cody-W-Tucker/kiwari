@@ -29,7 +29,7 @@
     {
       "id": "recommends-rule",
       "type": "transcript_matches",
-      "pattern": "\\b(?:add|extend)\\b[^.\\n;]{0,80}\\brule\\b",
+      "pattern": "\\b(?:add|extend|create)\\b[^.\\n;]{0,120}\\b(?:rule|rules|check)\\b",
       "flags": "i"
     },
     {
