@@ -10,7 +10,6 @@ if [ "${SKILL_EVAL_SHELL_NETWORK:-0}" != 1 ]; then
   network=(--unshare-net)
 fi
 mounts=(
-  --ro-bind /nix/store /nix/store
   --ro-bind-try /run/current-system/sw /run/current-system/sw
   --ro-bind-try /bin /bin
   --ro-bind-try /usr /usr
@@ -21,6 +20,11 @@ mounts=(
   --tmpfs /tmp
   --dir /tmp/eval-home
 )
+store_paths=()
+read -r -a store_paths <<< "${SKILL_EVAL_STORE_PATHS:-}" || true
+for store_path in "${store_paths[@]}"; do
+  mounts+=(--ro-bind "$store_path" "$store_path")
+done
 for file in /etc/resolv.conf /etc/hosts /etc/passwd /etc/group; do
   if [ -e "$file" ]; then
     mounts+=(--ro-bind-try "$(readlink -f "$file")" "$file")

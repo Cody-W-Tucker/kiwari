@@ -19,6 +19,7 @@ let
     jq
     python3
   ];
+  storeClosure = pkgs.closureInfo { rootPaths = map (input: "${input}") runtimeInputs; };
 in
 script {
   name = "skill-evals";
@@ -29,6 +30,7 @@ script {
     SKILL_EVAL_SKILLS = "${../skills}";
     SKILL_EVAL_SANDBOX_SHELL = "${./sandbox-shell.sh}";
     SKILL_EVAL_RUNTIME_PATH = pkgs.lib.makeBinPath runtimeInputs;
+    SKILL_EVAL_STORE_PATHS_FILE = "${storeClosure}/store-paths";
   };
   files = [ ./skill-evals.sh ];
 }

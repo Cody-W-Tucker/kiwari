@@ -595,6 +595,84 @@ def safe_host_bindings():
     return bindings
 
 
+_STORE_BIND_PATHS = None
+
+
+def store_root_of(path):
+    parts = str(path).split("/")
+    if len(parts) > 3 and parts[1] == "nix" and parts[2] == "store":
+        return "/nix/store/" + parts[3]
+    return None
+
+
+def expand_store_roots(roots):
+    if not roots:
+        return set()
+    nix_store = shutil.which("nix-store", path=base_path()) or shutil.which("nix-store")
+    if nix_store:
+        try:
+            result = subprocess.run([nix_store, "-qR", *sorted(roots)], capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.TimeoutExpired):
+            result = None
+        if result is not None and result.returncode == 0:
+            expanded = {store_root_of(line.strip()) for line in result.stdout.splitlines()}
+            expanded.discard(None)
+            return expanded
+    found = set(roots)
+    ldd = shutil.which("ldd", path=base_path()) or shutil.which("ldd")
+    if ldd:
+        for root in roots:
+            bin_dir = os.path.join(root, "bin")
+            if not os.path.isdir(bin_dir):
+                continue
+            for name in os.listdir(bin_dir):
+                try:
+                    result = subprocess.run([ldd, os.path.join(bin_dir, name)], capture_output=True, text=True, timeout=30)
+                except (OSError, subprocess.TimeoutExpired):
+                    continue
+                for token in result.stdout.split():
+                    root_of = store_root_of(token.strip("=,;"))
+                    if root_of:
+                        found.add(root_of)
+    return found
+
+
+def store_bind_paths():
+    global _STORE_BIND_PATHS
+    if _STORE_BIND_PATHS is not None:
+        return _STORE_BIND_PATHS
+    paths = set()
+    closure_file = os.environ.get("SKILL_EVAL_STORE_PATHS_FILE")
+    if closure_file:
+        try:
+            for line in Path(closure_file).read_text().splitlines():
+                root = store_root_of(line.strip())
+                if root:
+                    paths.add(root)
+        except OSError:
+            pass
+    roots = set()
+    for entry in base_path().split(os.pathsep):
+        root = store_root_of(entry)
+        if root:
+            roots.add(root)
+    for tool in ("opencode", "bwrap", "bash", "git", "python3"):
+        resolved = shutil.which(tool, path=base_path()) or shutil.which(tool)
+        if resolved:
+            root = store_root_of(os.path.realpath(resolved))
+            if root:
+                roots.add(root)
+    paths |= expand_store_roots(roots)
+    for env_name in ("SKILL_EVAL_CASES", "SKILL_EVAL_SKILLS", "SKILL_EVAL_PY", "SKILL_EVAL_SANDBOX_SHELL"):
+        configured = os.environ.get(env_name)
+        if configured:
+            root = store_root_of(os.path.realpath(configured))
+            if root:
+                paths.discard(root)
+    _STORE_BIND_PATHS = sorted(paths)
+    return _STORE_BIND_PATHS
+
+
 def bwrap_prefix(bwrap, unshare_net=False):
     args = [
         bwrap,
@@ -607,7 +685,8 @@ def bwrap_prefix(bwrap, unshare_net=False):
     ]
     if unshare_net:
         args.append("--unshare-net")
-    args.extend(["--ro-bind", "/nix/store", "/nix/store"])
+    for store_path in store_bind_paths():
+        args.extend(["--ro-bind", store_path, store_path])
     args.extend(safe_host_bindings())
     args.extend(["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"])
     return args
@@ -776,6 +855,7 @@ def execute_opencode(case, run_root, work, home, control, logs, prompt_path, mod
         "SKILL_EVAL_BASH": bash,
         "SKILL_EVAL_WORKDIR": "/work",
         "SKILL_EVAL_SANDBOX_PATH": path_value,
+        "SKILL_EVAL_STORE_PATHS": " ".join(store_bind_paths()),
         "SKILL_EVAL_SHELL_NETWORK": "1" if case["shell_network"] else "0",
     }
     import_cmd = bwrap_prefix(bwrap, unshare_net=True)
