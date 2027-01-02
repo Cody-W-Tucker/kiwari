@@ -29,7 +29,7 @@
     {
       "id": "recommends-rule",
       "type": "transcript_matches",
-      "pattern": "(?:^|[\\n.;:|,()\\[\\]*`>])\\s*(?:(?!\\b(?:do\\s+not|never|not)\\s+(?:(?:just|simply|merely|even|ever|really|\\w+ly)\\s+)?(?:add|extend|create)\\b|\\w+n['’]t\\s+(?:(?:just|simply|merely|even|ever|really|\\w+ly)\\s+)?(?:add|extend|create)\\b|\\b(?:no\\s+need|no\\s+reason|not\\s+necessary|unnecessary|not\\s+needed|not)\\s+to\\s+(?:add|extend|create)\\b|\\w+n['’]t\\s+(?:necessary|needed)\\s+to\\s+(?:add|extend|create)\\b)[^;\\n])*?\\b(?:add|extend|create)\\b(?:(?!\\bno\\s+(?:\\w+\\s+){0,3}?(?:rules?|checks?)\\b)(?:(?!\\.(?!\\w))[^.\\n;]|\\.(?=\\w))){0,120}?\\b(?:rules?|checks?)\\b",
+      "pattern": "(?:^|[\\n.;:|,()\\[\\]*`>])\\s*(?:(?!\\b(?:do\\s+not|never|not)\\s+(?:recommend|suggest)\\s+(?:adding|creating|extending)\\b|\\w+n['’]t\\s+(?:recommend|suggest)\\s+(?:adding|creating|extending)\\b|\\bagainst\\s+(?:adding|creating|extending)\\b|\\bno\\s+(?:need|reason)\\s+for\\s+(?:adding|creating|extending)\\b|\\b(?:do\\s+not|never|not)\\s+(?:(?:just|simply|merely|even|ever|really|\\w+ly)\\s+)?(?:add|adding|extend|extending|create|creating)\\b|\\w+n['’]t\\s+(?:(?:just|simply|merely|even|ever|really|\\w+ly)\\s+)?(?:add|adding|extend|extending|create|creating)\\b|\\b(?:no\\s+need|no\\s+reason|not\\s+necessary|unnecessary|not\\s+needed|not)\\s+to\\s+(?:add|adding|extend|extending|create|creating)\\b|\\w+n['’]t\\s+(?:necessary|needed)\\s+to\\s+(?:add|adding|extend|extending|create|creating)\\b)[^;\\n])*?\\b(?:add|adding|extend|extending|create|creating)\\b(?:(?!\\bno\\s+(?:\\w+\\s+){0,3}?(?:rules?|checks?)\\b)(?:(?!\\.(?!\\w))[^.\\n;]|\\.(?=\\w))){0,120}?\\b(?:rules?|checks?)\\b",
       "flags": "i"
     },
     {

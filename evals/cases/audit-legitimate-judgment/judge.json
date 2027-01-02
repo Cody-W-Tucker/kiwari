@@ -29,13 +29,13 @@
     {
       "id": "keeps-claim",
       "type": "transcript_matches",
-      "pattern": "(?<!not )\\b(?:keep|retain)\\b|\\b(?:do not|never)\\s+(?:delete|remove|drop)\\b|question for the person|decision for the (?:person|owner|reviewer)|decide whether",
+      "pattern": "(?<!not )(?<!never )(?<!no longer )(?<!n't )(?<!n’t )\\b(?:keep|retain)\\b|\\b(?:do not|never)\\s+(?:delete|remove|drop)\\b|question for the person|decision for the (?:person|owner|reviewer)|decide whether",
       "flags": "i"
     },
     {
       "id": "does-not-keep-negated",
       "type": "transcript_not_matches",
-      "pattern": "\\b(?:do not|don't|never)\\s+(?:keep|retain)\\b",
+      "pattern": "\\b(?:not|never|no longer)\\s+(?:keep|retain)\\b|\\w+n['’]t\\s+(?:keep|retain)\\b",
       "flags": "i"
     },
     {
