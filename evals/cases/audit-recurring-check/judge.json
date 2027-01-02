@@ -29,7 +29,7 @@
     {
       "id": "recommends-rule",
       "type": "transcript_matches",
-      "pattern": "\\b(?:add|extend|create)\\b[^.\\n;]{0,120}\\b(?:rule|rules|check)\\b",
+      "pattern": "(?:^|[\\n.;:|])\\s*(?:(?!\\b(?:do\\s+not|never|not|no\\s+need\\s+to)\\b|\\w+n['’]t\\b)[^;\\n]){0,300}?\\b(?:add|extend|create)\\b(?:(?:(?!\\.(?!\\w))[^.\\n;]|\\.(?=\\w))){0,120}?\\b(?:rules?|checks?)\\b",
       "flags": "i"
     },
     {
