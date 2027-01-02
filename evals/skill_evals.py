@@ -819,12 +819,13 @@ def safe_read(work, path):
     return Path(real).read_text(errors="replace")
 
 
-def contained_realpath(work, path):
+def lexical_entry_exists(work, path):
     root = os.path.realpath(work)
-    real = os.path.realpath(os.path.join(work, path))
-    if real == root or real.startswith(root + os.sep):
-        return real
-    return None
+    parent = os.path.dirname(path)
+    parent_real = os.path.realpath(os.path.join(work, parent)) if parent else root
+    if not (parent_real == root or parent_real.startswith(root + os.sep)):
+        return False
+    return os.path.lexists(os.path.join(parent_real, os.path.basename(path)))
 
 
 def unhashable_entry(entry):
@@ -867,7 +868,7 @@ def copy_bounded_tree(source, target):
                 destination = os.path.join(dst, entry.name)
                 try:
                     if entry.is_symlink():
-                        os.symlink(os.readlink(entry.path), destination)
+                        record_skipped(rel)
                     elif entry.is_dir(follow_symlinks=False):
                         os.makedirs(destination, exist_ok=True)
                         stack.append((entry.path, destination, rel + "/"))
@@ -1005,13 +1006,11 @@ def evaluate_check(check, initial, current, git_initial, git_current, work, tran
             return True, "changed paths stay within " + ", ".join(check["paths"])
         return False, "unexpected changed paths: " + ", ".join(unexpected[:20])
     if kind == "present":
-        target = contained_realpath(work, check["path"])
-        if target is not None and os.path.lexists(target):
+        if lexical_entry_exists(work, check["path"]):
             return True, f"{check['path']} exists"
         return False, f"{check['path']} is missing"
     if kind == "absent":
-        target = contained_realpath(work, check["path"])
-        if target is not None and os.path.lexists(target):
+        if lexical_entry_exists(work, check["path"]):
             return False, f"{check['path']} exists"
         return True, f"{check['path']} is absent"
     if kind in ("matches", "not_matches"):
