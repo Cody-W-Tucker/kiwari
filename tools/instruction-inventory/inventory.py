@@ -72,13 +72,13 @@ Reported artifact kinds:
   referenced_doc    documentation files referenced by instruction artifacts
 
 JSON fields:
-  artifacts         id, path, location, kind, bytes, size, lines, sha256, metadata
+  artifacts         id, path, kind, bytes, lines, sha256, metadata
   relationships     from, to, kind (references, contains, symlink, mentions_skill), line, raw, target
-  duplicates        identical-content groups with hash, bytes, locations, paths, kinds
+  duplicates        identical-content groups with sha256, bytes, locations, paths, kinds
   broken_refs       from, path, line, reference, target, reason
   skipped           paths not read for safety or size, with reason
   errors            YAML or frontmatter parse errors
-  summary           counts, bytes, and per-kind totals
+  summary           counts, total_bytes, and per-kind totals
 
 References are resolved only inside the repository. Broken links are
 unresolved Markdown links and reference definitions; inline code and bare path
@@ -378,11 +378,9 @@ def common_artifact_fields(rel, kind, meta):
     return {
         "id": rel,
         "path": rel,
-        "location": rel,
         "kind": kind,
         "directory": posixpath.dirname(rel) or ".",
         "bytes": meta["bytes"],
-        "size": meta["bytes"],
         "lines": meta["lines"],
         "sha256": meta["sha256"],
     }
@@ -818,13 +816,11 @@ def build_inventory(root):
             artifact = {
                 "id": prompt_id,
                 "path": rel,
-                "location": prompt_id,
                 "kind": "pipeline_prompt",
                 "directory": posixpath.dirname(rel) or ".",
                 "pointer": prompt["pointer"],
                 "step": prompt["step"],
                 "bytes": len(encoded),
-                "size": len(encoded),
                 "lines": len(text.splitlines()),
                 "sha256": hashlib.sha256(encoded).hexdigest(),
                 "line": prompt["line"],
@@ -1075,7 +1071,6 @@ def build_inventory(root):
         kinds = sorted({item["kind"] for item in items})
         duplicates.append(
             {
-                "hash": digest,
                 "sha256": digest,
                 "bytes": items[0]["bytes"],
                 "locations": locations,
@@ -1086,7 +1081,7 @@ def build_inventory(root):
                 ),
             }
         )
-    duplicates.sort(key=lambda group: (group["locations"][0], group["hash"]))
+    duplicates.sort(key=lambda group: (group["locations"][0], group["sha256"]))
 
     artifacts = sorted(artifact_map.values(), key=lambda item: item["id"])
     by_kind = {kind: 0 for kind in ARTIFACT_KINDS}
@@ -1095,12 +1090,10 @@ def build_inventory(root):
     total_bytes = sum(artifact["bytes"] for artifact in artifacts)
     summary = {
         "artifacts": len(artifacts),
-        "bytes": total_bytes,
         "total_bytes": total_bytes,
         "by_kind": by_kind,
         "relationships": len(relationships),
         "duplicates": len(duplicates),
-        "duplicate_groups": len(duplicates),
         "broken_refs": len(broken_refs),
         "skipped": len(skipped),
         "errors": len(errors),
@@ -1123,7 +1116,7 @@ def build_inventory(root):
 def render_text(data):
     lines = ["Instruction inventory", ""]
     summary = data["summary"]
-    lines.append(f"Artifacts: {summary['artifacts']} ({summary['bytes']} bytes)")
+    lines.append(f"Artifacts: {summary['artifacts']} ({summary['total_bytes']} bytes)")
     for kind in ARTIFACT_KINDS:
         items = [item for item in data["artifacts"] if item["kind"] == kind]
         if not items:
@@ -1132,7 +1125,7 @@ def render_text(data):
         lines.append(f"{kind} ({len(items)}):")
         for item in items:
             size = item["bytes"]
-            location = item["location"]
+            location = item["id"]
             details = []
             if item.get("line") is not None and kind == "pipeline_prompt":
                 details.append(f"line {item['line']}")
