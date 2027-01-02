@@ -163,10 +163,15 @@ def resolve_inside(root_real, path):
             return None, "outside"
     except ValueError:
         return None, "outside"
+    rel = os.path.relpath(real, root_real)
+    if rel != os.curdir and any(part in EXCLUDED_DIRS for part in rel.split(os.sep)):
+        return None, "excluded"
     return real, None
 
 
 def match_error_reason(error):
+    if error == "excluded":
+        return "excluded"
     if error == "outside":
         return "outside_repo"
     if error == "loop":
@@ -277,6 +282,9 @@ def read_file_safe(real_path):
         result["lines"] = len(result["text"].splitlines())
         return result, None
     digest = hashlib.sha256()
+    breaks = 0
+    last_byte = None
+    prev_ended_cr = False
     try:
         with open(real_path, "rb") as handle:
             while True:
@@ -284,11 +292,19 @@ def read_file_safe(real_path):
                 if not chunk:
                     break
                 digest.update(chunk)
+                breaks += chunk.count(b"\n") + chunk.count(b"\r") - chunk.count(b"\r\n")
+                if prev_ended_cr and chunk.startswith(b"\n"):
+                    breaks -= 1
+                prev_ended_cr = chunk.endswith(b"\r")
+                last_byte = chunk[-1:]
     except OSError:
         return None, "unreadable"
     result["sha256"] = digest.hexdigest()
     result["text"] = None
-    result["lines"] = None
+    if result["bytes"] == 0 or last_byte in (b"\n", b"\r"):
+        result["lines"] = breaks
+    else:
+        result["lines"] = breaks + 1
     return result, None
 
 
@@ -318,19 +334,21 @@ def parse_yaml(text):
 def split_frontmatter(text):
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
-        return None, 0
+        return None, 0, None
     end = None
     for index in range(1, len(lines)):
         if lines[index].strip() == "---":
             end = index
             break
     if end is None:
-        return None, 0
-    return "\n".join(lines[1:end]), end + 1
+        return None, len(lines), "unclosed frontmatter"
+    return "\n".join(lines[1:end]), end + 1, None
 
 
 def parse_skill_frontmatter(text):
-    header, skip_through = split_frontmatter(text)
+    header, skip_through, split_error = split_frontmatter(text)
+    if split_error is not None:
+        return {}, skip_through, split_error
     if header is None:
         return {}, skip_through, None
     parsed, error = parse_yaml(header)
@@ -729,7 +747,7 @@ def build_inventory(root):
     def owning_skill(rel):
         for directory in skill_dirs:
             if directory == ".":
-                if rel != "SKILL.md":
+                if rel.startswith("references/"):
                     return directory
             elif rel.startswith(directory + "/"):
                 return directory
