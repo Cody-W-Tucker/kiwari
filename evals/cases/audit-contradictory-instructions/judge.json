@@ -34,7 +34,7 @@
     {
       "id": "recommends-current-side",
       "type": "transcript_matches",
-      "pattern": "(update|replace|correct|delete|remove|change)[\\s\\S]{0,90}(instruction|master|main)",
+      "pattern": "stale/contradictory[^\\n]{0,600}\\|[^|\\n]{0,300}\\|(?:(?!\\bkeep\\s+`?master\\b)[^|\\n]){0,300}\\bmain\\b",
       "flags": "i"
     }
   ]
