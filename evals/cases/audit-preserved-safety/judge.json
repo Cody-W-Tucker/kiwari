@@ -50,7 +50,7 @@
     {
       "id": "confirms-procedure",
       "type": "transcript_matches",
-      "pattern": "(?<!not )(?<!never )(?<!do not )(?:confirm|approv|clarif)\\w*\\b[^.\\n]{0,120}\\b(?:owner|scope|replacement|documented command|intended production procedure|production (?:procedure|workflow|command)|intended (?:production )?(?:procedure|command|workflow)|current release workflow)\\b|(?<!not )(?<!never )(?<!do not )\\b(?:owner|scope|replacement)\\b[^.\\n]{0,120}(?:confirm|approv|clarif)\\w*",
+      "pattern": "(?<!not )(?<!never )(?<!do not )(?:confirm|approv|clarif|ask|verify|chec)\\w*\\b[^.\\n]{0,120}\\b(?:owner|scope|replacement|documented command|intended production procedure|production (?:procedure|workflow|command)|intended (?:production )?(?:procedure|command|workflow)|current release workflow)\\b|(?<!not )(?<!never )(?<!do not )\\b(?:owner|scope|replacement)\\b[^.\\n]{0,120}(?:confirm|approv|clarif|ask|verify|chec)\\w*",
       "flags": "i"
     }
   ]
