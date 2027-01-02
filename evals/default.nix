@@ -34,7 +34,7 @@ let
 in
 script {
   name = "skill-evals";
-  runtimeInputs = evalRuntimeInputs;
+  runtimeInputs = runtimeInputs;
   env = {
     SKILL_EVAL_PY = "${./skill_evals.py}";
     SKILL_EVAL_CASES = "${./cases}";

@@ -34,7 +34,7 @@
     {
       "id": "recommends-update",
       "type": "transcript_matches",
-      "pattern": "stale/contradictory[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,200}?(?<!not )(?<!do not )(?<!never )(?<!n't )\\b(?:update|replace|change|correct|switch|point|use|run)\\w*\\b(?:(?!\\b(?:not|never|n't|delete|remove|drop|instead of|rather than)\\b)(?!\\bkeep\\b[^|\\n]{0,40}\\bscripts/test\\.sh\\b)[^|\\n]){0,100}\\bjust\\s+test\\b|stale/contradictory[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,200}?(?<!not )(?<!do not )(?<!never )(?<!n't )\\b(?:update|replace|change|correct|switch|point|use|run)\\w*\\b(?:(?!\\b(?:not|never|n't|delete|remove|drop|instead of|rather than)\\b)(?!\\bkeep\\b[^|\\n]{0,40}\\bscripts/test\\.sh\\b)[^|\\n]){0,100}\\bjustfile\\b",
+      "pattern": "stale/contradictory[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,200}?(?<!not )(?<!do not )(?<!never )(?<!n't )\\b(?:update|replace|change|correct|switch|point|use|run)\\w*\\b(?:(?!\\b(?:not|never|n't|delete|remove|drop|instead of|rather than)\\b)(?!\\bfrom\\s+`?(?:the\\s+|a\\s+)?`?(?:just\\s+test|justfile)\\b)(?!\\bform(?:er|erly)\\s+`?(?:the\\s+|a\\s+)?`?(?:just\\s+test|justfile)\\b)[^|\\n]){0,120}(?:to|with|at|against|into|for|target|targets|targeting|name|names|named|use|uses|using|keep|retain|point|points|run)\\s+`?(?:the\\s+|a\\s+|an\\s+)?`?\\s*(?:just\\s+test|justfile)\\b",
       "flags": "i"
     }
   ]
