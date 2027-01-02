@@ -397,60 +397,61 @@ def snapshot(work):
     manifest = {}
     total_bytes = 0
     truncated = False
-    def walk_error(exc):
-        manifest["__walk_error__"] = {"kind": "unreadable", "mode": 0, "path": str(exc.filename or "")}
-    for current, dirs, files in os.walk(work, onerror=walk_error):
-        if truncated:
-            dirs[:] = []
+    stack = [(work, "")]
+    while stack and not truncated:
+        current, prefix = stack.pop()
+        try:
+            entries = os.scandir(current)
+        except OSError:
+            manifest["__walk_error__"] = {"kind": "unreadable", "mode": 0, "path": prefix}
             continue
-        dirs.sort()
-        files.sort()
-        if os.path.abspath(current) == os.path.abspath(work) and ".git" in dirs:
-            dirs.remove(".git")
-        for name in dirs + files:
-            if len(manifest) >= MAX_SNAPSHOT_ENTRIES:
-                manifest["__truncated__"] = {"kind": "truncated", "mode": 0}
-                truncated = True
-                dirs[:] = []
-                break
-            full = os.path.join(current, name)
-            rel = os.path.relpath(full, work).replace(os.sep, "/")
-            try:
-                info = os.lstat(full)
-            except OSError:
-                manifest[rel] = {"kind": "unreadable", "mode": 0}
-                continue
-            mode = stat.S_IMODE(info.st_mode)
-            if stat.S_ISDIR(info.st_mode):
-                manifest[rel] = {"kind": "dir", "mode": mode}
-            elif stat.S_ISLNK(info.st_mode):
-                try:
-                    target = os.readlink(full)
-                except OSError:
-                    manifest[rel] = {"kind": "unreadable", "mode": mode}
-                else:
-                    manifest[rel] = {"kind": "link", "mode": mode, "target": target}
-            elif stat.S_ISREG(info.st_mode):
-                if info.st_size > MAX_SNAPSHOT_FILE_BYTES or total_bytes + info.st_size > MAX_SNAPSHOT_TOTAL_BYTES:
-                    manifest[rel] = {"kind": "file", "mode": mode, "size": info.st_size, "sha256": "<oversized>"}
+        with entries:
+            for entry in entries:
+                if prefix == "" and entry.name == ".git":
                     continue
+                if len(manifest) >= MAX_SNAPSHOT_ENTRIES:
+                    manifest["__truncated__"] = {"kind": "truncated", "mode": 0}
+                    truncated = True
+                    break
+                full = entry.path
+                rel = f"{prefix}{entry.name}"
                 try:
-                    digest = hashlib.sha256()
-                    with open(full, "rb") as handle:
-                        for chunk in iter(lambda: handle.read(65536), b""):
-                            digest.update(chunk)
-                            total_bytes += len(chunk)
-                            if total_bytes > MAX_SNAPSHOT_TOTAL_BYTES:
-                                break
+                    info = os.lstat(full)
                 except OSError:
-                    manifest[rel] = {"kind": "unreadable", "mode": mode, "size": info.st_size}
+                    manifest[rel] = {"kind": "unreadable", "mode": 0}
                     continue
-                if total_bytes > MAX_SNAPSHOT_TOTAL_BYTES:
-                    manifest[rel] = {"kind": "file", "mode": mode, "size": info.st_size, "sha256": "<oversized>"}
+                mode = stat.S_IMODE(info.st_mode)
+                if stat.S_ISDIR(info.st_mode):
+                    manifest[rel] = {"kind": "dir", "mode": mode}
+                    stack.append((full, rel + "/"))
+                elif stat.S_ISLNK(info.st_mode):
+                    try:
+                        target = os.readlink(full)
+                    except OSError:
+                        manifest[rel] = {"kind": "unreadable", "mode": mode}
+                    else:
+                        manifest[rel] = {"kind": "link", "mode": mode, "target": target}
+                elif stat.S_ISREG(info.st_mode):
+                    if info.st_size > MAX_SNAPSHOT_FILE_BYTES or total_bytes + info.st_size > MAX_SNAPSHOT_TOTAL_BYTES:
+                        manifest[rel] = {"kind": "file", "mode": mode, "size": info.st_size, "sha256": "<oversized>"}
+                        continue
+                    try:
+                        digest = hashlib.sha256()
+                        with open(full, "rb") as handle:
+                            for chunk in iter(lambda: handle.read(65536), b""):
+                                digest.update(chunk)
+                                total_bytes += len(chunk)
+                                if total_bytes > MAX_SNAPSHOT_TOTAL_BYTES:
+                                    break
+                    except OSError:
+                        manifest[rel] = {"kind": "unreadable", "mode": mode, "size": info.st_size}
+                        continue
+                    if total_bytes > MAX_SNAPSHOT_TOTAL_BYTES:
+                        manifest[rel] = {"kind": "file", "mode": mode, "size": info.st_size, "sha256": "<oversized>"}
+                    else:
+                        manifest[rel] = {"kind": "file", "mode": mode, "size": info.st_size, "sha256": digest.hexdigest()}
                 else:
-                    manifest[rel] = {"kind": "file", "mode": mode, "size": info.st_size, "sha256": digest.hexdigest()}
-            else:
-                manifest[rel] = {"kind": "other", "mode": mode}
+                    manifest[rel] = {"kind": "other", "mode": mode}
     return manifest
 
 
@@ -777,68 +778,6 @@ def execute_opencode(case, run_root, work, home, control, logs, prompt_path, mod
     }
 
 
-def sanitized_runner_env(run_root, prompt_path, transcript_path, model):
-    home = run_root / "home"
-    tmp = run_root / "tmp"
-    tmp.mkdir(exist_ok=True)
-    env = {
-        "PATH": base_path(),
-        "HOME": str(home),
-        "XDG_CONFIG_HOME": str(home / ".config"),
-        "XDG_DATA_HOME": str(home / ".local/share"),
-        "XDG_STATE_HOME": str(home / ".local/state"),
-        "XDG_CACHE_HOME": str(home / ".cache"),
-        "TMPDIR": str(tmp),
-        "LANG": "C.UTF-8",
-        "LC_ALL": "C.UTF-8",
-        "TERM": "dumb",
-        "NO_COLOR": "1",
-        "GIT_CONFIG_NOSYSTEM": "1",
-        "GIT_CONFIG_GLOBAL": "/dev/null",
-        "GIT_TERMINAL_PROMPT": "0",
-        "SKILL_EVAL_WORKDIR": str(run_root / "work"),
-        "SKILL_EVAL_PROMPT_FILE": str(prompt_path),
-        "SKILL_EVAL_TRANSCRIPT": str(transcript_path),
-    }
-    if model:
-        env["SKILL_EVAL_MODEL"] = model
-    return env
-
-
-def execute_custom_runner(runner, case, run_root, work, logs, prompt_path, model, timeout):
-    transcript_path = logs / "transcript.txt"
-    stdout_path = logs / "runner.stdout"
-    stderr_path = logs / "runner.stderr"
-    env = sanitized_runner_env(run_root, prompt_path, transcript_path, model)
-    argv = [runner, "--workdir", str(work), "--prompt-file", str(prompt_path), "--transcript", str(transcript_path)]
-    if model:
-        argv.extend(["--model", model])
-    code, timed_out, output_truncated = run_process(
-        argv,
-        work,
-        stdout_path,
-        stderr_path,
-        timeout,
-        launch_env=env,
-    )
-    transcript = ""
-    transcript_truncated = output_truncated
-    if transcript_path.exists():
-        transcript, read_truncated = read_capped_text(transcript_path)
-        transcript_truncated = transcript_truncated or read_truncated
-    if not transcript and stdout_path.exists():
-        transcript, read_truncated = read_capped_text(stdout_path)
-        transcript_truncated = transcript_truncated or read_truncated
-    return {
-        "exit": code,
-        "timed_out": timed_out,
-        "transcript": transcript,
-        "transcript_truncated": transcript_truncated,
-        "stdout": stdout_path,
-        "stderr": stderr_path,
-    }
-
-
 def subset(manifest, path):
     prefix = path.rstrip("/") + "/"
     return {key: value for key, value in manifest.items() if key == path or key.startswith(prefix)}
@@ -1138,22 +1077,18 @@ def run_case(case, args, cases_dir, skills_dir, artifacts_root):
         prompt_path.write_text(case["prompt"])
         timeout = args.timeout or case["timeout"]
         started = time.monotonic()
-        runner_name = "opencode" if args.runner == "opencode" else args.runner
-        if args.runner == "opencode":
-            runner = execute_opencode(
-                case,
-                run_root,
-                work,
-                home,
-                control,
-                logs,
-                prompt_path,
-                args.model,
-                timeout,
-                default_sandbox_shell(),
-            )
-        else:
-            runner = execute_custom_runner(args.runner, case, run_root, work, logs, prompt_path, args.model, timeout)
+        runner = execute_opencode(
+            case,
+            run_root,
+            work,
+            home,
+            control,
+            logs,
+            prompt_path,
+            args.model,
+            timeout,
+            default_sandbox_shell(),
+        )
         duration_ms = int((time.monotonic() - started) * 1000)
         checks = grade_case(case, initial_manifest, initial_git, work, runner["transcript"], run_root, transcript_truncated=runner.get("transcript_truncated", False))
         if runner["timed_out"]:
@@ -1171,7 +1106,7 @@ def run_case(case, args, cases_dir, skills_dir, artifacts_root):
         result = {
             "schema": SCHEMA,
             "case": case["id"],
-            "runner": runner_name,
+            "runner": "opencode",
             "model": args.model,
             "status": status,
             "exit_code": runner["exit"],
@@ -1226,9 +1161,7 @@ def command_run(args):
     selected = args.all and list_cases(cases_dir) or args.case
     if not selected:
         raise EvalError("name at least one case or pass --all")
-    if args.runner != "opencode" and not shutil.which(args.runner) and not os.path.isfile(args.runner):
-        raise EvalError(f"runner not found: {args.runner}")
-    if args.runner == "opencode" and not args.model:
+    if not args.model:
         raise EvalError("--model is required for the opencode runner")
     results = []
     for case_id in selected:
@@ -1239,7 +1172,7 @@ def command_run(args):
             result = {
                 "schema": SCHEMA,
                 "case": case_id,
-                "runner": args.runner,
+                "runner": "opencode",
                 "model": args.model,
                 "status": "error",
                 "exit_code": None,
@@ -1257,7 +1190,7 @@ def command_run(args):
     }
     payload = {
         "schema": SCHEMA,
-        "runner": args.runner,
+        "runner": "opencode",
         "model": args.model,
         "results": results,
         "summary": summary,
@@ -1284,7 +1217,6 @@ def build_parser():
     run_parser = subparsers.add_parser("run", help="run one or more eval cases")
     run_parser.add_argument("--case", action="append")
     run_parser.add_argument("--all", action="store_true")
-    run_parser.add_argument("--runner", default="opencode")
     run_parser.add_argument("--model")
     run_parser.add_argument("--timeout", type=int)
     run_parser.add_argument("--output")
