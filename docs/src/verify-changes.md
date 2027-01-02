@@ -54,7 +54,7 @@ Cheap checks catch faults that a later scenario would hide.
 
 Skill evals prove a skill's behavior by driving a model on disposable work, graded apart from the run it grades.
 
-- **What goes in:** one case's prompt and project, plus any skills it lists. Audit cases also get the trusted inventory tool, outside the staged project. Judge checks stay outside it too.
+- **What goes in:** one case's prompt and project, copied owner-writable with executable bits kept, plus any skills it lists. Audit cases also get the trusted inventory tool, outside the staged project. Judge checks stay outside it too.
 - **What comes out:** per-check pass or fail as machine-readable JSON. The staged work is discarded unless the operator keeps artifacts.
 - **Who uses it:** only an operator who runs a case explicitly with a chosen OpenCode model. Flake checks validate case format and never call a model. The inventory wrapper sits in every case shell, but only audit cases stage the skill that calls it.
 - **What it relies on:** a locally authenticated OpenCode provider. Without one, the run fails before the model starts. Audit cases rely on the wrapper staying outside the staged project, so the inventory stays trusted without host access, target activation or credentials.

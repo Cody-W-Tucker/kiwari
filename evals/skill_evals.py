@@ -320,6 +320,14 @@ def validate_all(cases_dir, skills_dir, selected=None):
     return results
 
 
+def copy_regular_writable(source, destination):
+    if os.path.islink(source):
+        raise EvalError(f"refusing to copy symlink {source}")
+    shutil.copy2(source, destination, follow_symlinks=False)
+    mode = stat.S_IMODE(os.stat(destination, follow_symlinks=False).st_mode)
+    os.chmod(destination, mode | stat.S_IWUSR)
+
+
 def copy_regular_tree(source, target):
     os.makedirs(target, exist_ok=True)
     stack = [(source, target)]
@@ -339,7 +347,7 @@ def copy_regular_tree(source, target):
                         os.makedirs(destination, exist_ok=True)
                         stack.append((entry.path, destination))
                     elif entry.is_file(follow_symlinks=False):
-                        shutil.copy2(entry.path, destination)
+                        copy_regular_writable(entry.path, destination)
                     else:
                         raise EvalError(f"refusing to copy special file {entry.path}")
         except OSError as exc:
@@ -368,14 +376,14 @@ def copy_skill_tree(source, target, allowed_root):
                             os.makedirs(destination, exist_ok=True)
                             stack.append((resolved, destination))
                         elif os.path.isfile(resolved):
-                            shutil.copy2(resolved, destination)
+                            copy_regular_writable(resolved, destination)
                         else:
                             raise EvalError(f"refusing to copy symlink {entry.path} to a non-regular target")
                     elif entry.is_dir(follow_symlinks=False):
                         os.makedirs(destination, exist_ok=True)
                         stack.append((entry.path, destination))
                     elif entry.is_file(follow_symlinks=False):
-                        shutil.copy2(entry.path, destination)
+                        copy_regular_writable(entry.path, destination)
                     else:
                         raise EvalError(f"refusing to copy special file {entry.path}")
         except OSError as exc:

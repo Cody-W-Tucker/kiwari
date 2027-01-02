@@ -80,9 +80,10 @@ JSON fields:
   errors            YAML or frontmatter parse errors
   summary           counts, bytes, and per-kind totals
 
-References are resolved only inside the repository. Symlinks leaving the
-repository are skipped and reported; no command or script from the repository
-is run.
+References are resolved only inside the repository. Broken links are
+unresolved Markdown links and reference definitions; inline code and bare path
+mentions map relationships when they exist. Symlinks leaving the repository
+are skipped and reported; no command or script from the repository is run.
 """
 
 
@@ -896,18 +897,19 @@ def build_inventory(root):
                             artifact_map[new_artifact["id"]] = new_artifact
                             target_id = new_artifact["id"]
                         else:
-                            broken_refs.append(
-                                {
-                                    "from": source_id,
-                                    "path": source["path"],
-                                    "line": actual_line,
-                                    "reference": ref["raw"],
-                                    "target": candidate,
-                                    "reason": create_error,
-                                }
-                            )
-                            if source["kind"] == "pipeline_prompt":
-                                broken_refs[-1]["prompt_line"] = ref["line"]
+                            if ref["style"] in ("link", "definition"):
+                                broken_refs.append(
+                                    {
+                                        "from": source_id,
+                                        "path": source["path"],
+                                        "line": actual_line,
+                                        "reference": ref["raw"],
+                                        "target": candidate,
+                                        "reason": create_error,
+                                    }
+                                )
+                                if source["kind"] == "pipeline_prompt":
+                                    broken_refs[-1]["prompt_line"] = ref["line"]
                             continue
                 if target_id is None:
                     target_id = candidate
@@ -927,6 +929,8 @@ def build_inventory(root):
                 if source["kind"] == "pipeline_prompt":
                     edge["prompt_line"] = ref["line"]
                 relationships.append(edge)
+                continue
+            if ref["style"] not in ("link", "definition"):
                 continue
             broken = {
                 "from": source_id,

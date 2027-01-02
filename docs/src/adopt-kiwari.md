@@ -10,7 +10,7 @@ flowchart LR
   migrate -->|"lists manual work to"| you
   you -->|"invokes the audit skill on a repository"| audit["Instruction audit skill<br/>operator-invoked, read-only"]
   audit -->|"runs trusted inventory on"| inv["Instruction inventory<br/>read-only report"]
-  inv -->|"lists instruction files, skills, pipeline prompts and broken references to"| audit
+  inv -->|"lists instruction files, skills, pipeline prompts and broken Markdown links to"| audit
   audit -->|"reports classified claims and limits to"| you
   you -->|"also runs inventory directly on a repository it may adopt"| inv
   boot -->|"checks each piece with"| doctor["Doctor"]
@@ -33,7 +33,7 @@ flowchart LR
 | Upgrade | Moving the `kiwari` lock delivers changes; the update skill reconciles off rules and new findings. | [Update skill](../../skills/kiwari-update/) |
 | Old-name rename | A clean-tree run renames the input, checks file, workflows, commands and options, stages them, and lists what remains; the migrate skill then guides review and the protection switch after CI. A foreign input, or a flake declaring both inputs, is left alone. | [Migrate tool](../../tools/migrate/) · [Migrate skill](../../skills/kiwari-migrate/) |
 | Comments and tests | Bootstrap accounts for each existing comment and test, keeping lasting reasons in decisions or Kintsugi workaround probes. | [Comment ledger](../../tools/comments/) |
-| Instruction inventory | A read-only report lists a repository's instruction files, skills and pipeline prompts, with duplicates and broken references. The audit skill or you run it directly; adoption does not. | [Instruction inventory](../../tools/instruction-inventory/) |
+| Instruction inventory | A read-only report lists a repository's instruction files, skills and pipeline prompts, with duplicates and broken Markdown links. Inline-code and bare path mentions map only when they exist. The audit skill or you run it directly; adoption does not. | [Instruction inventory](../../tools/instruction-inventory/) |
 | Instruction audit | Operator-invoked skill walks the trusted inventory, classifies each claim with cited evidence, and reports limits without running target code. | [Audit skill](../../skills/kiwari-audit/) |
 
 ## Bootstrap
