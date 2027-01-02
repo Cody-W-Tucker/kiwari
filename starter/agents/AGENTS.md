@@ -12,7 +12,7 @@ Run independent work in parallel, batching independent tool calls in one turn: s
 ## Instructions and docs
 
 - **Agent instructions.** Before editing any `AGENTS.md`, `CLAUDE.md` or `.no-mistakes.yaml` step instructions, run `nix run --inputs-from . kiwari -- agents rules` and follow it.
-- **Manual.** If the project uses the Kiwari manual, the No Mistakes `document` step writes `docs/src/`. Read pages for expected behavior. Document and Review must run `nix run --inputs-from . kiwari -- docs rules` for the full writing instructions.
+- **Manual.** If the project uses the Kiwari manual, read its pages for expected behavior; the No Mistakes `document` step writes `docs/src/`.
 
 ## Checks
 
