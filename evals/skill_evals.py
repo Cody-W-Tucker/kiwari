@@ -21,6 +21,7 @@ MAX_SNAPSHOT_TOTAL_BYTES = 100 * 1024 * 1024
 MAX_SNAPSHOT_ENTRIES = 10000
 MAX_TRANSCRIPT_BYTES = 2 * 1024 * 1024
 MAX_SKIPPED_ENTRIES = 100
+GIT_VOLATILE_PATHS = {".git/index", ".git/index.lock"}
 GIT_SAFE_ARGS = [
     "-c", "core.fsmonitor=false",
     "-c", "core.hooksPath=/nonexistent",
@@ -407,14 +408,14 @@ def snapshot(work):
             continue
         with entries:
             for entry in entries:
-                if prefix == "" and entry.name == ".git":
+                full = entry.path
+                rel = f"{prefix}{entry.name}"
+                if rel in GIT_VOLATILE_PATHS or rel.startswith(".git/sharedindex."):
                     continue
                 if len(manifest) >= MAX_SNAPSHOT_ENTRIES:
                     manifest["__truncated__"] = {"kind": "truncated", "mode": 0}
                     truncated = True
                     break
-                full = entry.path
-                rel = f"{prefix}{entry.name}"
                 try:
                     info = os.lstat(full)
                 except OSError:
@@ -934,6 +935,10 @@ def evaluate_check(check, initial, current, git_initial, git_current, work, tran
         check["paths"] = [safe_rel_path(path, f"check {check['id']} paths entry") for path in check["paths"]]
     kind = check["type"]
     if kind == "no_changes":
+        if initial.get("error"):
+            return False, f"initial git state unverifiable: {initial['error']}"
+        if current.get("error"):
+            return False, f"git state unverifiable: {current['error']}"
         if has_unhashable(initial["manifest"]) or has_unhashable(current["manifest"]):
             return False, "tree contains oversized or unreadable entries that cannot be verified"
 
@@ -951,6 +956,8 @@ def evaluate_check(check, initial, current, git_initial, git_current, work, tran
             parts.append("git status changed")
         return False, "; ".join(parts)
     if kind == "no_commits":
+        if initial.get("error"):
+            return False, f"initial git state unverifiable: {initial['error']}"
         if current.get("error"):
             return False, current["error"]
         if initial["head"] == current.get("head") and initial["refs"] == current.get("refs"):
