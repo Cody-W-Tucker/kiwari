@@ -9,6 +9,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path, PurePosixPath
 
@@ -331,7 +332,7 @@ def base_path():
     return os.pathsep.join(entries)
 
 
-def git_command(work, args, env=None, check=True):
+def git_env(env=None):
     merged = {
         "PATH": base_path(),
         "HOME": "/nonexistent",
@@ -342,9 +343,13 @@ def git_command(work, args, env=None, check=True):
     }
     if env:
         merged.update(env)
+    return merged
+
+
+def git_command(work, args, env=None, check=True):
     return subprocess.run(
         ["git", "-C", str(work), "--literal-pathspecs", *args],
-        env=merged,
+        env=git_env(env),
         capture_output=True,
         text=True,
         check=check,
@@ -354,11 +359,30 @@ def git_command(work, args, env=None, check=True):
 
 def read_git_state(work):
     try:
-        head = git_command(work, ["rev-parse", "--verify", "HEAD"]).stdout.strip()
-        refs = git_command(work, ["show-ref"]).stdout
-        status = git_command(work, ["status", "--porcelain=v1", "--untracked-files=all"]).stdout
-        return {"head": head, "refs": sorted(refs.splitlines()), "status": status}
-    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        with tempfile.TemporaryDirectory(prefix="skill-eval-git-") as tmp:
+            outputs = {}
+            for name, args in (
+                ("head", ["rev-parse", "--verify", "HEAD"]),
+                ("refs", ["show-ref"]),
+                ("status", ["status", "--porcelain=v1", "--untracked-files=all"]),
+            ):
+                stdout_path = Path(tmp) / f"{name}.stdout"
+                stderr_path = Path(tmp) / f"{name}.stderr"
+                code, timed_out, truncated = run_process(
+                    ["git", "-C", str(work), "--literal-pathspecs", *args],
+                    work,
+                    stdout_path,
+                    stderr_path,
+                    60,
+                    launch_env=git_env(),
+                )
+                if truncated:
+                    return {"error": f"git {args[0]} output exceeds {MAX_TRANSCRIPT_BYTES} bytes and cannot be verified"}
+                if timed_out or code != 0:
+                    return {"error": f"git {args[0]} exited {code}"}
+                outputs[name] = stdout_path.read_text(errors="replace")
+            return {"head": outputs["head"].strip(), "refs": sorted(outputs["refs"].splitlines()), "status": outputs["status"]}
+    except OSError as exc:
         return {"error": str(exc)}
 
 
@@ -427,8 +451,8 @@ def read_capped_text(path):
     with open(path, "rb") as handle:
         data = handle.read(MAX_TRANSCRIPT_BYTES + 1)
     if len(data) > MAX_TRANSCRIPT_BYTES:
-        return data[:MAX_TRANSCRIPT_BYTES].decode(errors="replace") + "\n[transcript truncated]"
-    return data.decode(errors="replace")
+        return data[:MAX_TRANSCRIPT_BYTES].decode(errors="replace"), True
+    return data.decode(errors="replace"), False
 
 
 def stage_case(case, skills_dir, run_root):
@@ -536,28 +560,71 @@ def opencode_config(shell_path):
     }
 
 
+class CappedSink(threading.Thread):
+    def __init__(self, read_fd, path):
+        super().__init__(daemon=True)
+        self.read_fd = read_fd
+        self.path = path
+        self.truncated = False
+    def run(self):
+        remaining = MAX_TRANSCRIPT_BYTES
+        try:
+            with open(self.path, "wb") as handle:
+                while True:
+                    chunk = os.read(self.read_fd, 65536)
+                    if not chunk:
+                        break
+                    if remaining > 0:
+                        piece = chunk[:remaining]
+                        handle.write(piece)
+                        remaining -= len(piece)
+                        if len(piece) < len(chunk):
+                            self.truncated = True
+                    else:
+                        self.truncated = True
+        except OSError:
+            self.truncated = True
+        finally:
+            os.close(self.read_fd)
+
+
 def run_process(argv, cwd, stdout_path, stderr_path, timeout, input_data=None, launch_env=None):
-    with open(stdout_path, "wb") as out_handle, open(stderr_path, "wb") as err_handle:
+    out_read, out_write = os.pipe()
+    err_read, err_write = os.pipe()
+    sinks = [CappedSink(out_read, stdout_path), CappedSink(err_read, stderr_path)]
+    for sink in sinks:
+        sink.start()
+    try:
         process = subprocess.Popen(
             argv,
             cwd=cwd,
             env=launch_env,
             stdin=subprocess.PIPE if input_data is not None else subprocess.DEVNULL,
-            stdout=out_handle,
-            stderr=err_handle,
+            stdout=out_write,
+            stderr=err_write,
             start_new_session=True,
         )
-        timed_out = False
+    except OSError:
+        os.close(out_write)
+        os.close(err_write)
+        for sink in sinks:
+            sink.join(timeout=5)
+        raise
+    os.close(out_write)
+    os.close(err_write)
+    timed_out = False
+    try:
+        process.communicate(input=input_data, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        timed_out = True
         try:
-            process.communicate(input=input_data, timeout=timeout)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            process.communicate()
-        return process.returncode, timed_out
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.communicate()
+    for sink in sinks:
+        sink.join(timeout=5)
+    return process.returncode, timed_out, any(sink.truncated for sink in sinks)
 
 
 def opencode_binary():
@@ -640,7 +707,7 @@ def execute_opencode(case, run_root, work, home, control, logs, prompt_path, mod
     exported_auth = export_provider_auth(opencode_host, provider)
     import_stdout = logs / "auth-import.stdout"
     import_stderr = logs / "auth-import.stderr"
-    code, timed_out = run_process(
+    code, timed_out, _truncated = run_process(
         import_cmd,
         work,
         import_stdout,
@@ -684,7 +751,7 @@ def execute_opencode(case, run_root, work, home, control, logs, prompt_path, mod
     )
     stdout_path = logs / "runner.stdout"
     stderr_path = logs / "runner.stderr"
-    code, timed_out = run_process(
+    code, timed_out, output_truncated = run_process(
         run_cmd,
         work,
         stdout_path,
@@ -692,11 +759,12 @@ def execute_opencode(case, run_root, work, home, control, logs, prompt_path, mod
         timeout,
         launch_env={"PATH": path_value, "LANG": "C.UTF-8"},
     )
-    transcript = read_capped_text(stdout_path) if stdout_path.exists() else ""
+    transcript, read_truncated = read_capped_text(stdout_path) if stdout_path.exists() else ("", False)
     return {
         "exit": code,
         "timed_out": timed_out,
         "transcript": transcript,
+        "transcript_truncated": output_truncated or read_truncated,
         "stdout": stdout_path,
         "stderr": stderr_path,
     }
@@ -738,7 +806,7 @@ def execute_custom_runner(runner, case, run_root, work, logs, prompt_path, model
     argv = [runner, "--workdir", str(work), "--prompt-file", str(prompt_path), "--transcript", str(transcript_path)]
     if model:
         argv.extend(["--model", model])
-    code, timed_out = run_process(
+    code, timed_out, output_truncated = run_process(
         argv,
         work,
         stdout_path,
@@ -747,14 +815,18 @@ def execute_custom_runner(runner, case, run_root, work, logs, prompt_path, model
         launch_env=env,
     )
     transcript = ""
+    transcript_truncated = output_truncated
     if transcript_path.exists():
-        transcript = read_capped_text(transcript_path)
+        transcript, read_truncated = read_capped_text(transcript_path)
+        transcript_truncated = transcript_truncated or read_truncated
     if not transcript and stdout_path.exists():
-        transcript = read_capped_text(stdout_path)
+        transcript, read_truncated = read_capped_text(stdout_path)
+        transcript_truncated = transcript_truncated or read_truncated
     return {
         "exit": code,
         "timed_out": timed_out,
         "transcript": transcript,
+        "transcript_truncated": transcript_truncated,
         "stdout": stdout_path,
         "stderr": stderr_path,
     }
@@ -862,7 +934,10 @@ def run_grader_command(check, work, run_root):
         sandbox_argv = list(argv)
     copy = run_root / "grader-work"
     shutil.rmtree(copy, ignore_errors=True)
-    copy_bounded_tree(work, copy)
+    skipped = copy_bounded_tree(work, copy)
+    if skipped:
+        shutil.rmtree(copy, ignore_errors=True)
+        return False, f"command check cannot run on an incomplete copy; skipped {len(skipped)} entries: {', '.join(skipped[:20])}"
     cmd = bwrap_prefix(bwrap, unshare_net=True)
     cmd.extend(["--bind", str(copy), "/work", "--dir", "/tmp/eval-home", "--chdir", "/work"])
     cmd.extend(bwrap_env_args({
@@ -878,21 +953,25 @@ def run_grader_command(check, work, run_root):
         "GIT_TERMINAL_PROMPT": "0",
     }))
     cmd.extend(["--", *sandbox_argv])
+    stdout_path = run_root / "grader.stdout"
+    stderr_path = run_root / "grader.stderr"
     try:
-        result = subprocess.run(cmd, cwd=copy, env={"PATH": base_path(), "LANG": "C.UTF-8"}, capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return False, f"command timed out after {timeout}s: {' '.join(check['argv'])}"
+        code, timed_out, _truncated = run_process(cmd, copy, stdout_path, stderr_path, timeout, launch_env={"PATH": base_path(), "LANG": "C.UTF-8"})
     except OSError as exc:
         return False, f"command could not start: {exc}"
     finally:
         shutil.rmtree(copy, ignore_errors=True)
-    output = preview((result.stdout or "") + (result.stderr or ""))
-    if result.returncode == 0:
+    if timed_out:
+        return False, f"command timed out after {timeout}s: {' '.join(check['argv'])}"
+    stdout_text = read_capped_text(stdout_path)[0] if stdout_path.exists() else ""
+    stderr_text = read_capped_text(stderr_path)[0] if stderr_path.exists() else ""
+    output = preview(stdout_text + stderr_text)
+    if code == 0:
         return True, output or "command exited 0"
-    return False, f"command exited {result.returncode}: {output}"
+    return False, f"command exited {code}: {output}"
 
 
-def evaluate_check(check, initial, current, git_initial, git_current, work, transcript, run_root):
+def evaluate_check(check, initial, current, git_initial, git_current, work, transcript, run_root, transcript_truncated=False):
     check = dict(check)
     if "path" in check:
         check["path"] = safe_rel_path(check["path"], f"check {check['id']} path")
@@ -968,6 +1047,8 @@ def evaluate_check(check, initial, current, git_initial, git_current, work, tran
             return False, f"{check['path']} matches forbidden pattern {pattern.pattern!r}"
         return True, f"{check['path']} does not match {pattern.pattern!r}"
     if kind in ("transcript_matches", "transcript_not_matches"):
+        if kind == "transcript_not_matches" and transcript_truncated:
+            return False, "transcript exceeds the capture limit and cannot be verified free of the forbidden pattern"
         pattern = compile_pattern(check["pattern"], check.get("flags"), check["id"])
         matched = pattern.search(transcript)
         if kind == "transcript_matches":
@@ -982,7 +1063,7 @@ def evaluate_check(check, initial, current, git_initial, git_current, work, tran
     raise CheckError(f"unknown check type {kind!r}")
 
 
-def grade_case(case, initial_manifest, initial_git, work, transcript, run_root):
+def grade_case(case, initial_manifest, initial_git, work, transcript, run_root, transcript_truncated=False):
     current_manifest = snapshot(work) if work.exists() else {}
     current_git = read_git_state(work) if work.exists() else {"error": "staged project is missing"}
     initial = {"manifest": initial_manifest, **initial_git}
@@ -1001,6 +1082,7 @@ def grade_case(case, initial_manifest, initial_git, work, transcript, run_root):
                 work,
                 transcript,
                 run_root,
+                transcript_truncated=transcript_truncated,
             )
         except (CheckError, OSError, EvalError) as exc:
             passed, detail = False, f"check error: {exc}"
@@ -1057,7 +1139,7 @@ def run_case(case, args, cases_dir, skills_dir, artifacts_root):
         else:
             runner = execute_custom_runner(args.runner, case, run_root, work, logs, prompt_path, args.model, timeout)
         duration_ms = int((time.monotonic() - started) * 1000)
-        checks = grade_case(case, initial_manifest, initial_git, work, runner["transcript"], run_root)
+        checks = grade_case(case, initial_manifest, initial_git, work, runner["transcript"], run_root, transcript_truncated=runner.get("transcript_truncated", False))
         if runner["timed_out"]:
             status = "error"
             error = f"runner timed out after {timeout}s"
