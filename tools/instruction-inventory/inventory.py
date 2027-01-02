@@ -405,10 +405,10 @@ def create_referenced_artifact(rel, root_real):
     abs_path = os.path.join(root_real, *rel.split("/"))
     real, error = resolve_inside(root_real, abs_path)
     if error is not None:
-        return None, match_error_reason(error)
+        return None, match_error_reason(error), None
     meta, read_error = read_file_safe(real)
     if read_error is not None:
-        return None, match_error_reason(read_error)
+        return None, match_error_reason(read_error), None
     artifact = common_artifact_fields(rel, "referenced_doc", meta)
     if os.path.islink(abs_path):
         try:
@@ -420,7 +420,7 @@ def create_referenced_artifact(rel, root_real):
         resolved = to_rel(real, root_real)
         if resolved != rel:
             artifact["resolved_path"] = resolved
-    return artifact, None
+    return artifact, None, ("too_large" if meta["text"] is None else None)
 
 
 def locate_instruction(lines, content_index):
@@ -894,10 +894,12 @@ def build_inventory(root):
                     if real_rel in artifact_map:
                         target_id = real_rel
                     elif is_doc_like(candidate):
-                        new_artifact, create_error = create_referenced_artifact(candidate, root_real)
+                        new_artifact, create_error, skipped_reason = create_referenced_artifact(candidate, root_real)
                         if new_artifact is not None:
                             artifact_map[new_artifact["id"]] = new_artifact
                             target_id = new_artifact["id"]
+                            if skipped_reason is not None:
+                                skipped.append({"path": candidate, "reason": skipped_reason})
                         else:
                             if ref["style"] in ("link", "definition"):
                                 broken_refs.append(
