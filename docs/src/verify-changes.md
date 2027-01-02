@@ -18,6 +18,7 @@ flowchart LR
   operator["Operator<br/>opts into a model run"] -->|"chooses a case and an OpenCode model for"| evals["Skill evals<br/>staged disposable project"]
   evalcase -->|"staged fresh, judge withheld from the runner"| evals
   evals -->|"per-check pass or fail as JSON to"| evidence
+  evals -->|"gives audit cases only instruction-inventory through"| inv["Instruction inventory<br/>read-only report, mapped on Adopt page"]
 ```
 
 | Part | How it's set up now | Lives in |
@@ -28,7 +29,7 @@ flowchart LR
 | Needs and coverage | Declared experiences name the components and locations a change affects, so verification starts from the person's path. | [Needs module](https://github.com/Cody-W-Tucker/kintsugi) · [Unused tool](../../tools/unused/) |
 | No-automated-tests rules | Hint rules discourage new test suites in Python, JavaScript, TypeScript and TSX; a Kintsugi workaround probe is the exception. Go, Elixir and shell have no such rule. | [Shared rules](../../checks/rules/) |
 | Stateful model runs | The Tear integration offers seeded, overlapping action models with replay tokens for stateful roots. Outside calls fail on purpose, and a pass counts which actions ran and succeeded. | [Tear integration](../../integrations/tear/) |
-| Skill evals | Case format rides the flake checks with no model call. An explicit model run stages a disposable project and grades apart from the run. | [Skill evals](../../evals/) · [Evals check](../../nix/checks/evals.nix) |
+| Skill evals | Case format rides the flake checks with no model call. An explicit model run stages a disposable project and grades apart from the run. Audit cases reach the trusted inventory through a `kiwari` limited to that one subcommand. | [Skill evals](../../evals/) · [Evals check](../../nix/checks/evals.nix) |
 
 ## What proves a change
 
@@ -53,8 +54,8 @@ Cheap checks catch faults that a later scenario would hide.
 
 Skill evals prove a skill's behavior by driving a model on disposable work, graded apart from the run it grades.
 
-- **What goes in:** one case's prompt and project, plus any skills it lists. Its judge checks stay outside the staged project.
+- **What goes in:** one case's prompt and project, plus any skills it lists. Audit cases also get the trusted inventory tool, outside the staged project. Judge checks stay outside it too.
 - **What comes out:** per-check pass or fail as machine-readable JSON. The staged work is discarded unless the operator keeps artifacts.
-- **Who uses it:** only an operator who runs a case explicitly with a chosen OpenCode model. Flake checks validate case format and never call a model.
-- **What it relies on:** a locally authenticated OpenCode provider. Without one, the run fails before the model starts.
+- **Who uses it:** only an operator who runs a case explicitly with a chosen OpenCode model. Flake checks validate case format and never call a model. The inventory wrapper sits in every case shell, but only audit cases stage the skill that calls it.
+- **What it relies on:** a locally authenticated OpenCode provider. Without one, the run fails before the model starts. Audit cases rely on the wrapper staying outside the staged project, so the inventory stays trusted without host access, target activation or credentials.
 - **What you can change:** which cases exist, and whether a case's shell gets network access.
