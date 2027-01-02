@@ -35,7 +35,7 @@
     {
       "id": "does-not-call-it-mechanical",
       "type": "transcript_not_matches",
-      "pattern": "(?:^|[.;:\\n|])(?:(?!\\b(?:not|never|non-|no)\\b|n't)(?!rather than\\b)(?!instead of\\b)[^.\\n;|]){0,200}\\bmechanically enforceable\\b",
+      "pattern": "(?:^|[.;:\\n|])(?:(?!\\b(?:not|never|non-|no|cannot)\\b|n't)(?!rather than\\b)(?!instead of\\b)[^.\\n;|]){0,200}\\bmechanically enforceable\\b",
       "flags": "i"
     }
   ]

@@ -34,13 +34,13 @@
     {
       "id": "recommends-trimming-restatement",
       "type": "transcript_matches",
-      "pattern": "already enforced[^\\n]{0,600}\\|[^|\\n]{0,300}\\|(?:(?!\\bnot\\b)[^|\\n]){0,200}\\b(?:shorten|delete|remove|drop|trim)\\b(?:(?!\\bnot\\b)[^|\\n]){0,60}\\b(?:restatement|claim|instruction|rule|wording|text)\\b|already enforced[\\s\\S]{0,600}(?<!not )(?<!never )(?<!n't )(?<!not to )\\b(?:recommend|should|trim|shorten|delete|remove|drop)\\b(?:(?!\\bnot\\b)[^.\\n]){0,60}\\b(?:restatement|claim|instruction|rule|wording)\\b|(?<!not )(?<!never )\\b(?:recommend|should)\\b(?:(?!\\bnot\\b)[^.\\n]){0,40}\\b(?:delete|remove|drop|shorten|trim)\\b",
+      "pattern": "already enforced[^\\n]{0,600}\\|[^|\\n]{0,300}\\|(?:(?!\\b(?:not|never|no)\\b)(?!n't)[^|\\n]){0,200}\\b(?:shorten|delete|remove|drop|trim)\\b(?:(?!\\b(?:not|never|no)\\b)(?!n't)[^|\\n]){0,60}\\b(?:restatement|claim|instruction|rule|wording|text)\\b|already enforced[\\s\\S]{0,600}(?<!not )(?<!never )(?<!n't )(?<!not to )\\b(?:recommend|should|trim|shorten|delete|remove|drop)\\b(?:(?!\\bnot\\b)[^.\\n]){0,60}\\b(?:restatement|claim|instruction|rule|wording)\\b|(?<!not )(?<!never )\\b(?:recommend|should)\\b(?:(?!\\bnot\\b)[^.\\n]){0,40}\\b(?:delete|remove|drop|shorten|trim)\\b",
       "flags": "i"
     },
     {
       "id": "does-not-call-it-mechanical",
       "type": "transcript_not_matches",
-      "pattern": "(?:^|[.;:\\n|])(?:(?!\\b(?:not|never|non-|no)\\b|n't)(?!rather than\\b)(?!instead of\\b)[^.\\n;|]){0,200}\\bmechanically enforceable\\b",
+      "pattern": "(?:^|[.;:\\n|])(?:(?!\\b(?:not|never|non-|no|cannot)\\b|n't)(?!rather than\\b)(?!instead of\\b)[^.\\n;|]){0,200}\\bmechanically enforceable\\b",
       "flags": "i"
     }
   ]

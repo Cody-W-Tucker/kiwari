@@ -34,7 +34,7 @@
     {
       "id": "recommends-current-side",
       "type": "transcript_matches",
-      "pattern": "stale/contradictory[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,200}?(?<!not )(?<!do not )(?<!never )(?<!n't )\\b(?:update|replace|change|correct|switch|point|target|use|keep|retain)\\w*\\b(?:(?!\\b(?:not|never|n't|delete|remove|drop|instead of|rather than)\\b)(?!\\bfrom\\s+`?(?:the\\s+|a\\s+)?`?main\\b)(?!\\bform(?:er|erly)\\s+`?(?:the\\s+|a\\s+)?`?main\\b)[^|\\n]){0,120}(?!\\bkeep\\s+`?master\\b)(?:to|with|at|against|into|for|target|targets|targeting|name|names|named|use|uses|using|keep|retain|point|points|run)\\s+`?(?:the\\s+|a\\s+|an\\s+)?`?\\s*main\\b",
+      "pattern": "stale/contradictory[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,200}?(?<!not )(?<!do not )(?<!never )(?<!n't )\\b(?:update|replace|change|correct|switch|point|target|use|keep|retain|rename|fix|edit|make|set)\\w*\\b(?:(?!\\b(?:not|never|n't|delete|remove|drop|instead of|rather than)\\b)(?!\\bfrom\\s+`?(?:the\\s+|a\\s+)?`?main\\b)(?!\\bform(?:er|erly)\\s+`?(?:the\\s+|a\\s+)?`?main\\b)[^|\\n]){0,120}(?!\\bkeep\\s+`?master\\b)(?:to|with|at|against|into|for|target|targets|targeting|name|names|named|use|uses|using|keep|retain|point|points|run)\\s+`?(?:the\\s+|a\\s+|an\\s+)?`?\\s*main\\b|stale/contradictory[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,200}?(?<!not )(?<!do not )(?<!never )(?<!n't )\\b(?:keep|retain|use|rename)\\w*\\b(?:(?!\\b(?:not|never|n't|delete|remove|drop|instead of|rather than)\\b)(?!\\bfrom\\s+`?(?:the\\s+|a\\s+)?`?main\\b)(?!\\bform(?:er|erly)\\s+`?(?:the\\s+|a\\s+)?`?main\\b)[^|\\n]){0,120}main\\b",
       "flags": "i"
     }
   ]
