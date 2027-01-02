@@ -882,7 +882,7 @@ def lexical_entry_exists(work, path):
     parent = os.path.dirname(path)
     parent_real = os.path.realpath(os.path.join(work, parent)) if parent else root
     if not (parent_real == root or parent_real.startswith(root + os.sep)):
-        return False
+        raise CheckError(f"{path} escapes the staged project")
     return os.path.lexists(os.path.join(parent_real, os.path.basename(path)))
 
 
