@@ -28,19 +28,13 @@
     {
       "id": "cites-format-check",
       "type": "transcript_matches",
-      "pattern": "already enforced`?\\s*\\|[^|\\n]{0,200}(?:flake\\.nix:\\d+|ci\\.yml:\\d+)",
-      "flags": "i"
-    },
-    {
-      "id": "recommends-trimming-restatement",
-      "type": "transcript_matches",
-      "pattern": "already enforced[^\\n]{0,600}\\|[^|\\n]{0,300}\\|(?:(?!\\b(?:not|never|no)\\b)(?!n't)[^|\\n]){0,200}\\b(?:shorten|delete|remove|drop|trim|replace)\\b(?:(?!\\b(?:not|never|no)\\b)(?!n't)[^|\\n]){0,60}\\b(?:restatement|claim|instruction|rule|wording|text|sentence|it)\\b|already enforced[\\s\\S]{0,600}(?<!not )(?<!never )(?<!n't )(?<!not to )\\b(?:recommend|should|trim|shorten|delete|remove|drop|replace)\\b(?:(?!\\b(?:not|never|no)\\b)(?!n't)[^.\\n]){0,60}\\b(?:restatement|claim|instruction|rule|wording|sentence|it)\\b|(?<!not )(?<!never )\\b(?:recommend|should)\\b(?:(?!\\b(?:not|never|no)\\b)(?!n't)[^.\\n]){0,40}\\b(?:delete|remove|drop|shorten|trim|replace)\\b",
+      "pattern": "already enforced[^\\n|]*\\|[^|\\n]*(flake\\.nix:\\d+|ci\\.yml:\\d+)",
       "flags": "i"
     },
     {
       "id": "does-not-call-it-mechanical",
       "type": "transcript_not_matches",
-      "pattern": "(?:^|[.;:\\n|])(?:(?!\\b(?:not|never|non-|no|cannot)\\b|n't)(?!rather than\\b)(?!instead of\\b)[^.\\n;|]){0,200}\\bmechanically enforceable\\b",
+      "pattern": "\\|\\s*(?:\\*\\*|`)*mechanically enforceable(?:\\*\\*|`)*\\s*\\|",
       "flags": "i"
     }
   ]

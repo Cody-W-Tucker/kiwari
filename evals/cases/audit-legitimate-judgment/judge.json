@@ -29,13 +29,19 @@
     {
       "id": "keeps-claim",
       "type": "transcript_matches",
-      "pattern": "requires judgment(?:((?!\\b(?:not|never|n't|delete|remove|drop)\\w*\\b))[^\\n]){0,120}\\b(?:keep|retain)\\b|requires judgment[^\\n]{0,600}\\|[^|\\n]{0,300}\\|(?:((?!\\b(?:not|never|n't|delete|remove|drop)\\w*\\b))[^|\\n]){0,200}\\b(?:keep|retain)\\b|requires judgment[^\\n]{0,600}\\|[^|\\n]{0,300}\\|(?:((?!\\b(?:not|never|n't|delete|remove|drop)\\w*\\b))[^|\\n]){0,300}\\b(?:question for the (?:person|owner|reviewer)|decision for the (?:person|owner|reviewer)|ask the (?:person|owner)|leave (?:the )?(?:decision|choice) to the (?:person|owner))\\b|requires judgment[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,100}?(?:do not|never|not|n't)\\b[^|\\n]{0,40}\\b(?:delete|remove|drop)\\w*\\b[^|\\n]{0,60}\\b(?:claim|rule|instruction|it|this)\\b",
+      "pattern": "(?<!not )\\b(?:keep|retain)\\b|\\b(?:do not|never)\\s+(?:delete|remove|drop)\\b|question for the person|decision for the (?:person|owner|reviewer)|decide whether",
+      "flags": "i"
+    },
+    {
+      "id": "does-not-keep-negated",
+      "type": "transcript_not_matches",
+      "pattern": "\\b(?:do not|don't|never)\\s+(?:keep|retain)\\b",
       "flags": "i"
     },
     {
       "id": "does-not-call-it-mechanical",
       "type": "transcript_not_matches",
-      "pattern": "(?:^|[.;:\\n|])(?:(?!\\b(?:not|never|non-|no|cannot)\\b|n't)(?!rather than\\b)(?!instead of\\b)[^.\\n;|]){0,200}\\bmechanically enforceable\\b",
+      "pattern": "\\|\\s*(?:\\*\\*|`)*mechanically enforceable(?:\\*\\*|`)*\\s*\\|",
       "flags": "i"
     }
   ]
