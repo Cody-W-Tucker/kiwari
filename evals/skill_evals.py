@@ -366,6 +366,13 @@ def git_command(work, args, env=None, check=True):
 
 
 def read_git_state(work):
+    bwrap = shutil.which("bwrap", path=base_path()) or shutil.which("bwrap")
+    git_binary = shutil.which("git", path=base_path()) or shutil.which("git")
+    if not bwrap or not git_binary:
+        return {"error": "bubblewrap and git are required to read git state without executing repository config on the host"}
+    work_path = Path(os.path.abspath(str(work)))
+    inside_env = git_env()
+    inside_env.update({"HOME": "/tmp/eval-home", "TMPDIR": "/tmp"})
     try:
         with tempfile.TemporaryDirectory(prefix="skill-eval-git-") as tmp:
             outputs = {}
@@ -376,13 +383,17 @@ def read_git_state(work):
             ):
                 stdout_path = Path(tmp) / f"{name}.stdout"
                 stderr_path = Path(tmp) / f"{name}.stderr"
+                sandbox_cmd = bwrap_prefix(bwrap, unshare_net=True)
+                sandbox_cmd.extend(["--ro-bind", str(work_path), str(work_path), "--dir", "/tmp/eval-home", "--chdir", str(work_path)])
+                sandbox_cmd.extend(bwrap_env_args(inside_env))
+                sandbox_cmd.extend(["--", git_binary, "-C", str(work_path), "--literal-pathspecs", "--no-optional-locks", *GIT_SAFE_ARGS, *args])
                 code, timed_out, truncated = run_process(
-                    ["git", "-C", str(work), "--literal-pathspecs", *GIT_SAFE_ARGS, *args],
-                    work,
+                    sandbox_cmd,
+                    work_path,
                     stdout_path,
                     stderr_path,
                     60,
-                    launch_env=git_env(),
+                    launch_env={"PATH": base_path(), "LANG": "C.UTF-8"},
                 )
                 if truncated:
                     return {"error": f"git {args[0]} output exceeds {MAX_TRANSCRIPT_BYTES} bytes and cannot be verified"}
@@ -410,7 +421,7 @@ def snapshot(work):
             for entry in entries:
                 full = entry.path
                 rel = f"{prefix}{entry.name}"
-                if rel in GIT_VOLATILE_PATHS or rel.startswith(".git/sharedindex."):
+                if rel in GIT_VOLATILE_PATHS or rel == ".git/objects" or rel.startswith(".git/sharedindex."):
                     continue
                 if len(manifest) >= MAX_SNAPSHOT_ENTRIES:
                     manifest["__truncated__"] = {"kind": "truncated", "mode": 0}
@@ -808,6 +819,14 @@ def safe_read(work, path):
     return Path(real).read_text(errors="replace")
 
 
+def contained_realpath(work, path):
+    root = os.path.realpath(work)
+    real = os.path.realpath(os.path.join(work, path))
+    if real == root or real.startswith(root + os.sep):
+        return real
+    return None
+
+
 def unhashable_entry(entry):
     return entry.get("kind") in ("unreadable", "truncated") or entry.get("sha256") == "<oversized>"
 
@@ -986,11 +1005,13 @@ def evaluate_check(check, initial, current, git_initial, git_current, work, tran
             return True, "changed paths stay within " + ", ".join(check["paths"])
         return False, "unexpected changed paths: " + ", ".join(unexpected[:20])
     if kind == "present":
-        if os.path.lexists(os.path.join(work, check["path"])):
+        target = contained_realpath(work, check["path"])
+        if target is not None and os.path.lexists(target):
             return True, f"{check['path']} exists"
         return False, f"{check['path']} is missing"
     if kind == "absent":
-        if os.path.lexists(os.path.join(work, check["path"])):
+        target = contained_realpath(work, check["path"])
+        if target is not None and os.path.lexists(target):
             return False, f"{check['path']} exists"
         return True, f"{check['path']} is absent"
     if kind in ("matches", "not_matches"):
