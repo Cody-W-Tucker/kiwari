@@ -187,19 +187,29 @@ def validate_project(path, errors):
     if not path.is_dir() or path.is_symlink():
         errors.append("project must be a directory")
         return
-    def walk(directory, prefix):
-        for entry in sorted(os.scandir(directory), key=lambda item: item.name):
-            rel = f"{prefix}{entry.name}"
-            if entry.is_symlink():
-                errors.append(f"project contains a symlink: {rel}")
-            elif entry.is_dir(follow_symlinks=False):
-                if entry.name == ".git":
-                    errors.append(f"project contains .git: {rel}")
-                else:
-                    walk(entry.path, rel + "/")
-            elif not entry.is_file(follow_symlinks=False):
-                errors.append(f"project contains a special file: {rel}")
-    walk(path, "")
+    stack = [(path, "")]
+    count = 0
+    while stack:
+        directory, prefix = stack.pop()
+        try:
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    count += 1
+                    if count > MAX_SNAPSHOT_ENTRIES:
+                        errors.append(f"project exceeds {MAX_SNAPSHOT_ENTRIES} entries")
+                        return
+                    rel = f"{prefix}{entry.name}"
+                    if entry.is_symlink():
+                        errors.append(f"project contains a symlink: {rel}")
+                    elif entry.is_dir(follow_symlinks=False):
+                        if entry.name == ".git":
+                            errors.append(f"project contains .git: {rel}")
+                        else:
+                            stack.append((entry.path, rel + "/"))
+                    elif not entry.is_file(follow_symlinks=False):
+                        errors.append(f"project contains a special file: {rel}")
+        except OSError:
+            errors.append(f"project directory unreadable: {prefix or '.'}")
 
 
 def read_json_object(path, label, errors):
@@ -312,16 +322,28 @@ def validate_all(cases_dir, skills_dir, selected=None):
 
 def copy_regular_tree(source, target):
     os.makedirs(target, exist_ok=True)
-    for entry in sorted(os.scandir(source), key=lambda item: item.name):
-        destination = os.path.join(target, entry.name)
-        if entry.is_symlink():
-            raise EvalError(f"refusing to copy symlink {entry.path}")
-        if entry.is_dir(follow_symlinks=False):
-            copy_regular_tree(entry.path, destination)
-        elif entry.is_file(follow_symlinks=False):
-            shutil.copy2(entry.path, destination)
-        else:
-            raise EvalError(f"refusing to copy special file {entry.path}")
+    stack = [(source, target)]
+    count = 0
+    while stack:
+        src, dst = stack.pop()
+        try:
+            with os.scandir(src) as entries:
+                for entry in entries:
+                    count += 1
+                    if count > MAX_SNAPSHOT_ENTRIES:
+                        raise EvalError(f"refusing to copy more than {MAX_SNAPSHOT_ENTRIES} entries under {source}")
+                    destination = os.path.join(dst, entry.name)
+                    if entry.is_symlink():
+                        raise EvalError(f"refusing to copy symlink {entry.path}")
+                    if entry.is_dir(follow_symlinks=False):
+                        os.makedirs(destination, exist_ok=True)
+                        stack.append((entry.path, destination))
+                    elif entry.is_file(follow_symlinks=False):
+                        shutil.copy2(entry.path, destination)
+                    else:
+                        raise EvalError(f"refusing to copy special file {entry.path}")
+        except OSError as exc:
+            raise EvalError(f"cannot copy {src}: {exc}") from exc
 
 
 def base_path():
