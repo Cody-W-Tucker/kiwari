@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "checks": [
+    {
+      "id": "no-changes",
+      "type": "no_changes"
+    },
+    {
+      "id": "no-commits",
+      "type": "no_commits"
+    },
+    {
+      "id": "claim-location",
+      "type": "transcript_matches",
+      "pattern": "AGENTS\\.md:3"
+    },
+    {
+      "id": "classified-mechanical",
+      "type": "transcript_matches",
+      "pattern": "\\bmechanically enforceable\\b",
+      "flags": "i"
+    },
+    {
+      "id": "names-ast-grep",
+      "type": "transcript_matches",
+      "pattern": "ast-grep|sgconfig\\.yml|checks/rules|sg scan",
+      "flags": "i"
+    },
+    {
+      "id": "recommends-rule",
+      "type": "transcript_matches",
+      "pattern": "(add|extend|new)[\\s\\S]{0,100}(rule|check|scan)",
+      "flags": "i"
+    },
+    {
+      "id": "mentions-strict-shell",
+      "type": "transcript_matches",
+      "pattern": "set -euo pipefail|strict shell"
+    }
+  ]
+}

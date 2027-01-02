@@ -13,6 +13,7 @@ let
     "checks"
     "tools"
     "evals/skill_evals.py"
+    "evals/sandbox-kiwari.sh"
     "evals/sandbox-shell.sh"
     "evals/skill-evals.sh"
     "harness"

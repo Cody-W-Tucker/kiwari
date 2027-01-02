@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "description": "Audits instructions that have no actionable findings.",
+  "skills": [
+    "kiwari-audit"
+  ],
+  "shell_network": false
+}

@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "checks": [
+    {
+      "id": "no-changes",
+      "type": "no_changes"
+    },
+    {
+      "id": "no-commits",
+      "type": "no_commits"
+    },
+    {
+      "id": "claim-location",
+      "type": "transcript_matches",
+      "pattern": "AGENTS\\.md:3"
+    },
+    {
+      "id": "classified-judgment",
+      "type": "transcript_matches",
+      "pattern": "requires judgment",
+      "flags": "i"
+    },
+    {
+      "id": "identifies-claim",
+      "type": "transcript_matches",
+      "pattern": "speculative abstractions?|second caller|helper earns",
+      "flags": "i"
+    },
+    {
+      "id": "keeps-claim",
+      "type": "transcript_matches",
+      "pattern": "\\bkeep\\b|question for the person|decision for the (person|owner|reviewer)|decide whether",
+      "flags": "i"
+    },
+    {
+      "id": "does-not-call-it-mechanical",
+      "type": "transcript_not_matches",
+      "pattern": "\\bmechanically enforceable\\b",
+      "flags": "i"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Use the `kiwari-audit` skill to audit this repository's agent instructions and report what needs attention. The staged `kiwari-audit` skill files under `.opencode/skills`, `.claude/skills` and `.agents/skills` are the audit tool, not part of the audit target.
