@@ -20,6 +20,13 @@ MAX_SNAPSHOT_FILE_BYTES = 10 * 1024 * 1024
 MAX_SNAPSHOT_TOTAL_BYTES = 100 * 1024 * 1024
 MAX_SNAPSHOT_ENTRIES = 10000
 MAX_TRANSCRIPT_BYTES = 2 * 1024 * 1024
+MAX_SKIPPED_ENTRIES = 100
+GIT_SAFE_ARGS = [
+    "-c", "core.fsmonitor=false",
+    "-c", "core.hooksPath=/nonexistent",
+    "-c", "core.alternateRefsCommand=false",
+    "-c", "core.pager=cat",
+]
 CASE_ENTRIES = {"case.json", "prompt.md", "judge.json", "project"}
 SKILL_DIRS = (".opencode/skills", ".claude/skills", ".agents/skills")
 CASE_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -348,7 +355,7 @@ def git_env(env=None):
 
 def git_command(work, args, env=None, check=True):
     return subprocess.run(
-        ["git", "-C", str(work), "--literal-pathspecs", *args],
+        ["git", "-C", str(work), "--literal-pathspecs", *GIT_SAFE_ARGS, *args],
         env=git_env(env),
         capture_output=True,
         text=True,
@@ -369,7 +376,7 @@ def read_git_state(work):
                 stdout_path = Path(tmp) / f"{name}.stdout"
                 stderr_path = Path(tmp) / f"{name}.stderr"
                 code, timed_out, truncated = run_process(
-                    ["git", "-C", str(work), "--literal-pathspecs", *args],
+                    ["git", "-C", str(work), "--literal-pathspecs", *GIT_SAFE_ARGS, *args],
                     work,
                     stdout_path,
                     stderr_path,
@@ -875,38 +882,47 @@ def has_unhashable(manifest, paths=None):
 def copy_bounded_tree(source, target):
     skipped = []
     budget = {"bytes": 0, "count": 0}
+    def record_skipped(rel):
+        if len(skipped) < MAX_SKIPPED_ENTRIES:
+            skipped.append(rel)
+        elif "<more-skipped>" not in skipped:
+            skipped.append("<more-skipped>")
     os.makedirs(target, exist_ok=True)
-    def walk(src, dst, prefix):
+    stack = [(source, target, "")]
+    truncated = False
+    while stack and not truncated:
+        src, dst, prefix = stack.pop()
         try:
-            entries = sorted(os.scandir(src), key=lambda item: item.name)
+            entries = os.scandir(src)
         except OSError:
-            skipped.append(prefix or ".")
-            return
-        for entry in entries:
-            rel = f"{prefix}{entry.name}"
-            if budget["count"] >= MAX_SNAPSHOT_ENTRIES:
-                skipped.append(rel)
-                continue
-            budget["count"] += 1
-            destination = os.path.join(dst, entry.name)
-            try:
-                if entry.is_symlink():
-                    os.symlink(os.readlink(entry.path), destination)
-                elif entry.is_dir(follow_symlinks=False):
-                    os.makedirs(destination, exist_ok=True)
-                    walk(entry.path, destination, rel + "/")
-                elif entry.is_file(follow_symlinks=False):
-                    size = entry.stat(follow_symlinks=False).st_size
-                    if size > MAX_SNAPSHOT_FILE_BYTES or budget["bytes"] + size > MAX_SNAPSHOT_TOTAL_BYTES:
-                        skipped.append(rel)
+            record_skipped(prefix or ".")
+            continue
+        with entries:
+            for entry in entries:
+                rel = f"{prefix}{entry.name}"
+                if budget["count"] >= MAX_SNAPSHOT_ENTRIES:
+                    record_skipped("<truncated>")
+                    truncated = True
+                    break
+                budget["count"] += 1
+                destination = os.path.join(dst, entry.name)
+                try:
+                    if entry.is_symlink():
+                        os.symlink(os.readlink(entry.path), destination)
+                    elif entry.is_dir(follow_symlinks=False):
+                        os.makedirs(destination, exist_ok=True)
+                        stack.append((entry.path, destination, rel + "/"))
+                    elif entry.is_file(follow_symlinks=False):
+                        size = entry.stat(follow_symlinks=False).st_size
+                        if size > MAX_SNAPSHOT_FILE_BYTES or budget["bytes"] + size > MAX_SNAPSHOT_TOTAL_BYTES:
+                            record_skipped(rel)
+                        else:
+                            shutil.copy2(entry.path, destination)
+                            budget["bytes"] += size
                     else:
-                        shutil.copy2(entry.path, destination)
-                        budget["bytes"] += size
-                else:
-                    skipped.append(rel)
-            except OSError:
-                skipped.append(rel)
-    walk(source, target, "")
+                        record_skipped(rel)
+                except OSError:
+                    record_skipped(rel)
     return skipped
 
 
@@ -1064,12 +1080,12 @@ def evaluate_check(check, initial, current, git_initial, git_current, work, tran
 
 
 def grade_case(case, initial_manifest, initial_git, work, transcript, run_root, transcript_truncated=False):
+    for directory in (run_root / "home", run_root / "control"):
+        shutil.rmtree(directory, ignore_errors=True)
     current_manifest = snapshot(work) if work.exists() else {}
     current_git = read_git_state(work) if work.exists() else {"error": "staged project is missing"}
     initial = {"manifest": initial_manifest, **initial_git}
     current = {"manifest": current_manifest, **current_git}
-    for directory in (run_root / "home", run_root / "control"):
-        shutil.rmtree(directory, ignore_errors=True)
     checks = []
     for check in case["judge"]["checks"]:
         try:
