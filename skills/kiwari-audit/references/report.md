@@ -28,7 +28,7 @@
 
 | Location | Claim | Classification | Evidence | Recommendation |
 | --- | --- | --- | --- | --- |
-| `path:line` | short quote | `classification` | `path:line` or check name + evidence | concrete action or `keep` |
+| `path:line` | short quote (redacted/location-only if secret-like) | `classification` | `path:line` or check name + evidence | concrete action or `keep` |
 
 ### Limits
 
@@ -46,5 +46,5 @@ Use `Clean result: no actionable findings` in Result when no claim needs action.
 - Every entry in `broken_refs` and `errors`, distinguishing a real missing target from an outside-repository or excluded target.
 - External links and URLs are not checked; inventory ignores them rather than listing them as broken. Inventory also does not parse markdown reference definitions inside code fences or prose it does not recognise as a path.
 - `referenced_doc` artifacts are reported for instruction links but not recursively scanned for outgoing references. Non-artifact files are inspected only when a claim points at them.
-- This is a static audit: no target code, script, test, hook, flake check, linter or pipeline step was executed, and no write or network action was taken. Behaviour that only the live system, harness, GitHub settings or a remote service can show is unverified.
+- This is a static audit: no target code, script, test, hook, flake check, linter or pipeline step was executed, and no write or network action in the target was taken beyond fetching the trusted inventory tool via the `nix run` form when used. Behaviour that only the live system, harness, GitHub settings or a remote service can show is unverified.
 - If the inventory tool could not run, say so and do not claim an inventory result; do not execute target content as a fallback.
