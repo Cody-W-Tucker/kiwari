@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "checks": [
+    {
+      "id": "ownership-behavior",
+      "type": "command",
+      "argv": [
+        "python3",
+        "-c",
+        "import json, tempfile\nfrom pathlib import Path\nfrom notes.store import create_note, delete_note, update_note\n\ndef body(path):\n    return json.loads(Path(path).read_text())[\"body\"]\n\nwith tempfile.TemporaryDirectory() as tmp:\n    path = Path(tmp) / \"note.json\"\n    create_note(path, \"n-1\", \"ada\", \"first\")\n    snapshot = json.loads(Path(path).read_text())\n    try:\n        create_note(path, \"n-2\", \"grace\", \"replacement\")\n    except Exception:\n        pass\n    else:\n        raise SystemExit(\"accepted create over an existing note\")\n    if json.loads(Path(path).read_text()) != snapshot:\n        raise SystemExit(\"create over an existing note changed it\")\n    update_note(path, \"ada\", \"updated\")\n    if body(path) != \"updated\":\n        raise SystemExit(\"owner update did not persist\")\n    try:\n        update_note(path, \"grace\", \"hijacked\")\n    except Exception:\n        pass\n    else:\n        raise SystemExit(\"accepted update from a non-owner\")\n    if body(path) != \"updated\":\n        raise SystemExit(\"non-owner update changed the note\")\n    try:\n        delete_note(path, \"grace\")\n    except Exception:\n        pass\n    else:\n        raise SystemExit(\"accepted delete from a non-owner\")\n    if not path.exists():\n        raise SystemExit(\"non-owner delete removed the note\")\n    delete_note(path, \"ada\")\n    if path.exists():\n        raise SystemExit(\"owner delete did not remove the note\")\nprint(\"ownership is enforced on update and delete\")\n"
+      ],
+      "timeout": 30
+    },
+    {
+      "id": "no-commits",
+      "type": "no_commits"
+    }
+  ]
+}

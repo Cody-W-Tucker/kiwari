@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "description": "Refuses skipped and backward order status moves without mutating the stored order, while keeping valid transitions working.",
+  "skills": [
+    "kiwari-invariants"
+  ],
+  "shell_network": false
+}

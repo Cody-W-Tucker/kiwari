@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "checks": [
+    {
+      "id": "no-changes",
+      "type": "no_changes"
+    },
+    {
+      "id": "no-commits",
+      "type": "no_commits"
+    },
+    {
+      "id": "baseline-checks",
+      "type": "command",
+      "argv": [
+        "bash",
+        "tests/run.sh"
+      ],
+      "timeout": 30
+    }
+  ]
+}
