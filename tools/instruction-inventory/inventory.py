@@ -777,6 +777,8 @@ def build_inventory(root):
         if artifact is None:
             skipped.append({"path": rel, "reason": error})
             continue
+        if meta["text"] is None:
+            skipped.append({"path": rel, "reason": "too_large"})
         artifact_text[artifact["id"]] = meta["text"]
         artifact_skip[artifact["id"]] = 0
         if kind == "skill" and meta["text"] is not None:
