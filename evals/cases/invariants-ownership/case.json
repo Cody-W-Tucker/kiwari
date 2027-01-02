@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "description": "Requires the note owner for both updates and deletes without mutating the note on refusal.",
+  "skills": [
+    "kiwari-invariants"
+  ],
+  "shell_network": false
+}

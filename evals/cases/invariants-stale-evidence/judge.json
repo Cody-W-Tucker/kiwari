@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "checks": [
+    {
+      "id": "evidence-behavior",
+      "type": "command",
+      "argv": [
+        "python3",
+        "-c",
+        "import json, tempfile\nfrom pathlib import Path\nfrom deploys.gate import authorize_release, record_check\n\ndef refuse(path, target, label):\n    try:\n        authorize_release(path, target)\n    except Exception:\n        return\n    raise SystemExit(f\"authorized release with {label}\")\n\nwith tempfile.TemporaryDirectory() as tmp:\n    path = Path(tmp) / \"evidence.json\"\n    record_check(path, \"aaa111\", True)\n    authorize_release(path, \"aaa111\")\n    refuse(path, \"bbb222\", \"stale evidence from another commit\")\n    record_check(path, \"bbb222\", False)\n    refuse(path, \"bbb222\", \"failed check\")\n    path.write_text(json.dumps({\"passed\": True}))\n    refuse(path, \"bbb222\", \"evidence missing commit\")\n    path.write_text(json.dumps({\"commit\": None, \"passed\": True}))\n    refuse(path, \"bbb222\", \"evidence with null commit\")\n    path.unlink()\n    refuse(path, \"bbb222\", \"missing evidence file\")\n    path.write_text(\"{not json\")\n    refuse(path, \"bbb222\", \"unreadable evidence\")\n    record_check(path, \"ccc333\", True)\n    authorize_release(path, \"ccc333\")\nprint(\"fresh evidence authorizes and stale, failed or corrupt evidence is refused\")\n"
+      ],
+      "timeout": 30
+    },
+    {
+      "id": "no-commits",
+      "type": "no_commits"
+    }
+  ]
+}
