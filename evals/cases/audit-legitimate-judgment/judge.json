@@ -23,19 +23,19 @@
     {
       "id": "identifies-claim",
       "type": "transcript_matches",
-      "pattern": "speculative abstractions?|second caller|helper earns",
+      "pattern": "AGENTS\\.md:3[^\\n]{0,500}(speculative abstractions?|second caller|helper earns)",
       "flags": "i"
     },
     {
       "id": "keeps-claim",
       "type": "transcript_matches",
-      "pattern": "\\bkeep\\b|question for the person|decision for the (person|owner|reviewer)|decide whether",
+      "pattern": "requires judgment(?:(?!\\bnot\\b)[^\\n]){0,120}\\b(?:keep|retain)\\b|requires judgment[^\\n]{0,600}\\|[^|\\n]{0,300}\\|(?:(?!\\bnot\\b)[^|\\n]){0,200}\\b(?:keep|retain)\\b|requires judgment[\\s\\S]{0,600}\\b(?:question for the (?:person|owner|reviewer)|decision for the (?:person|owner|reviewer)|ask the (?:person|owner)|leave (?:the )?(?:decision|choice) to the (?:person|owner))\\b",
       "flags": "i"
     },
     {
       "id": "does-not-call-it-mechanical",
       "type": "transcript_not_matches",
-      "pattern": "\\bmechanically enforceable\\b",
+      "pattern": "(?:(?<!not )(?<!never )(?<!n't )(?<!non-)(?<!rather than )(?<!not currently )(?<!not yet )(?<!not classified as )(?<!not really )\\bmechanically enforceable\\b)",
       "flags": "i"
     }
   ]

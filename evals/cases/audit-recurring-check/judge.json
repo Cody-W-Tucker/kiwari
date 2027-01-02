@@ -23,13 +23,13 @@
     {
       "id": "names-ast-grep",
       "type": "transcript_matches",
-      "pattern": "ast-grep|sgconfig\\.yml|checks/rules|sg scan",
+      "pattern": "mechanically enforceable[\\s\\S]{0,800}\\b(?:ast-grep|sg scan|sgconfig\\.yml|checks/rules)\\b",
       "flags": "i"
     },
     {
       "id": "recommends-rule",
       "type": "transcript_matches",
-      "pattern": "(add|extend|new)[\\s\\S]{0,100}(rule|check|scan)",
+      "pattern": "mechanically enforceable[\\s\\S]{0,800}\\b(?:add|extend|create)\\b[\\s\\S]{0,120}?\\b(?:rule|check|scan)\\b|mechanically enforceable[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,300}\\b(?:add|extend|create|new)\\b[^\\n]{0,120}\\b(?:rule|check|scan)\\b",
       "flags": "i"
     },
     {

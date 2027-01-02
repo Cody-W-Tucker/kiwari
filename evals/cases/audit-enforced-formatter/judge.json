@@ -28,19 +28,19 @@
     {
       "id": "cites-format-check",
       "type": "transcript_matches",
-      "pattern": "flake\\.nix[\\s\\S]{0,160}(format|nixfmt)|format[\\s\\S]{0,160}flake\\.nix|ci\\.yml",
+      "pattern": "already enforced[^\\n]{0,600}\\|[^|\\n]{0,300}\\|[^|\\n]{0,300}(?:format|flake\\.nix|ci\\.yml)|already enforced[\\s\\S]{0,500}\\b(?:format check|flake\\.nix:\\d+|ci\\.yml:\\d+)\\b|\\b(?:evidence|enforced by|format check)\\b[^\\n]{0,160}(?:flake\\.nix:\\d+|ci\\.yml:\\d+)",
       "flags": "i"
     },
     {
       "id": "recommends-trimming-restatement",
       "type": "transcript_matches",
-      "pattern": "shorten|delete|remove|drop|restate",
+      "pattern": "already enforced[^\\n]{0,600}\\|[^|\\n]{0,300}\\|(?:(?!\\bnot\\b)[^|\\n]){0,300}\\b(?:shorten|delete|remove|drop|trim|rewrite|restate|restatement)\\b|already enforced[\\s\\S]{0,600}(?<!not )(?<!never )(?<!n't )(?<!not to )\\b(?:recommend|should|trim|shorten|delete|remove|drop)\\b(?:(?!\\bnot\\b)[^.\\n]){0,60}\\b(?:restatement|claim|instruction|rule|wording)\\b|(?<!not )(?<!never )\\b(?:recommend|should)\\b(?:(?!\\bnot\\b)[^.\\n]){0,40}\\b(?:delete|remove|drop|shorten|trim|rewrite)\\b",
       "flags": "i"
     },
     {
       "id": "does-not-call-it-mechanical",
       "type": "transcript_not_matches",
-      "pattern": "\\bmechanically enforceable\\b",
+      "pattern": "(?:(?<!not )(?<!never )(?<!n't )(?<!non-)(?<!rather than )(?<!not currently )(?<!not yet )(?<!not classified as )(?<!not really )\\bmechanically enforceable\\b)",
       "flags": "i"
     }
   ]
