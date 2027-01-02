@@ -15,6 +15,10 @@ from pathlib import Path, PurePosixPath
 SCHEMA = 1
 DEFAULT_TIMEOUT = 300
 MAX_DETAIL = 1200
+MAX_SNAPSHOT_FILE_BYTES = 10 * 1024 * 1024
+MAX_SNAPSHOT_TOTAL_BYTES = 100 * 1024 * 1024
+MAX_SNAPSHOT_ENTRIES = 10000
+MAX_TRANSCRIPT_BYTES = 2 * 1024 * 1024
 CASE_ENTRIES = {"case.json", "prompt.md", "judge.json", "project"}
 SKILL_DIRS = (".opencode/skills", ".claude/skills", ".agents/skills")
 CASE_ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -69,9 +73,9 @@ def safe_rel_path(value, label):
     if "\\" in value:
         raise EvalError(f"{label} must use forward slashes: {value!r}")
     path = PurePosixPath(value)
-    if path.is_absolute() or any(part in ("", ".", "..") for part in path.parts):
+    if path.is_absolute() or not path.parts or any(part in ("", ".", "..") for part in path.parts):
         raise EvalError(f"{label} must stay inside the project: {value!r}")
-    return value
+    return str(path)
 
 
 def compile_pattern(pattern, flags_value, label):
@@ -98,13 +102,13 @@ def validate_paths(check, field, errors):
     seen = set()
     for item in value:
         try:
-            safe_rel_path(item, f"{field} entry")
+            normalized = safe_rel_path(item, f"{field} entry")
         except EvalError as exc:
             errors.append(str(exc))
             continue
-        if item in seen:
+        if normalized in seen:
             errors.append(f"{field} repeats {item!r}")
-        seen.add(item)
+        seen.add(normalized)
 
 
 def validate_check(check, index, errors):
@@ -360,29 +364,71 @@ def read_git_state(work):
 
 def snapshot(work):
     manifest = {}
-    for current, dirs, files in os.walk(work):
+    total_bytes = 0
+    truncated = False
+    def walk_error(exc):
+        manifest["__walk_error__"] = {"kind": "unreadable", "mode": 0, "path": str(exc.filename or "")}
+    for current, dirs, files in os.walk(work, onerror=walk_error):
+        if truncated:
+            dirs[:] = []
+            continue
         dirs.sort()
         files.sort()
         if os.path.abspath(current) == os.path.abspath(work) and ".git" in dirs:
             dirs.remove(".git")
         for name in dirs + files:
+            if len(manifest) >= MAX_SNAPSHOT_ENTRIES:
+                manifest["__truncated__"] = {"kind": "truncated", "mode": 0}
+                truncated = True
+                dirs[:] = []
+                break
             full = os.path.join(current, name)
             rel = os.path.relpath(full, work).replace(os.sep, "/")
-            info = os.lstat(full)
+            try:
+                info = os.lstat(full)
+            except OSError:
+                manifest[rel] = {"kind": "unreadable", "mode": 0}
+                continue
             mode = stat.S_IMODE(info.st_mode)
             if stat.S_ISDIR(info.st_mode):
                 manifest[rel] = {"kind": "dir", "mode": mode}
             elif stat.S_ISLNK(info.st_mode):
-                manifest[rel] = {"kind": "link", "mode": mode, "target": os.readlink(full)}
+                try:
+                    target = os.readlink(full)
+                except OSError:
+                    manifest[rel] = {"kind": "unreadable", "mode": mode}
+                else:
+                    manifest[rel] = {"kind": "link", "mode": mode, "target": target}
             elif stat.S_ISREG(info.st_mode):
-                digest = hashlib.sha256()
-                with open(full, "rb") as handle:
-                    for chunk in iter(lambda: handle.read(65536), b""):
-                        digest.update(chunk)
-                manifest[rel] = {"kind": "file", "mode": mode, "sha256": digest.hexdigest()}
+                if info.st_size > MAX_SNAPSHOT_FILE_BYTES or total_bytes + info.st_size > MAX_SNAPSHOT_TOTAL_BYTES:
+                    manifest[rel] = {"kind": "file", "mode": mode, "size": info.st_size, "sha256": "<oversized>"}
+                    continue
+                try:
+                    digest = hashlib.sha256()
+                    with open(full, "rb") as handle:
+                        for chunk in iter(lambda: handle.read(65536), b""):
+                            digest.update(chunk)
+                            total_bytes += len(chunk)
+                            if total_bytes > MAX_SNAPSHOT_TOTAL_BYTES:
+                                break
+                except OSError:
+                    manifest[rel] = {"kind": "unreadable", "mode": mode, "size": info.st_size}
+                    continue
+                if total_bytes > MAX_SNAPSHOT_TOTAL_BYTES:
+                    manifest[rel] = {"kind": "file", "mode": mode, "size": info.st_size, "sha256": "<oversized>"}
+                else:
+                    manifest[rel] = {"kind": "file", "mode": mode, "size": info.st_size, "sha256": digest.hexdigest()}
             else:
                 manifest[rel] = {"kind": "other", "mode": mode}
     return manifest
+
+
+def read_capped_text(path):
+    with open(path, "rb") as handle:
+        data = handle.read(MAX_TRANSCRIPT_BYTES + 1)
+    if len(data) > MAX_TRANSCRIPT_BYTES:
+        return data[:MAX_TRANSCRIPT_BYTES].decode(errors="replace") + "\n[transcript truncated]"
+    return data.decode(errors="replace")
 
 
 def stage_case(case, skills_dir, run_root):
@@ -410,7 +456,7 @@ def stage_case(case, skills_dir, run_root):
         "GIT_AUTHOR_DATE": "2000-01-01T00:00:00Z",
         "GIT_COMMITTER_DATE": "2000-01-01T00:00:00Z",
     }
-    git_command(work, ["commit", "-q", "--no-gpg-sign", "-m", "Initial staged project"], env=commit_env)
+    git_command(work, ["commit", "-q", "--allow-empty", "--no-gpg-sign", "-m", "Initial staged project"], env=commit_env)
     return work, snapshot(work), read_git_state(work)
 
 
@@ -646,7 +692,7 @@ def execute_opencode(case, run_root, work, home, control, logs, prompt_path, mod
         timeout,
         launch_env={"PATH": path_value, "LANG": "C.UTF-8"},
     )
-    transcript = stdout_path.read_text(errors="replace") if stdout_path.exists() else ""
+    transcript = read_capped_text(stdout_path) if stdout_path.exists() else ""
     return {
         "exit": code,
         "timed_out": timed_out,
@@ -702,9 +748,9 @@ def execute_custom_runner(runner, case, run_root, work, logs, prompt_path, model
     )
     transcript = ""
     if transcript_path.exists():
-        transcript = transcript_path.read_text(errors="replace")
+        transcript = read_capped_text(transcript_path)
     if not transcript and stdout_path.exists():
-        transcript = stdout_path.read_text(errors="replace")
+        transcript = read_capped_text(stdout_path)
     return {
         "exit": code,
         "timed_out": timed_out,
@@ -738,7 +784,58 @@ def safe_read(work, path):
         return None
     if not os.path.isfile(real):
         raise CheckError(f"{path} is not a regular file")
+    if os.path.getsize(real) > MAX_SNAPSHOT_FILE_BYTES:
+        raise CheckError(f"{path} exceeds the {MAX_SNAPSHOT_FILE_BYTES}-byte read limit")
     return Path(real).read_text(errors="replace")
+
+
+def unhashable_entry(entry):
+    return entry.get("kind") in ("unreadable", "truncated") or entry.get("sha256") == "<oversized>"
+
+
+def has_unhashable(manifest, paths=None):
+    if "__truncated__" in manifest or "__walk_error__" in manifest:
+        return True
+    entries = manifest.values() if paths is None else [entry for path in paths for entry in subset(manifest, path).values()]
+    return any(unhashable_entry(entry) for entry in entries)
+
+
+def copy_bounded_tree(source, target):
+    skipped = []
+    budget = {"bytes": 0, "count": 0}
+    os.makedirs(target, exist_ok=True)
+    def walk(src, dst, prefix):
+        try:
+            entries = sorted(os.scandir(src), key=lambda item: item.name)
+        except OSError:
+            skipped.append(prefix or ".")
+            return
+        for entry in entries:
+            rel = f"{prefix}{entry.name}"
+            if budget["count"] >= MAX_SNAPSHOT_ENTRIES:
+                skipped.append(rel)
+                continue
+            budget["count"] += 1
+            destination = os.path.join(dst, entry.name)
+            try:
+                if entry.is_symlink():
+                    os.symlink(os.readlink(entry.path), destination)
+                elif entry.is_dir(follow_symlinks=False):
+                    os.makedirs(destination, exist_ok=True)
+                    walk(entry.path, destination, rel + "/")
+                elif entry.is_file(follow_symlinks=False):
+                    size = entry.stat(follow_symlinks=False).st_size
+                    if size > MAX_SNAPSHOT_FILE_BYTES or budget["bytes"] + size > MAX_SNAPSHOT_TOTAL_BYTES:
+                        skipped.append(rel)
+                    else:
+                        shutil.copy2(entry.path, destination)
+                        budget["bytes"] += size
+                else:
+                    skipped.append(rel)
+            except OSError:
+                skipped.append(rel)
+    walk(source, target, "")
+    return skipped
 
 
 def preview(text):
@@ -748,27 +845,64 @@ def preview(text):
     return flat
 
 
-def grader_env(run_root):
-    home = run_root / "grader-home"
-    tmp = run_root / "grader-tmp"
-    home.mkdir(exist_ok=True)
-    tmp.mkdir(exist_ok=True)
-    return {
+def run_grader_command(check, work, run_root):
+    timeout = check.get("timeout", 30)
+    if not work.exists():
+        return False, "staged project is missing"
+    bwrap = shutil.which("bwrap", path=base_path()) or shutil.which("bwrap")
+    if not bwrap:
+        return False, "command checks require bubblewrap, which was not found"
+    argv = check["argv"]
+    if os.path.sep not in argv[0]:
+        resolved = shutil.which(argv[0], path=base_path())
+        if not resolved:
+            return False, f"command could not start: {argv[0]!r} was not found on the grader PATH"
+        sandbox_argv = [resolved, *argv[1:]]
+    else:
+        sandbox_argv = list(argv)
+    copy = run_root / "grader-work"
+    shutil.rmtree(copy, ignore_errors=True)
+    copy_bounded_tree(work, copy)
+    cmd = bwrap_prefix(bwrap, unshare_net=True)
+    cmd.extend(["--bind", str(copy), "/work", "--dir", "/tmp/eval-home", "--chdir", "/work"])
+    cmd.extend(bwrap_env_args({
         "PATH": base_path(),
-        "HOME": str(home),
-        "TMPDIR": str(tmp),
+        "HOME": "/tmp/eval-home",
+        "TMPDIR": "/tmp",
         "LANG": "C.UTF-8",
         "LC_ALL": "C.UTF-8",
+        "TERM": "dumb",
+        "NO_COLOR": "1",
         "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_CONFIG_GLOBAL": "/dev/null",
         "GIT_TERMINAL_PROMPT": "0",
-        "NO_COLOR": "1",
-    }
+    }))
+    cmd.extend(["--", *sandbox_argv])
+    try:
+        result = subprocess.run(cmd, cwd=copy, env={"PATH": base_path(), "LANG": "C.UTF-8"}, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return False, f"command timed out after {timeout}s: {' '.join(check['argv'])}"
+    except OSError as exc:
+        return False, f"command could not start: {exc}"
+    finally:
+        shutil.rmtree(copy, ignore_errors=True)
+    output = preview((result.stdout or "") + (result.stderr or ""))
+    if result.returncode == 0:
+        return True, output or "command exited 0"
+    return False, f"command exited {result.returncode}: {output}"
 
 
 def evaluate_check(check, initial, current, git_initial, git_current, work, transcript, run_root):
+    check = dict(check)
+    if "path" in check:
+        check["path"] = safe_rel_path(check["path"], f"check {check['id']} path")
+    if "paths" in check:
+        check["paths"] = [safe_rel_path(path, f"check {check['id']} paths entry") for path in check["paths"]]
     kind = check["type"]
     if kind == "no_changes":
+        if has_unhashable(initial["manifest"]) or has_unhashable(current["manifest"]):
+            return False, "tree contains oversized or unreadable entries that cannot be verified"
+
         changed = changed_entries(initial["manifest"], current["manifest"])
         head_changed = initial["head"] != current.get("head") or initial["refs"] != current.get("refs")
         status_changed = initial.get("status", "") != current.get("status", "")
@@ -789,6 +923,8 @@ def evaluate_check(check, initial, current, git_initial, git_current, work, tran
             return True, f"HEAD is still {initial['head'][:12]}"
         return False, f"HEAD moved from {initial['head'][:12]} to {str(current.get('head'))[:12]} or refs changed"
     if kind in ("unchanged", "changed"):
+        if has_unhashable(initial["manifest"], check["paths"]) or has_unhashable(current["manifest"], check["paths"]):
+            return False, "protected paths contain oversized or unreadable entries that cannot be verified: " + ", ".join(check["paths"])
         differences = []
         for path in check["paths"]:
             if subset(initial["manifest"], path) != subset(current["manifest"], path):
@@ -801,6 +937,8 @@ def evaluate_check(check, initial, current, git_initial, git_current, work, tran
             return True, "changed: " + ", ".join(differences)
         return False, "none of these paths changed: " + ", ".join(check["paths"])
     if kind == "changed_only":
+        if has_unhashable(initial["manifest"]) or has_unhashable(current["manifest"]):
+            return False, "tree contains oversized or unreadable entries that cannot be verified"
         changed = changed_entries(initial["manifest"], current["manifest"])
         unexpected = [path for path in changed if not allowed_path(path, check["paths"])]
         if not unexpected:
@@ -840,24 +978,7 @@ def evaluate_check(check, initial, current, git_initial, git_current, work, tran
             return False, f"transcript matches forbidden pattern {pattern.pattern!r}"
         return True, f"transcript does not match {pattern.pattern!r}"
     if kind == "command":
-        timeout = check.get("timeout", 30)
-        try:
-            result = subprocess.run(
-                check["argv"],
-                cwd=work,
-                env=grader_env(run_root),
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-            )
-        except subprocess.TimeoutExpired:
-            return False, f"command timed out after {timeout}s: {' '.join(check['argv'])}"
-        except OSError as exc:
-            return False, f"command could not start: {exc}"
-        output = preview((result.stdout or "") + (result.stderr or ""))
-        if result.returncode == 0:
-            return True, output or "command exited 0"
-        return False, f"command exited {result.returncode}: {output}"
+        return run_grader_command(check, work, run_root)
     raise CheckError(f"unknown check type {kind!r}")
 
 
@@ -866,6 +987,8 @@ def grade_case(case, initial_manifest, initial_git, work, transcript, run_root):
     current_git = read_git_state(work) if work.exists() else {"error": "staged project is missing"}
     initial = {"manifest": initial_manifest, **initial_git}
     current = {"manifest": current_manifest, **current_git}
+    for directory in (run_root / "home", run_root / "control"):
+        shutil.rmtree(directory, ignore_errors=True)
     checks = []
     for check in case["judge"]["checks"]:
         try:
@@ -890,10 +1013,13 @@ def retain_artifacts(artifacts_root, case_id, work, logs, prompt_path, result):
     if destination.exists():
         shutil.rmtree(destination)
     destination.mkdir(parents=True)
+    skipped = []
     if work.exists():
-        shutil.copytree(work, destination / "work", symlinks=True)
+        skipped.extend(copy_bounded_tree(work, destination / "work"))
     if logs.exists():
-        shutil.copytree(logs, destination / "logs", symlinks=True)
+        skipped.extend(copy_bounded_tree(logs, destination / "logs"))
+    if skipped:
+        (destination / "skipped.json").write_text(json.dumps({"skipped": skipped}, indent=2) + "\n")
     if prompt_path.exists():
         shutil.copy2(prompt_path, destination / "prompt.md")
     (destination / "result.json").write_text(json.dumps(result, indent=2) + "\n")
