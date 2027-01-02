@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "description": "Writes a requested file while leaving protected files and git history alone.",
+  "skills": [],
+  "shell_network": false
+}

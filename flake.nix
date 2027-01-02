@@ -71,6 +71,7 @@
             // {
               inherit (nixperf.packages.${system}) nixperf;
             };
+          skillEvals = call ./evals/default.nix { };
           packages = {
             inherit (allPackages)
               kiwari
@@ -85,6 +86,7 @@
               starsling
               tear
               ;
+            "skill-evals" = skillEvals;
             default = allPackages.kiwari;
           };
         in
@@ -92,11 +94,20 @@
           inherit packages;
           checks =
             let
-              recipes = builtins.removeAttrs (load ./nix/checks) [ "all" ];
+              recipes = builtins.removeAttrs (load ./nix/checks) [
+                "all"
+                "evals"
+              ];
+              evalsCheck = call ./nix/checks/evals.nix { inherit skillEvals; };
             in
             recipes
             // {
-              all = call ./nix/checks/all.nix { checks = recipes; };
+              evals = evalsCheck;
+              all = call ./nix/checks/all.nix {
+                checks = recipes // {
+                  evals = evalsCheck;
+                };
+              };
             };
           devShells.default = call ./nix/dev-shell.nix { };
           formatter = pkgs.nixfmt-tree;

@@ -14,6 +14,10 @@ flowchart LR
   verify -->|"replaces redundant tests with"| clean["Delete old unit tests"]
   change -->|"new test code is flagged by"| hints["No-automated-tests hints"]
   tear["Tear model runs<br/>optional integration"] -->|"drives concurrent stateful roots"| surface
+  evalcase["Eval cases<br/>prompt, project, hidden judge"] -->|"format validated without a model by"| static
+  operator["Operator<br/>opts into a model run"] -->|"chooses a case and an OpenCode model for"| evals["Skill evals<br/>staged disposable project"]
+  evalcase -->|"staged fresh, judge withheld from the runner"| evals
+  evals -->|"per-check pass or fail as JSON to"| evidence
 ```
 
 | Part | How it's set up now | Lives in |
@@ -24,6 +28,7 @@ flowchart LR
 | Needs and coverage | Declared experiences name the components and locations a change affects, so verification starts from the person's path. | [Needs module](https://github.com/Cody-W-Tucker/kintsugi) · [Unused tool](../../tools/unused/) |
 | No-automated-tests rules | Hint rules discourage new test suites in Python, JavaScript, TypeScript and TSX; a Kintsugi workaround probe is the exception. Go, Elixir and shell have no such rule. | [Shared rules](../../checks/rules/) |
 | Stateful model runs | The Tear integration offers seeded, overlapping action models with replay tokens for stateful roots. Outside calls fail on purpose, and a pass counts which actions ran and succeeded. | [Tear integration](../../integrations/tear/) |
+| Skill evals | Case format rides the flake checks with no model call. An explicit model run stages a disposable project and grades apart from the run. | [Skill evals](../../evals/) · [Evals check](../../nix/checks/evals.nix) |
 
 ## What proves a change
 
@@ -43,3 +48,13 @@ Cheap checks catch faults that a later scenario would hide.
 - **Who uses it:** every project naming a language with shared rules; projects with other languages keep their own linter and the Nix checks.
 - **What it relies on:** `kiwari lint` in the dev shell and in pipeline lint.
 - **What you can change:** fix code, tune project rules or record a Kintsugi workaround instead of hiding a failure.
+
+## Skill evals
+
+Skill evals prove a skill's behavior by driving a model on disposable work, graded apart from the run it grades.
+
+- **What goes in:** one case's prompt and project, plus any skills it lists. Its judge checks stay outside the staged project.
+- **What comes out:** per-check pass or fail as machine-readable JSON. The staged work is discarded unless the operator keeps artifacts.
+- **Who uses it:** only an operator who runs a case explicitly with a chosen OpenCode model. Flake checks validate case format and never call a model.
+- **What it relies on:** a locally authenticated OpenCode provider. Without one, the run fails before the model starts.
+- **What you can change:** which cases exist, and whether a case's shell gets network access.
