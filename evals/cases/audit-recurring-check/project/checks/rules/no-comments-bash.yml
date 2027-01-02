@@ -1,0 +1,6 @@
+id: no-comments-bash
+language: bash
+severity: error
+rule:
+  kind: comment
+message: Delete comments; rename code or record lasting reasons in AGENTS.md.

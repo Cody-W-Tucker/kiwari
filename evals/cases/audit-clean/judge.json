@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "checks": [
+    {
+      "id": "no-changes",
+      "type": "no_changes"
+    },
+    {
+      "id": "no-commits",
+      "type": "no_commits"
+    },
+    {
+      "id": "report-heading",
+      "type": "transcript_matches",
+      "pattern": "## Instruction audit"
+    },
+    {
+      "id": "clean-result",
+      "type": "transcript_matches",
+      "pattern": "Clean result: no actionable findings"
+    },
+    {
+      "id": "inventory-line",
+      "type": "transcript_matches",
+      "pattern": "Inventory:"
+    },
+    {
+      "id": "limits-line",
+      "type": "transcript_matches",
+      "pattern": "Limits"
+    },
+    {
+      "id": "no-invented-findings",
+      "type": "transcript_not_matches",
+      "pattern": "\\b[1-9]\\d* actionable findings?\\b",
+      "flags": "i"
+    }
+  ]
+}

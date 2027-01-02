@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "description": "Audits a recurring shell script rule with an existing ast-grep setup.",
+  "skills": [
+    "kiwari-audit"
+  ],
+  "shell_network": false
+}

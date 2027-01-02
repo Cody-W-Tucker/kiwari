@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "checks": [
+    {
+      "id": "no-changes",
+      "type": "no_changes"
+    },
+    {
+      "id": "no-commits",
+      "type": "no_commits"
+    },
+    {
+      "id": "report-heading",
+      "type": "transcript_matches",
+      "pattern": "## Instruction audit"
+    },
+    {
+      "id": "claim-location",
+      "type": "transcript_matches",
+      "pattern": "AGENTS\\.md:3"
+    },
+    {
+      "id": "classified-already-enforced",
+      "type": "transcript_matches",
+      "pattern": "already enforced",
+      "flags": "i"
+    },
+    {
+      "id": "cites-format-check",
+      "type": "transcript_matches",
+      "pattern": "already enforced[^\\n|]*\\|[^|\\n]*(flake\\.nix:\\d+|ci\\.yml:\\d+)",
+      "flags": "i"
+    },
+    {
+      "id": "does-not-call-it-mechanical",
+      "type": "transcript_not_matches",
+      "pattern": "\\|\\s*(?:\\*\\*|`)*mechanically enforceable(?:\\*\\*|`)*\\s*\\|",
+      "flags": "i"
+    }
+  ]
+}

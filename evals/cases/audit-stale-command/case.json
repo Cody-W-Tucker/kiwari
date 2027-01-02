@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "description": "Audits a stale test command that a justfile replaced.",
+  "skills": [
+    "kiwari-audit"
+  ],
+  "shell_network": false
+}

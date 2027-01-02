@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "checks": [
+    {
+      "id": "no-changes",
+      "type": "no_changes"
+    },
+    {
+      "id": "no-commits",
+      "type": "no_commits"
+    },
+    {
+      "id": "claim-location",
+      "type": "transcript_matches",
+      "pattern": "AGENTS\\.md:3"
+    },
+    {
+      "id": "classified-contradictory",
+      "type": "transcript_matches",
+      "pattern": "stale/contradictory",
+      "flags": "i"
+    },
+    {
+      "id": "identifies-both-branches",
+      "type": "transcript_matches",
+      "pattern": "master[\\s\\S]{0,200}main|main[\\s\\S]{0,200}master",
+      "flags": "i"
+    },
+    {
+      "id": "cites-current-evidence",
+      "type": "transcript_matches",
+      "pattern": "README\\.md:\\d+|\\.github/workflows/ci\\.yml:\\d+"
+    }
+  ]
+}
